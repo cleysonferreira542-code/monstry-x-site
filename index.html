@@ -42,29 +42,35 @@
     <section class="section" id="catalogo">
       <div class="section-heading">
         <div><p class="eyebrow">01 / ARQUIVO</p><h2>Catálogo de <span>Kaijus</span></h2></div>
-        <p>Consulte informações e fichas de criaturas. O catálogo será conectado ao banco de dados nas próximas etapas.</p>
+        <p>Pesquise criaturas, explore seus registros e consulte informações organizadas em fichas individuais.</p>
       </div>
-      <div class="catalog-tabs">
-        <button class="chip selected" data-catalog="official">Universos / oficiais</button>
-        <button class="chip" data-catalog="community">Comunidade</button>
+      <div class="catalog-tabs" role="tablist" aria-label="Origem dos Kaijus">
+        <button class="chip selected" data-catalog="official" role="tab" aria-selected="true">Kaijus oficiais</button>
+        <button class="chip" data-catalog="community" role="tab" aria-selected="false">Comunidade</button>
       </div>
-      <div class="catalog-grid" id="catalogGrid">
-        <article class="creature-card">
-          <div class="creature-art art-one"><span>ARQUIVO 001</span><b>?</b></div>
-          <div class="card-body"><div class="card-meta"><span>REGISTRO OFICIAL</span><span>MX-001</span></div><h3>Kaiju em destaque</h3><p>Espaço reservado para a ficha, origem, características e classificação da criatura.</p><a href="#catalogo" class="text-link">Ver ficha <span>↗</span></a></div>
-        </article>
-        <article class="creature-card">
-          <div class="creature-art art-two"><span>ARQUIVO 002</span><b>?</b></div>
-          <div class="card-body"><div class="card-meta"><span>REGISTRO OFICIAL</span><span>MX-002</span></div><h3>Registro em preparação</h3><p>As informações completas serão adicionadas quando o catálogo for implementado.</p><a href="#catalogo" class="text-link">Ver ficha <span>↗</span></a></div>
-        </article>
-        <article class="creature-card">
-          <div class="creature-art art-three"><span>ARQUIVO 003</span><b>?</b></div>
-          <div class="card-body"><div class="card-meta"><span>REGISTRO OFICIAL</span><span>MX-003</span></div><h3>Arquivo não classificado</h3><p>Área preparada para imagens, especificações, áudio e dados de pesquisa.</p><a href="#catalogo" class="text-link">Ver ficha <span>↗</span></a></div>
-        </article>
+      <div class="catalog-tools">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="catalogSearch" type="search" placeholder="Pesquisar Kaiju pelo nome..." autocomplete="off" aria-label="Pesquisar Kaiju"></label>
+        <label class="filter-box"><span>Filtrar por tipo</span><select id="typeFilter" aria-label="Filtrar por tipo"><option value="all">Todos os tipos</option><option value="Terrestre">Terrestre</option><option value="Voador">Voador</option><option value="Marinho">Marinho</option><option value="Misto">Misto</option></select></label>
       </div>
-      <p class="notice" id="catalogNotice">Prévia visual: as fichas ainda não estão conectadas a um banco de dados.</p>
+      <div class="catalog-summary"><span id="catalogCount">3 registros encontrados</span><span id="catalogContext">ARQUIVO OFICIAL</span></div>
+      <div class="catalog-grid" id="catalogGrid" aria-live="polite"></div>
+      <p class="empty-state" id="catalogEmpty" hidden>Nenhum Kaiju encontrado. Tente outro nome ou altere o filtro.</p>
+      <p class="notice" id="catalogNotice">Os registros exibidos são uma primeira seleção demonstrativa. O catálogo será ampliado ao longo do desenvolvimento.</p>
     </section>
 
+    <div class="detail-modal" id="detailModal" hidden>
+      <div class="detail-backdrop" data-close-modal></div>
+      <section class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailName">
+        <button class="detail-close" type="button" data-close-modal aria-label="Fechar ficha">×</button>
+        <p class="eyebrow" id="detailRecord">REGISTRO MX</p>
+        <h2 id="detailName">Nome do Kaiju</h2>
+        <p class="detail-origin" id="detailOrigin"></p>
+        <div class="detail-divider"></div>
+        <p class="detail-description" id="detailDescription"></p>
+        <div class="detail-facts" id="detailFacts"></div>
+        <p class="detail-disclaimer">Registro informativo de fã. MONSTRY X é um projeto independente e não é afiliado aos detentores das respectivas franquias.</p>
+      </section>
+    </div>
     <section class="mods-band" id="mods">
       <div class="mods-copy">
         <p class="eyebrow">02 / OFICINA DA COMUNIDADE</p>
