@@ -94,10 +94,39 @@
 
 
     <section class="section user-section" id="usuarios">
-      <div class="user-panel">
-        <div><p class="eyebrow">04 / IDENTIFICAÇÃO</p><h2>Faça parte do <span>arquivo.</span></h2><p>Os perfis de usuário terão identificação, contribuições, histórico e progressão de cargos dentro da organização fictícia do projeto.</p></div>
-        <div class="user-actions"><span class="button button-disabled" aria-disabled="true">Cadastro em desenvolvimento</span><small>Cadastro e login serão implementados em uma etapa futura.</small></div>
+      <div class="section-heading">
+        <div><p class="eyebrow">04 / IDENTIFICAÇÃO</p><h2>Central de <span>usuários</span></h2></div>
+        <p>Crie sua conta, acesse seu perfil e acompanhe sua participação na comunidade MONSTRY X.</p>
       </div>
+      <div class="account-layout">
+        <section class="account-card" aria-labelledby="accountTitle">
+          <div class="account-tabs" role="tablist" aria-label="Acesso à conta">
+            <button class="chip selected" id="showLogin" type="button" role="tab" aria-selected="true">Entrar</button>
+            <button class="chip" id="showRegister" type="button" role="tab" aria-selected="false">Criar conta</button>
+          </div>
+          <h3 id="accountTitle">Acessar sua conta</h3>
+          <form id="loginForm" class="account-form">
+            <label>E-mail<input type="email" id="loginEmail" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com"></label>
+            <label>Senha<input type="password" id="loginPassword" autocomplete="current-password" required minlength="8" placeholder="Sua senha"></label>
+            <button class="button button-primary" type="submit">Entrar <span>→</span></button>
+          </form>
+          <form id="registerForm" class="account-form" hidden>
+            <label>Nome de exibição<input type="text" id="registerName" autocomplete="nickname" required minlength="2" maxlength="32" placeholder="Como quer aparecer"></label>
+            <label>Nome de usuário<input type="text" id="registerUsername" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="ex: KaijuFan_01"><small>3–20 caracteres: letras, números e _.</small></label>
+            <label>E-mail<input type="email" id="registerEmail" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com"></label>
+            <label>Senha<input type="password" id="registerPassword" autocomplete="new-password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label>
+            <button class="button button-primary" type="submit">Criar minha conta <span>→</span></button>
+          </form>
+          <p id="authMessage" class="auth-message" role="status" aria-live="polite">Conecte o serviço de autenticação para ativar o cadastro e o login.</p>
+        </section>
+        <section class="profile-card" id="profileCard" aria-live="polite">
+          <div class="profile-top"><div class="profile-avatar" id="profileAvatar">MX</div><div><span class="profile-label">PERFIL MONSTRY X</span><h3 id="profileName">Visitante</h3><p id="profileHandle">Entre ou crie uma conta</p></div></div>
+          <div class="profile-stats"><div><strong id="profileRole">Visitante</strong><span>CARGO</span></div><div><strong id="profileContributions">0</strong><span>CONTRIBUIÇÕES</span></div></div>
+          <p class="profile-note" id="profileNote">Seu perfil e seu histórico aparecerão aqui depois do acesso.</p>
+          <button class="button button-ghost" id="logoutButton" type="button" hidden>Sair da conta</button>
+        </section>
+      </div>
+      <p class="account-footnote">Os cargos são atribuídos pela administração. A criação de conta não concede permissões administrativas. Nunca compartilhe sua senha.</p>
     </section>
   </main>
 
@@ -106,6 +135,9 @@
     <p>Projeto independente em desenvolvimento.</p>
     <span class="footer-code">MX / WEB PROTOTYPE</span>
   </footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="script.js"></script>
+  <script src="auth.js"></script>
 </body>
 </html>
