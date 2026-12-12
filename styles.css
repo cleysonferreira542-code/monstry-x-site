@@ -74,3 +74,10 @@ footer{border-top:1px solid #252c35;padding:25px max(5vw,24px);display:flex;alig
 .creature-MX-001{background-size:100% 100%,contain!important;background-position:center,center 12%!important;background-color:#080b10!important}
 /* Scylla e Tiamat: imagens próprias e exibição completa dentro da capa. */
 .creature-MX-009,.creature-MX-010{background-size:100% 100%,contain!important;background-position:center,center center!important;background-color:#080b10!important}
+
+/* MONSTRY X v9 — capas solicitadas: Godzilla frontal; Scylla e Tiamat individuais. */
+.creature-MX-001{background-position:center 24%!important;background-size:cover!important}
+.creature-MX-009{background-position:center 48%!important;background-size:contain!important;background-repeat:no-repeat!important;background-color:#080b10!important}
+.creature-MX-010{background-position:center 48%!important;background-size:contain!important;background-repeat:no-repeat!important;background-color:#080b10!important}
+
+/* A seção de downloads foi removida do site. */
