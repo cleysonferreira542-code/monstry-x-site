@@ -22,3 +22,15 @@ IMPORTANTE
 Este projeto é um site estático e compatível com GitHub Pages. O catálogo de demonstração e o menu funcionam no navegador. Login, cadastro, perfis, cargos, envio/aprovação de Kaijus, hospedagem de mods e banco de dados ainda precisam de um backend.
 
 Os aplicativos para Windows e Android serão arquivos separados do site. Quando os instaladores estiverem prontos, poderão ser publicados nas Releases do GitHub e os links serão colocados na área Downloads. Os botões continuam desativados até existirem arquivos reais.
+
+
+ATUALIZAÇÃO V3 — CATÁLOGO MONSTERVERSE
+- Catálogo oficial agora contém 14 registros: Godzilla, Kong, Mothra, Rodan, King Ghidorah,
+  Skullcrawler, MUTO, Behemoth, Scylla, Tiamat, Skar King, Shimo, Methuselah e SpaceGodzilla
+  (este último como registro provisório ligado a Supernova).
+- Godzilla e Kong têm fichas únicas com linha do tempo, formas/estados e mudanças separadas.
+- As fichas exibem história, aparições, biologia, habilidades e situação conhecida.
+- MUTO distingue os indivíduos e a Queen MUTO; Skull Devil é distinguido da espécie Skullcrawler.
+- SpaceGodzilla fica marcado como provisório, pois o filme ainda não foi lançado.
+- Substitua index.html, styles.css e script.js no GitHub. README.txt é informativo.
+- O site continua estático: login, perfis, envios, banco de dados e downloads ainda não funcionam.

@@ -50,12 +50,12 @@
       </div>
       <div class="catalog-tools">
         <label class="search-box"><span aria-hidden="true">⌕</span><input id="catalogSearch" type="search" placeholder="Pesquisar Kaiju pelo nome..." autocomplete="off" aria-label="Pesquisar Kaiju"></label>
-        <label class="filter-box"><span>Filtrar por tipo</span><select id="typeFilter" aria-label="Filtrar por tipo"><option value="all">Todos os tipos</option><option value="Terrestre">Terrestre</option><option value="Voador">Voador</option><option value="Marinho">Marinho</option><option value="Misto">Misto</option></select></label>
+        <label class="filter-box"><span>Filtrar por tipo</span><select id="typeFilter" aria-label="Filtrar por tipo"><option value="all">Todos os tipos</option><option value="Terrestre">Terrestre</option><option value="Voador">Voador</option><option value="Marinho">Marinho</option><option value="Misto">Misto</option><option value="Cósmico">Cósmico</option></select></label>
       </div>
-      <div class="catalog-summary"><span id="catalogCount">3 registros encontrados</span><span id="catalogContext">ARQUIVO OFICIAL</span></div>
+      <div class="catalog-summary"><span id="catalogCount">14 registros encontrados</span><span id="catalogContext">ARQUIVO OFICIAL</span></div>
       <div class="catalog-grid" id="catalogGrid" aria-live="polite"></div>
       <p class="empty-state" id="catalogEmpty" hidden>Nenhum Kaiju encontrado. Tente outro nome ou altere o filtro.</p>
-      <p class="notice" id="catalogNotice">Os registros exibidos são uma primeira seleção demonstrativa. O catálogo será ampliado ao longo do desenvolvimento.</p>
+      <p class="notice" id="catalogNotice">Catálogo focado exclusivamente na continuidade MonsterVerse.</p>
     </section>
 
     <div class="detail-modal" id="detailModal" hidden>
@@ -67,7 +67,7 @@
         <p class="detail-origin" id="detailOrigin"></p>
         <div class="detail-divider"></div>
         <p class="detail-description" id="detailDescription"></p>
-        <div class="detail-facts" id="detailFacts"></div>
+        <div class="detail-facts" id="detailFacts"></div><div id="detailExtra"></div>
         <p class="detail-disclaimer">Registro informativo de fã. MONSTRY X é um projeto independente e não é afiliado aos detentores das respectivas franquias.</p>
       </section>
     </div>
