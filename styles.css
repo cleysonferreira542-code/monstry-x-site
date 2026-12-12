@@ -38,3 +38,32 @@ footer{border-top:1px solid #252c35;padding:25px max(5vw,24px);display:flex;alig
 .image-credit img{display:block;width:100%;max-height:430px;object-fit:contain;background:#080b10;border:1px solid #303946}
 .image-credit p{font-size:10px;color:#8995a2;margin:8px 0 0}
 @media(max-width:600px){.detail-facts{grid-template-columns:1fr}.detail-panel{max-height:94vh;padding:22px}.detail-description{font-size:16px}.detail-section h3{font-size:25px}.detail-section p,.detail-section li{font-size:15px}}
+
+
+/* Enquadramento individual das capas do catálogo MONSTRY X v6 */
+.creature-art{background-position:center 42% !important;background-size:cover !important}
+.creature-MX-001{background-position:center 38% !important}
+.creature-MX-006{background-position:center 38% !important}
+.creature-MX-007{background-position:center 40% !important}
+.creature-MX-008{background-position:center 36% !important}
+.creature-MX-010{background-position:center 38% !important}
+.creature-MX-011{background-position:center 42% !important}
+.creature-MX-012{background-position:center 58% !important}
+.creature-MX-014{background-position:center 58% !important}
+
+
+/* MONSTRY X v7 — correções de enquadramento e fallback visual */
+.creature-art{background-color:#080b10;background-repeat:no-repeat!important;background-size:cover!important;background-position:center 50%!important}
+/* Mostrar mais do corpo nas capas que estavam cortando cabeça, membros ou cauda. */
+.creature-MX-001{background-position:center 31%!important}
+.creature-MX-003{background-position:center 46%!important;background-size:contain!important}
+.creature-MX-006{background-position:center 44%!important;background-size:contain!important}
+.creature-MX-007{background-position:center 50%!important;background-size:contain!important}
+.creature-MX-008{background-position:center 48%!important;background-size:contain!important}
+.creature-MX-009{background-position:center 48%!important;background-size:contain!important}
+.creature-MX-010{background-position:center 52%!important;background-size:contain!important}
+.creature-MX-011{background-position:center 50%!important;background-size:contain!important}
+.creature-MX-012{background-position:center 60%!important;background-size:contain!important}
+.creature-MX-014{background-position:center 62%!important;background-size:contain!important}
+/* As fichas internas exibem a imagem inteira, sem cortar extremidades. */
+.image-credit img{object-fit:contain;object-position:center center;max-height:520px;min-height:180px}
