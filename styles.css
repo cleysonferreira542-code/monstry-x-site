@@ -67,3 +67,10 @@ footer{border-top:1px solid #252c35;padding:25px max(5vw,24px);display:flex;alig
 .creature-MX-014{background-position:center 62%!important;background-size:contain!important}
 /* As fichas internas exibem a imagem inteira, sem cortar extremidades. */
 .image-credit img{object-fit:contain;object-position:center center;max-height:520px;min-height:180px}
+
+
+/* MONSTRY X v8 — correções solicitadas após inspeção das capas */
+/* Godzilla: enquadramento integral para não cortar a cabeça. */
+.creature-MX-001{background-size:100% 100%,contain!important;background-position:center,center 12%!important;background-color:#080b10!important}
+/* Scylla e Tiamat: imagens próprias e exibição completa dentro da capa. */
+.creature-MX-009,.creature-MX-010{background-size:100% 100%,contain!important;background-position:center,center center!important;background-color:#080b10!important}
