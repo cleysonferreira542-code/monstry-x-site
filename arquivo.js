@@ -22,7 +22,8 @@
       ['MX-029','Godzilla Earth','Terrestre','2017','MX-008',300,'Godzilla colossal que dominou o planeta por milhares de anos na trilogia em anime.','Trilogia anime (2017–2018)'],
       ['MX-030','Godzilla Ultima','Misto','2021','MX-010',0,'Versão do anime Singular Point, que passa por várias formas.','Godzilla Singular Point (2021)'],
       ['MX-031','Godzilla Minus One','Marinho','2023','MX-001',50,'Ataca o Japão logo após a guerra; os espinhos das costas se erguem antes do sopro atômico.','Godzilla Minus One (2023)'],
-      ['MX-032','Godzilla Minus Zero','Marinho','2026','CID-DIA',0,'A versão da continuação de Minus One, lançada em novembro de 2026. Ficha sem spoilers.','Godzilla Minus Zero (2026)']
+      ['MX-032','Godzilla Minus Zero','Marinho','2026','CID-DIA',0,'A versão da continuação de Minus One, lançada em novembro de 2026. Ficha sem spoilers.','Godzilla Minus Zero (2026)'],
+      ['MX-080','Godzilla Evolved','Misto','2024','MX-012',119.8,'A forma evoluída do Godzilla do MonsterVerse: mais magro e ágil, com espinhos e energia cor-de-rosa.','Godzilla x Kong: O Novo Império (2024)','MonsterVerse']
     ],
     toho: [
       ['MX-033','Anguirus','Terrestre','1955','MX-008',0,'Anquilossauro gigante de carapaça com espinhos. Começa como rival e vira aliado de Godzilla.','Godzilla Contra-Ataca (1955)'],
@@ -82,6 +83,7 @@
     ['NO-007','Bagan','Misto','1993','NO-002',0,'Monstro chefe do jogo Super Godzilla, vindo de ideias de filmes que não foram feitos.','Super Godzilla (jogo, 1993)','Super Godzilla (jogo)']
   ];
 
+  const grupoExtra = {'MX-080': ['godzilla', 'monsterverse']};
   const grupoDe = {'MX-001': ['monsterverse', 'godzilla'], 'MX-014': ['toho']};
   creatures.official.forEach(item => { item.grupos = grupoDe[item.id] || ['monsterverse']; });
 
@@ -95,12 +97,32 @@
       escala[id] = {altura};
       dossier[id] = {height: `${altura.toLocaleString('pt-BR')} m`, debut: year};
     }
-    return {id, name, type, franchise, year, description, appearances: [onde], grupos: grupo ? [grupo] : [],
+    return {id, name, type, franchise, year, description, appearances: [onde], grupos: grupoExtra[id] || (grupo ? [grupo] : []),
       note: grupo ? 'Registro resumido, com dados das obras indicadas.' : 'Criatura de jogo ou desenho; não faz parte do cânone dos filmes.'};
   }
   for (const [grupo, linhas] of Object.entries(oficiais)) creatures.official.push(...linhas.map(l => registro(l, grupo)));
   creatures.unofficial.push(...naoOficiais.map(l => registro(l, '')));
   window.mxScale = Object.assign(escala, window.mxScale);
+
+  // Fotos e cartazes do Wikimedia Commons. O autor e a licença estão na página de cada arquivo.
+  // Se alguma não carregar, o cartão continua com o cenário desenhado.
+  const fotos = {
+    'MX-019': 'Godzilla (1954).jpg',
+    'MX-020': 'Godzilla Raids Again (1955) Godzilla vs Anguirus.jpg',
+    'MX-028': 'Godzilla Square 2018.jpg',
+    'MX-033': 'Godzilla Raids Again (1955) Anguirus.jpg',
+    'MX-034': 'Rodan poster.jpg',
+    'MX-036': 'Varan the unbelievable poster.jpg',
+    'MX-037': 'Mosura trailer - Mothra flying.png',
+    'MX-038': 'King Kong vs. Godzilla US poster.jpg',
+    'MX-043': 'Frankenstein vs. Baragon Japanese Theatrical poster.jpg',
+    'MX-044': 'Frankenstein vs. Baragon Japanese Theatrical poster.jpg'
+  };
+  for (const [id, arquivo] of Object.entries(fotos)) {
+    const nome = encodeURIComponent(arquivo.replace(/ /g, '_')).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29');
+    dossier[id] = {...dossier[id], photo: `https://commons.wikimedia.org/wiki/Special:FilePath/${nome}?width=800`,
+      credit: 'Imagem do Wikimedia Commons.', creditUrl: `https://commons.wikimedia.org/wiki/File:${nome}`};
+  }
 
   // Botões para separar o arquivo oficial.
   const barra = document.createElement('div');

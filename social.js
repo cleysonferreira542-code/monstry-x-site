@@ -40,7 +40,125 @@
     document.querySelector('#profileCard .profile-stats').after(box);
   }
 
-  function stop() { clearTimeout(timer); timer = null; }
+  // ---------- Arquivos do chat (área privada: o endereço vale por 1 hora) ----------
+  const links = new Map();
+  async function mediaUrl(path) {
+    if (path.startsWith('mx:')) return window.mxFigurinhas?.[path.slice(3)]?.url || '';
+    const saved = links.get(path);
+    if (saved && saved.until > Date.now()) return saved.url;
+    const {data, error} = await client.storage.from('chat').createSignedUrl(path, 3600);
+    if (error || !data?.signedUrl) return '';
+    links.set(path, {url: data.signedUrl, until: Date.now() + 50 * 60000});
+    return data.signedUrl;
+  }
+  function mediaNode(kind, path) {
+    let node;
+    if (kind === 'figurinha') { node = el('img', '', 'sticker'); node.alt = window.mxFigurinhas?.[path.slice(3)]?.nome || 'Figurinha'; }
+    else { node = el(kind, '', `chat-${kind}`); node.controls = true; node.preload = kind === 'audio' ? 'none' : 'metadata'; if (kind === 'video') node.playsInline = true; }
+    mediaUrl(path).then(url => { if (url) node.src = url; else node.replaceWith(el('p', 'Arquivo indisponível.', 'gone')); });
+    return node;
+  }
+
+  const EXT = {'image/png':'png', 'image/webp':'webp', 'audio/webm':'webm', 'audio/mp4':'m4a', 'audio/ogg':'ogg', 'audio/mpeg':'mp3', 'video/mp4':'mp4', 'video/webm':'webm', 'video/quicktime':'mov'};
+  async function upload(blob, folder) {
+    const type = blob.type.split(';')[0];
+    if (!EXT[type]) { say('Esse formato de arquivo não é aceito.', 'error'); return null; }
+    if (blob.size > 15 * 1024 * 1024) { say('O arquivo passa de 15 MB. Escolha um menor ou mais curto.', 'error'); return null; }
+    const path = `${user.id}/${folder}/${crypto.randomUUID()}.${EXT[type]}`;
+    say('Enviando...');
+    const {error} = await client.storage.from('chat').upload(path, blob, {contentType: type, upsert: false});
+    if (error) { say(/bucket not found/i.test(error.message || '') ? 'Falta ligar as figurinhas no banco (rode o figurinhas_midia.sql).' : 'Não consegui enviar o arquivo. Tente de novo.', 'error'); return null; }
+    say('');
+    return path;
+  }
+  async function sendMedia(roomId, kind, media) {
+    const result = await call('mx_send_media', {p_room: roomId, p_kind: kind, p_media: media});
+    if (result.ok) { say(''); refresh(roomId, true); }
+    return result.ok;
+  }
+
+  // Encolhe a foto escolhida para o tamanho de figurinha.
+  async function makeSticker(file) {
+    const image = await createImageBitmap(file);
+    const scale = Math.min(1, 384 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale)); canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    const toBlob = type => new Promise(resolve => canvas.toBlob(resolve, type, .9));
+    const webp = await toBlob('image/webp');
+    return webp?.type === 'image/webp' ? webp : toBlob('image/png');
+  }
+
+  function stickerPanel(roomId) {
+    const panel = el('div', '', 'sticker-panel'); panel.id = 'stickerPanel'; panel.hidden = true;
+    const tabs = el('div', '', 'sticker-tabs');
+    const grid = el('div', '', 'sticker-grid'); grid.id = 'stickerGrid';
+    const file = el('input'); file.type = 'file'; file.accept = 'image/png,image/jpeg,image/webp'; file.hidden = true; file.id = 'stickerFile';
+    const pick = (media, src, name) => { const item = button('', 'sticker-pick', async node => { node.disabled = true; if (await sendMedia(roomId, 'figurinha', media)) panel.hidden = true; node.disabled = false; }); item.title = name; const img = el('img'); img.src = src; img.alt = name; item.append(img); return item; };
+    let current = 'prontas';
+    const show = async which => {
+      current = which;
+      tabs.querySelectorAll('button').forEach(b => b.classList.toggle('selected', b.dataset.tab === which));
+      if (which === 'prontas') { grid.replaceChildren(...Object.entries(window.mxFigurinhas || {}).map(([id, s]) => pick(`mx:${id}`, s.url, s.nome))); return; }
+      grid.replaceChildren(el('p', 'Carregando...', 'social-empty'));
+      const result = await call('mx_sticker_list');
+      if (current !== which) return;
+      const add = button('+ Criar', 'sticker-add', () => file.click());
+      const items = [];
+      for (const {path} of result.ok ? result.data : []) {
+        const cell = el('div', '', 'sticker-cell');
+        const remove = button('×', 'sticker-remove', async () => { if (confirm('Apagar esta figurinha da sua coleção?') && (await call('mx_sticker_remove', {p_path: path})).ok) show('minhas'); });
+        remove.setAttribute('aria-label', 'Apagar figurinha');
+        cell.append(pick(path, await mediaUrl(path), 'Minha figurinha'), remove); items.push(cell);
+      }
+      if (current === which) grid.replaceChildren(add, ...items);
+    };
+    for (const [key, label] of [['prontas','Prontas'], ['minhas','Minhas']]) { const t = button(label, 'chip', () => show(key)); t.dataset.tab = key; tabs.append(t); }
+    file.addEventListener('change', async () => {
+      const chosen = file.files[0]; file.value = '';
+      if (!chosen) return;
+      let blob = null;
+      try { blob = await makeSticker(chosen); } catch { say('Não consegui ler essa imagem.', 'error'); return; }
+      const path = await upload(blob, 'f');
+      if (path && (await call('mx_sticker_add', {p_path: path})).ok) show('minhas');
+    });
+    panel.append(tabs, grid, file);
+    return {panel, open: () => { panel.hidden = !panel.hidden; if (!panel.hidden) show(current); }};
+  }
+
+  // ---------- Gravação de áudio (até 1 minuto) ----------
+  let recording = null;
+  function stopRecording(send) {
+    if (!recording) return;
+    recording.send = send; clearInterval(recording.clock);
+    if (recording.recorder.state !== 'inactive') recording.recorder.stop();
+  }
+  async function startRecording(roomId, bar) {
+    if (recording) return;
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { say('Esse navegador não grava áudio.', 'error'); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+    catch { say('Preciso da permissão do microfone para gravar.', 'error'); return; }
+    if (recording || !bar.isConnected) { stream.getTracks().forEach(t => t.stop()); return; }
+    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported(t));
+    const recorder = new MediaRecorder(stream, type ? {mimeType: type, audioBitsPerSecond: 48000} : undefined);
+    const parts = [], data = {recorder, send: false, clock: null};
+    const time = el('span', 'Gravando 0s', 'rec-time');
+    bar.replaceChildren(time, button('Cancelar', 'chip', () => stopRecording(false)), button('Enviar áudio', 'button button-primary', () => stopRecording(true)));
+    bar.hidden = false;
+    recorder.ondataavailable = event => { if (event.data.size) parts.push(event.data); };
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop()); recording = null; bar.hidden = true; bar.replaceChildren();
+      if (!data.send || !parts.length) return;
+      const path = await upload(new Blob(parts, {type: recorder.mimeType || type || 'audio/webm'}), 'm');
+      if (path) await sendMedia(roomId, 'audio', path);
+    };
+    let seconds = 0;
+    data.clock = setInterval(() => { seconds += 1; time.textContent = `Gravando ${seconds}s`; if (seconds >= 60 || !bar.isConnected) stopRecording(seconds >= 60 && bar.isConnected); }, 1000);
+    recording = data; recorder.start();
+  }
+
+  function stop() { clearTimeout(timer); timer = null; stopRecording(false); }
 
   function draw() {
     stop(); say('');
@@ -163,6 +281,19 @@
     const input = el('input'); input.id = 'chatInput'; input.maxLength = 1000; input.placeholder = 'Escreva sua mensagem'; input.required = true; input.autocomplete = 'off'; input.setAttribute('aria-label', 'Mensagem');
     const send = el('button', 'Enviar', 'button button-primary'); send.type = 'submit';
     form.append(input, send);
+    const stickers = stickerPanel(info.id);
+    const recBar = el('div', '', 'rec-bar'); recBar.hidden = true;
+    const video = el('input'); video.type = 'file'; video.accept = 'video/mp4,video/webm,video/quicktime'; video.hidden = true; video.id = 'videoFile';
+    video.addEventListener('change', async () => {
+      const chosen = video.files[0]; video.value = '';
+      if (!chosen) return;
+      const path = await upload(chosen, 'm');
+      if (path) sendMedia(info.id, 'video', path);
+    });
+    const extras = el('div', '', 'chat-extras');
+    for (const [label, key, action] of [['Figurinhas', 'figurinha', stickers.open], ['Áudio', 'audio', () => startRecording(info.id, recBar)], ['Vídeo', 'video', () => video.click()]]) {
+      const item = button(label, 'chip', action); item.dataset.extra = key; extras.append(item);
+    }
     form.addEventListener('submit', async event => {
       event.preventDefault(); if (!input.value.trim()) return;
       send.disabled = true; say('');
@@ -171,7 +302,7 @@
       if (result.ok) { input.value = ''; refresh(info.id, true); }
       input.focus();
     });
-    view.append(messages, form);
+    view.append(messages, stickers.panel, recBar, extras, video, form);
     refresh(info.id, true);
   }
 
@@ -187,12 +318,26 @@
       if (!error && key !== shown) {
         const bottom = !shown || list.scrollHeight - list.scrollTop - list.clientHeight < 60;
         shown = key;
-        list.replaceChildren(...(data.length ? data.map(messageItem) : [el('li', 'Nenhuma mensagem ainda. Comece a conversa!', 'social-empty')]));
+        if (data.length) sync(list, data); else list.replaceChildren(el('li', 'Nenhuma mensagem ainda. Comece a conversa!', 'social-empty'));
         if (bottom) list.scrollTop = list.scrollHeight;
       }
     }
     clearTimeout(timer);
     timer = setTimeout(() => refresh(id), 4000);
+  }
+
+  function sync(list, data) {
+    const old = new Map([...list.children].map(node => [node.dataset.id, node]));
+    const next = data.map(m => {
+      const key = JSON.stringify(m), node = old.get(String(m.id));
+      if (node && node.dataset.key === key) return node;
+      const fresh = messageItem(m); fresh.dataset.id = m.id; fresh.dataset.key = key;
+      if (node) { node.replaceWith(fresh); old.set(String(m.id), fresh); }
+      return fresh;
+    });
+    const keep = new Set(next);
+    [...list.children].forEach(node => { if (!keep.has(node)) node.remove(); });
+    next.forEach((node, i) => { if (list.children[i] !== node) list.insertBefore(node, list.children[i] || null); });
   }
 
   function messageItem(m) {
@@ -201,9 +346,11 @@
     top.append(el('strong', m.username));
     if (m.role !== 'Membro') top.append(el('em', m.role));
     top.append(el('time', new Date(m.created_at).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})));
-    main.append(top, el('p', m.deleted ? 'mensagem apagada' : m.body, m.deleted ? 'gone' : ''));
+    main.append(top, !m.deleted && m.media ? mediaNode(m.kind, m.media) : el('p', m.deleted ? 'mensagem apagada' : m.body, m.deleted ? 'gone' : ''));
     const actions = el('div', '', 'message-actions');
-    if (m.posso_apagar) actions.append(button('Apagar', 'link-button', async () => { if (confirm('Apagar esta mensagem?') && (await call('mx_delete_message', {p_id: m.id})).ok) refresh(room, true); }));
+    if (m.posso_apagar) actions.append(button('Apagar', 'link-button', async () => { if (!confirm('Apagar esta mensagem?') || !(await call('mx_delete_message', {p_id: m.id})).ok) return;
+      if (m.minha && (m.kind === 'audio' || m.kind === 'video') && m.media) await client.storage.from('chat').remove([m.media]); // libera espaço
+      refresh(room, true); }));
     if (!m.minha && !m.deleted) actions.append(button('Denunciar', 'link-button', async () => {
       const reason = prompt('Por que você está denunciando essa mensagem?');
       if (reason !== null && (await call('mx_report', {p_id: m.id, p_reason: reason})).ok) say('Denúncia enviada para a equipe.', 'success');
@@ -220,7 +367,7 @@
     if (!result.ok) return;
     list.replaceChildren(...(result.data.length ? result.data.map(d => {
       const item = el('li', '', 'contrib');
-      item.append(el('strong', `${d.autor} em ${d.sala}`), el('p', d.mensagem), el('span', `Denunciado por ${d.denunciante}${d.motivo ? `: ${d.motivo}` : ''}`), el('br'));
+      item.append(el('strong', `${d.autor} em ${d.sala}`), d.media ? mediaNode(d.kind, d.media) : el('p', d.mensagem), el('span', `Denunciado por ${d.denunciante}${d.motivo ? `: ${d.motivo}` : ''}`), el('br'));
       for (const [label, remove] of [['Apagar mensagem', true], ['Ignorar', false]]) item.append(button(label, 'chip', async () => { if ((await call('mx_resolve_report', {p_id: d.id, p_delete: remove})).ok) draw(); }));
       item.append(button('Suspender autor do chat', 'chip', async () => { if (confirm(`Suspender ${d.autor} do chat?`) && (await call('mx_chat_ban', {p_user: d.autor_id, p_on: true})).ok) say(`${d.autor} foi suspenso do chat.`, 'success'); }));
       return item;
@@ -232,7 +379,7 @@
     ({client, user, profile} = event.detail);
     drawCounts();
     if (same) return; // não apaga o que a pessoa está digitando
-    session += 1; room = null; shown = ''; tab = 'chat'; filter = 'todos'; search = '';
+    stopRecording(false); links.clear(); session += 1; room = null; shown = ''; tab = 'chat'; filter = 'todos'; search = '';
     draw();
   });
   draw();

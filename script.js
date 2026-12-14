@@ -409,7 +409,7 @@ function openCreature(id) {
   const facts = document.getElementById('detailFacts');
   facts.innerHTML = [ ['ALTURA', extra.height], ['PESO', extra.weight], ['PRIMEIRA APARIÇÃO', extra.debut] ].filter(pair => pair[1]).map(pair => `<span><b>${escapeHTML(pair[0])}</b><br>${escapeHTML(pair[1])}</span>`).join('');
   const sections = [
-    extra.photo ? `<section class="detail-section image-credit"><img src="${escapeHTML(extra.photo)}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.textContent='Imagem indisponível neste momento. O endereço externo pode ter sido removido ou bloquear carregamento.'"><p>${escapeHTML(extra.photoNote || '')} ${escapeHTML(extra.credit || '')}</p></section>` : '',
+    extra.photo ? `<section class="detail-section image-credit"><img src="${escapeHTML(extra.photo)}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.textContent='Imagem indisponível neste momento. O endereço externo pode ter sido removido ou bloquear carregamento.'"><p>${escapeHTML(extra.photoNote || '')} ${escapeHTML(extra.credit || '')}${extra.creditUrl ? ` <a href="${escapeHTML(extra.creditUrl)}" target="_blank" rel="noopener">Ver autor e licença</a>` : ''}</p></section>` : '',
     habitatSection(item.id),
     detailSection('Anatomia e características físicas', encyclopedia[item.id]?.anatomy),
     detailSection('Biologia, habitat e ecologia', encyclopedia[item.id]?.ecology),
