@@ -117,3 +117,4 @@ button.button-ghost{background:transparent}
 .promo-notice{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px;margin-bottom:18px;border:2px solid #ffcc33;background:#1d1a10}
 @media(max-width:760px){.login-link{max-width:160px}.login-link:has(.mini-frame) span{display:none}}
 .brand{white-space:nowrap}@media(max-width:480px){.login-link:has(.mini-frame) b{display:none}}
+.team-card select{width:100%;padding:13px;background:#090d13;border:1px solid #303a46;color:#f4f6f8;font-size:16px;text-transform:none}

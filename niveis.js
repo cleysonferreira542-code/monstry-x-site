@@ -39,17 +39,22 @@
     if (staff) {
       $('levelCard').hidden = $('contribCard').hidden = $('promoNotice').hidden = true;
       $('profileAvatar').style.borderColor = STAFF[profile.role];
+      const chosen = $('rankLevel').value;
+      $('rankLevel').replaceChildren(new Option('Automático (pelas contribuições)', ''), ...levels.data.map(l => new Option(l.name, l.level)));
+      $('rankLevel').value = chosen;
       return loadReview(current);
     }
     $('reviewCard').hidden = true;
     const total = profile.contributions_count || 0;
-    const level = [...levels.data].reverse().find(l => l.min_contributions <= total) || levels.data[0];
-    const next = levels.data.find(l => l.min_contributions > total);
+    // Patente definida pelo Desenvolvedor vale no lugar da automática.
+    const fixed = levels.data.find(l => l.level === profile.manual_level);
+    const level = fixed || [...levels.data].reverse().find(l => l.min_contributions <= total) || levels.data[0];
+    const next = fixed ? null : levels.data.find(l => l.min_contributions > total);
     $('profileRole').textContent = level.name;
     $('profileAvatar').style.borderColor = level.color;
     drawHeader(level.color);
     $('levelName').textContent = level.name; $('levelName').style.color = level.color;
-    $('levelNext').textContent = next ? `Próximo cargo: ${next.name}` : 'Você chegou ao nível máximo.';
+    $('levelNext').textContent = fixed ? 'Patente definida pelo Desenvolvedor.' : next ? `Próximo cargo: ${next.name}` : 'Você chegou ao nível máximo.';
     $('levelText').textContent = next ? `${total} de ${next.min_contributions} contribuições aprovadas. Faltam ${next.min_contributions - total}.` : `${total} contribuições aprovadas.`;
     const percent = next ? Math.round(100 * (total - level.min_contributions) / (next.min_contributions - level.min_contributions)) : 100;
     $('levelBar').style.width = `${percent}%`; $('levelBar').style.background = level.color;
@@ -120,6 +125,15 @@
     load();
   });
 
+  $('rankForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = $('rankSubmit'); button.disabled = true; say('rankMessage', 'Aplicando...');
+    const value = $('rankLevel').value;
+    const {error} = await client.rpc('set_member_level', {p_username: $('rankUser').value, p_level: value ? Number(value) : null});
+    button.disabled = false;
+    if (error) return say('rankMessage', error.message?.startsWith('MX: ') ? message(error) : 'Não deu certo. Confira se o patentes.sql foi executado.', 'error');
+    say('rankMessage', 'Patente aplicada! A pessoa vê ao atualizar o site.', 'success');
+  });
   $('promoClose').addEventListener('click', async () => { $('promoNotice').hidden = true; await client.rpc('mark_promotions_seen'); });
   $('reviewRefresh').addEventListener('click', () => loadReview(run));
   // Ao voltar para a aba, busca aprovações e promoções novas.

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="MONSTRY X — arquivo comunitário de criaturas gigantes e projetos da comunidade.">
   <title>MONSTRY X — Site oficial</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <header class="topbar">
@@ -155,6 +155,13 @@
             <button class="button button-primary" type="submit">Conceder cargo ADM <span>→</span></button>
           </form>
           <p id="teamMessage" class="auth-message" role="status" aria-live="polite"></p>
+          <h4>Definir patente</h4>
+          <form id="rankForm" class="account-form">
+            <label>Nome do membro<input id="rankUser" type="text" required maxlength="24"></label>
+            <label>Patente<select id="rankLevel"></select></label>
+            <button class="button button-primary" id="rankSubmit" type="submit">Aplicar patente</button>
+          </form>
+          <p id="rankMessage" class="auth-message" role="status"></p>
           <p class="team-footnote">O ADM terá permissões limitadas. Somente o Desenvolvedor pode conceder ou retirar esse cargo.</p>
         </section>
       </div>
@@ -171,7 +178,7 @@
   <script src="supabase-config.js"></script>
   <script src="script.js"></script>
   <script src="perfil.js?v=5"></script>
-  <script src="niveis.js?v=5"></script>
+  <script src="niveis.js?v=6"></script>
   <script src="auth.js?v=3"></script>
 </body>
 </html>
