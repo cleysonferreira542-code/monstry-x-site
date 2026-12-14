@@ -54,7 +54,9 @@
   const aviso = el('p', '', 'ui-narrate-note'); aviso.setAttribute('role', 'status'); aviso.id = 'voiceMessage';
   const panel = el('div', '', 'dub-panel'); panel.id = 'dubPanel'; panel.hidden = true;
   const manage = el('ul', '', 'dub-list'); manage.id = 'dubList';
-  box.append(label, botao, dubButton);
+  const quem = button('👤 Ver perfil de quem dublou', 'link-button pub-author', () => { const dub = dubs.find(d => String(d.id) === select.value); if (dub) window.mxAbrirPerfil?.({name: dub.autor}); });
+  quem.id = 'dubAuthor'; quem.hidden = true;
+  box.append(label, botao, dubButton, quem);
   origin.after(box, aviso, panel, manage);
   const say = text => { aviso.textContent = text; };
 
@@ -89,7 +91,7 @@
     falar(textoDaFicha(), calar);
     botao.textContent = '■ Parar'; botao.classList.add('falando');
   });
-  select.addEventListener('change', () => { calar(); say(''); });
+  select.addEventListener('change', () => { calar(); say(''); quem.hidden = select.value === 'ia'; });
 
   function paintOptions() {
     const chosen = select.value;
@@ -97,6 +99,7 @@
     select.replaceChildren(new Option('Voz de IA (do aparelho)', 'ia'), ...ready.map(d => new Option(`Dublagem de ${d.autor}`, d.id)));
     if (ready.some(d => String(d.id) === chosen)) select.value = chosen;
     box.classList.toggle('tem-dublagem', ready.length > 0);
+    quem.hidden = select.value === 'ia';
   }
   // Envios que ainda não são públicos (os seus) e, para a equipe, os de todos.
   function paintManage() {

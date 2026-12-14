@@ -95,3 +95,23 @@ body{background-image:linear-gradient(#e33b420b 1px,transparent 1px),linear-grad
 
 /* A tela de início fica exatamente como era */
 .mx-intro .button{clip-path:none;font-family:inherit;box-shadow:none;letter-spacing:1px}
+
+/* Perfil de quem publicou */
+.pub-overlay{position:fixed;inset:0;z-index:950;display:grid;place-items:center;padding:16px;background:#000b;overflow:auto}.pub-overlay[hidden]{display:none}
+.pub-card{position:relative;width:min(460px,100%);max-height:92vh;overflow:auto;padding:18px;border:1px solid #e33b42;background:linear-gradient(145deg,#161c26,#080b10);box-shadow:0 0 50px #e33b4255}
+.pub-close{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;border:1px solid #e33b4288;background:#0b0f15;color:#fff;font-size:20px;cursor:pointer}
+.pub-banner{height:110px;margin:-18px -18px 0;background:repeating-linear-gradient(-55deg,#e33b4222 0 9px,transparent 9px 18px),#14090d;background-size:cover;background-position:center;border-bottom:2px solid #e33b42}
+.pub-head{display:flex;gap:14px;align-items:flex-end;margin-top:-30px;position:relative}
+.pub-avatar{width:76px;height:76px;flex:none;font-size:22px;background-color:#1b1016}
+.pub-head h3{margin:0;font:700 28px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:anywhere}
+.pub-rank{font:10px ui-monospace,Consolas,monospace;letter-spacing:.2em;color:#e3737a;text-transform:uppercase}
+.pub-bio{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.pub-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;text-align:center}
+.pub-stats div{border:1px solid #e33b4244;padding:8px 2px}.pub-stats strong{display:block;font-size:18px}.pub-stats small{font-size:7px;letter-spacing:.1em;color:var(--muted)}
+.pub-section h4{margin:16px 0 8px;font:10px ui-monospace,Consolas,monospace;letter-spacing:.22em;text-transform:uppercase;color:#e3737a;border-bottom:1px solid #e33b4244;padding-bottom:6px}
+.pub-list{display:flex;flex-wrap:wrap;gap:8px}
+.pub-photos .pub-list img{width:92px;height:70px;object-fit:cover;border:1px solid #e33b4255}
+.pub-author{display:inline-block;margin:6px 10px 0 0;color:#f0767c;cursor:pointer}
+.message-top strong,.message>.social-avatar,.person strong,.person>.social-avatar{cursor:pointer}
+.message-top strong:hover,.person strong:hover{text-decoration:underline}
+@media(max-width:380px){.pub-stats{grid-template-columns:1fr 1fr}}
