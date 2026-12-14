@@ -45,30 +45,90 @@
 
   const track = el('div', '', 'level-track'); const bar = el('div'); track.append(bar);
   const status = el('p', 'ACESSO RESTRITO', 'mx-intro-status');
-  const enter = el('button', 'Acessar arquivo →', 'button button-primary'); enter.type = 'button'; enter.disabled = true;
+  const enter = el('button', 'Iniciar arquivo ▶', 'button button-primary'); enter.type = 'button';
   const skip = el('button', 'Pular', 'mx-intro-skip'); skip.type = 'button';
-  const foot = el('div', '', 'hud-foot'); foot.append(track, status, enter, skip);
+  const foot = el('div', '', 'hud-foot'); const sound = el('button', '', 'mx-intro-skip mx-intro-sound'); sound.type = 'button';
+  foot.append(track, status, enter, skip, sound);
   const stage = el('div', '', 'hud-stage'); stage.append(left, core, right);
   screen.append(top, counter, stage, foot, bottom);
   document.body.append(screen); document.body.classList.add('modal-open');
 
   const lines = ['Iniciando o sistema...', 'Conectando ao arquivo...', 'Verificando credenciais...', 'Carregando registros de Titãs...', 'Calibrando sensores sísmicos...', 'Arquivo pronto.'];
   const fast = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let step = 0, timer = null;
+  const pace = 1300; // tempo de cada etapa do carregamento, em milésimos de segundo
+
+  // ---------- Som criado pelo próprio navegador (não usa música de filme) ----------
+  let soundOn = true;
+  try { soundOn = localStorage.getItem('mx-som') !== 'off'; } catch { /* segue ligado */ }
+  let audio = null, master = null;
+  const paintSound = () => { sound.textContent = soundOn ? '🔊 Som ligado' : '🔇 Som desligado'; sound.setAttribute('aria-pressed', String(soundOn)); };
+  function note(freq, delay, length, volume = .12, type = 'sine') {
+    if (!audio) return;
+    const osc = audio.createOscillator(), gain = audio.createGain(), start = audio.currentTime + delay;
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(.0001, start); gain.gain.exponentialRampToValueAtTime(volume, start + .03);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+    osc.connect(gain).connect(master); osc.start(start); osc.stop(start + length + .05);
+  }
+  function startMusic() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audio = new Ctx(); audio.resume?.();
+    master = audio.createGain(); master.gain.value = soundOn ? 1 : 0; master.connect(audio.destination);
+    // Fundo grave e contínuo.
+    const filter = audio.createBiquadFilter(), drone = audio.createGain();
+    filter.type = 'lowpass'; filter.frequency.value = 320;
+    drone.gain.setValueAtTime(.0001, audio.currentTime); drone.gain.exponentialRampToValueAtTime(.09, audio.currentTime + 1.5);
+    filter.connect(drone).connect(master);
+    for (const freq of [55, 55.4, 82.5]) { const osc = audio.createOscillator(); osc.type = 'sawtooth'; osc.frequency.value = freq; osc.connect(filter); osc.start(); }
+  }
+  // A cada etapa: batida grave, nota que sobe e um eco de sonar.
+  function stepSound(index) {
+    note(62, 0, .5, .25, 'triangle');
+    note([220, 262, 294, 330, 392, 440][index], .1, .9, .08, 'triangle');
+    note(880, .6, .5, .05);
+  }
+  function setSound(on) {
+    soundOn = on; paintSound();
+    if (master) master.gain.value = on ? 1 : 0;
+    try { localStorage.setItem('mx-som', on ? 'on' : 'off'); } catch { /* tudo bem */ }
+  }
+
+  let step = 0, timer = null, started = false;
   function next() {
     log.append(el('li', `> ${lines[step]}`));
+    stepSound(step);
     step += 1; bar.style.width = `${100 * step / lines.length}%`; percent.textContent = `${Math.round(100 * step / lines.length)}%`;
-    if (step < lines.length) { timer = setTimeout(next, fast ? 0 : 450); return; }
-    status.textContent = 'ACESSO LIBERADO'; status.classList.add('ok'); enter.disabled = false; enter.focus();
+    if (step < lines.length) { timer = setTimeout(next, pace); return; }
+    status.textContent = 'ACESSO LIBERADO'; status.classList.add('ok'); enter.textContent = 'Acessar arquivo →'; enter.disabled = false; enter.focus();
+    [440, 554, 659].forEach((freq, i) => note(freq, .9 + i * .08, 1.6, .08, 'triangle'));
+  }
+  function start() { // o navegador só deixa tocar som depois de um toque
+    started = true; enter.disabled = true; enter.textContent = 'Carregando...'; status.textContent = 'CARREGANDO';
+    bar.style.transitionDuration = `${fast ? 0 : pace}ms`;
+    startMusic(); next();
+  }
+  function welcome() {
+    if (!soundOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    const speech = new SpeechSynthesisUtterance('Acesso liberado. Bem-vindo ao arquivo Monstry X.');
+    speech.lang = 'pt-BR'; speech.pitch = .85;
+    speech.voice = speechSynthesis.getVoices().find(v => /^pt[-_]br/i.test(v.lang)) || null;
+    speechSynthesis.cancel(); speechSynthesis.speak(speech);
   }
   function close() {
     clearTimeout(timer);
     try { sessionStorage.setItem('mx-intro', '1'); } catch { /* tudo bem */ }
+    if (audio && master) { // abaixa o som aos poucos e desliga
+      const now = audio.currentTime; master.gain.setValueAtTime(master.gain.value, now); master.gain.linearRampToValueAtTime(0, now + 1.2);
+      const old = audio; audio = null; master = null; setTimeout(() => old.close(), 1400);
+    }
     document.body.classList.remove('modal-open'); screen.remove();
     document.removeEventListener('keydown', onKey);
   }
   const onKey = event => { if (event.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
-  enter.addEventListener('click', close); skip.addEventListener('click', close);
-  next();
+  enter.addEventListener('click', () => { if (!started) { start(); return; } welcome(); close(); });
+  skip.addEventListener('click', close);
+  sound.addEventListener('click', () => setSound(!soundOn));
+  paintSound(); enter.focus();
 })();

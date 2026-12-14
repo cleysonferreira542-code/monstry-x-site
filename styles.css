@@ -288,3 +288,10 @@ button.button-ghost{background:transparent}
 .sticker-cell{position:relative}.sticker-remove{position:absolute;top:0;right:0;width:22px;height:22px;background:var(--red2);color:#fff;border:0;cursor:pointer;line-height:1}
 .rec-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.rec-time{color:var(--red);font-weight:700;margin-right:auto}
 .image-credit a{color:#f0767c}
+
+/* Narração das fichas e botão de som da tela de início */
+.ui-narrate{display:inline-flex;align-items:center;gap:10px;margin:12px 0 0}
+.ui-narrate.falando{background:#e33b42;color:#fff}
+.ui-narrate-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.mx-hud .mx-intro-sound{text-decoration:none;margin-top:6px}
+.mx-hud .level-track div{transition-timing-function:linear}
