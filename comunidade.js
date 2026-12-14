@@ -10,28 +10,36 @@
   const SCENES = ['MX-001','MX-002','MX-003','MX-004','MX-005','MX-006','MX-007','MX-008','MX-009','MX-010','MX-011','MX-012','MX-013','MX-014','NO-001','NO-002','NO-003'];
   const BY_TYPE = {Marinho: 'MX-001', Voador: 'MX-004', Terrestre: 'MX-008', Misto: 'NO-001', 'Cósmico': 'MX-014'};
   const FIELDS = [
+    ['destino', 'Em qual aba deve aparecer?', 'select', () => [['', 'Comunidade (criação sua)'], ['nao_oficial', 'Não oficiais (de jogo ou desenho, fora dos filmes)']]],
     ['tipo', 'Tipo', 'select', () => [['', 'Não informado'], ...['Terrestre','Voador','Marinho','Misto','Cósmico'].map(v => [v, v])]],
     ['cenario', 'Cenário do habitat', 'select', () => [['', 'Automático (pelo tipo)'], ...SCENES.map(id => [id, window.mxArt?.(id)?.title || id])]],
     ['altura', 'Altura em metros', 'number'], ['peso', 'Peso em toneladas', 'number'],
-    ['habitat', 'Onde vive', 'textarea'], ['habilidades', 'Habilidades (uma por linha)', 'textarea'],
-    ['aparencia', 'Aparência e biologia', 'textarea'], ['comportamento', 'Comportamento', 'textarea']
+    ['origem', 'Origem', 'textarea'], ['historia', 'História', 'textarea'], ['habitat', 'Onde vive', 'textarea'], ['habilidades', 'Habilidades (uma por linha)', 'textarea'],
+    ['aparencia', 'Aparência e biologia', 'textarea'], ['comportamento', 'Comportamento', 'textarea', null, 'criacao_avancada'],
+    ['formas', 'Formas', 'textarea', null, 'criacao_avancada'], ['evolucoes', 'Evoluções', 'textarea', null, 'criacao_avancada'],
+    ['fraquezas', 'Fraquezas', 'textarea', null, 'recursos_especiais'], ['relacoes', 'Relações com outros kaijus', 'textarea', null, 'recursos_especiais']
   ];
+  // Quem pode o quê vem do banco (permissoes.sql). Sem a tabela, tudo fica aberto como antes.
+  const can = key => !key || (window.mxCan ? window.mxCan(key) : true);
 
   // Campos da ficha; usados no envio e na edição.
   window.mxKaijuFields = (values = {}) => {
     const box = el('div', '', 'kaiju-fields'), inputs = {};
-    for (const [name, label, kind, options] of FIELDS) {
+    for (const [name, label, kind, options, perm] of FIELDS) {
       const wrap = el('label', label);
       const input = el(kind === 'number' ? 'input' : kind);
       if (kind === 'number') { input.type = 'number'; input.min = '0.01'; input.step = '0.01'; }
       if (kind === 'textarea') { input.rows = 3; input.maxLength = 1500; }
       if (options) for (const [value, text] of options()) input.append(new Option(text, value));
       input.name = name; input.value = values[name] || '';
+      if (perm) { input.dataset.perm = perm; input.dataset.label = label; input.disabled = !can(perm); if (input.disabled) wrap.prepend('🔒 '); }
       inputs[name] = input; wrap.append(input); box.append(wrap);
     }
-    return {box, read: () => Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()]).filter(([, v]) => v)), reset: () => Object.values(inputs).forEach(i => { i.value = ''; })};
+    // Atualiza os cadeados quando o cargo muda.
+    const lock = () => Object.values(inputs).filter(i => i.dataset.perm).forEach(i => { i.disabled = !can(i.dataset.perm); i.parentElement.firstChild.textContent === '🔒 ' && i.parentElement.firstChild.remove(); if (i.disabled) i.parentElement.prepend('🔒 '); });
+    return {box, lock, read: () => Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()]).filter(([, v]) => v)), reset: () => Object.values(inputs).forEach(i => { i.value = ''; })};
   };
-  window.mxKaijuSummary = details => FIELDS.filter(([name]) => details?.[name] && name !== 'cenario').map(([name, label]) => `${label}: ${details[name]}`);
+  window.mxKaijuSummary = details => FIELDS.filter(([name]) => details?.[name] && name !== 'cenario').map(([name, label]) => name === 'destino' ? 'Aba escolhida: Não oficiais' : `${label}: ${details[name]}`);
 
   function show(row) {
     const d = row.details || {}, id = `COM-${row.id}`;
@@ -47,6 +55,7 @@
       id, rowId: row.id, name: row.title, description: row.content, overview: row.content,
       type: d.tipo || 'Não informado', franchise: 'Comunidade', year: String(new Date(row.sent_at).getFullYear()),
       author: row.author, biology: d.aparencia, abilities: abilities.length ? abilities : undefined,
+      extraSections: [['Origem', d.origem], ['História', d.historia], ['Formas', d.formas], ['Evoluções', d.evolucoes], ['Fraquezas', d.fraquezas], ['Relações com outros kaijus', d.relacoes]],
       status: `Enviado por ${row.author}.${row.link ? ` Referência: ${row.link}` : ''}`,
       note: 'Registro enviado por um membro da comunidade; não é oficial.'
     };
@@ -58,7 +67,10 @@
       if (!response.ok) return; // comunidade.sql ainda não foi executado
       rows = await response.json();
       window.mxRestoreCovers?.();
-      creatures.community = rows.map(show);
+      // Os fixos do site continuam em "Não oficiais"; os enviados vão para a aba escolhida.
+      const items = rows.map(row => ({...show(row), unofficial: row.details?.destino === 'nao_oficial'}));
+      creatures.community = items.filter(i => !i.unofficial);
+      creatures.unofficial = [...(creatures.unofficial || []).filter(i => !i.rowId), ...items.filter(i => i.unofficial)];
       window.mxApplyCovers?.();
       renderCatalog();
     } catch { /* sem conexão: o catálogo oficial continua funcionando */ }
@@ -77,9 +89,10 @@
   // Botões de editar e excluir, só para quem criou e para a equipe.
   function drawManage() {
     document.getElementById('mxManage')?.remove();
-    const item = creatures.community.find(c => c.id === openId);
+    const item = [...creatures.community, ...(creatures.unofficial || [])].find(c => c.id === openId);
     const row = rows.find(r => r.id === item?.rowId);
     if (!row || !user || !(staff() || mine.has(row.id))) return;
+    const canEdit = staff() || can('atualizar_aprovadas');
     const box = el('section', '', 'detail-section'); box.id = 'mxManage';
     box.append(el('h3', 'Gerenciar este kaiju'));
     const bar = el('div', '', 'manage-bar');
@@ -87,6 +100,7 @@
     const remove = el('button', 'Excluir kaiju', 'button button-ghost'); remove.type = 'button';
     const status = el('p', '', 'auth-message');
     bar.append(edit, remove); box.append(bar, status);
+    if (!canEdit) { edit.disabled = true; edit.textContent = '🔒 Editar ficha'; box.append(el('p', 'Atualizar criações aprovadas libera no cargo Pesquisador Sênior.', 'mx-note')); }
     edit.addEventListener('click', () => { edit.hidden = true; box.append(editForm(row, status)); });
     remove.addEventListener('click', async () => {
       if (!confirm(`Excluir "${row.title}" de vez? Não dá para desfazer.`)) return;
@@ -95,10 +109,25 @@
       if (error) { status.textContent = message(error); remove.disabled = false; return; }
       closeDetail(); await load(); document.dispatchEvent(new CustomEvent('mx:reload'));
     });
+    if (staff()) {
+      const target = item.unofficial ? 'comunidade' : 'nao_oficial';
+      const move = el('button', item.unofficial ? 'Mover para Comunidade' : 'Mover para Não oficiais', 'button button-ghost'); move.type = 'button';
+      move.addEventListener('click', async () => {
+        move.disabled = true;
+        const {error} = await client.rpc('move_kaiju', {p_id: row.id, p_destino: target});
+        if (error) { status.textContent = error.message?.startsWith('MX: ') ? message(error) : 'Não deu certo. Confira se o transferir.sql foi executado.'; move.disabled = false; return; }
+        closeDetail(); await load();
+        document.querySelector(`[data-catalog="${target === 'nao_oficial' ? 'unofficial' : 'community'}"]`).click();
+      });
+      bar.append(move);
+    }
     document.getElementById('detailExtra').prepend(box);
   }
 
-  function editForm(row, status) {
+  // Também usado para corrigir um kaiju que voltou com pedido de ajustes.
+  window.mxKaijuEditor = (row, status, done) => editForm(row, status, done);
+
+  function editForm(row, status, done) {
     const form = el('form', '', 'gallery-form');
     const title = el('input'); title.value = row.title; title.required = true; title.minLength = 3; title.maxLength = 80;
     const content = el('textarea'); content.value = row.content; content.required = true; content.minLength = 20; content.maxLength = 4000; content.rows = 5;
@@ -107,7 +136,7 @@
     const wrap = (text, node) => { const label = el('label', text); label.append(node); return label; };
     const save = el('button', 'Salvar', 'button button-primary'); save.type = 'submit';
     form.append(wrap('Nome', title), wrap('Descrição', content), fields.box, wrap('Trocar foto (opcional)', file), save);
-    if (!staff()) form.append(el('p', 'Depois de salvar, o kaiju sai da aba Comunidade até a equipe aprovar de novo.', 'mx-note'));
+    if (!staff() && !done) form.append(el('p', 'Depois de salvar, o kaiju sai da aba Comunidade até a equipe aprovar de novo.', 'mx-note'));
     form.addEventListener('submit', async event => {
       event.preventDefault(); save.disabled = true; status.textContent = 'Salvando...';
       let upload = null;
@@ -115,6 +144,7 @@
         if (file.files[0]) upload = await window.mxUpload(client, user.id, file.files[0], 'envio');
         const {error} = await client.rpc('update_kaiju', {p_id: row.id, p_title: title.value, p_content: content.value, p_details: fields.read(), p_image: upload?.url || null});
         if (error) throw error;
+        if (done) return done();
         closeDetail(); await load(); document.dispatchEvent(new CustomEvent('mx:reload'));
         alert(staff() ? 'Ficha salva!' : 'Ficha salva! Agora ela espera a aprovação da equipe.');
       } catch (error) { if (upload) await upload.remove(); status.textContent = message(error); save.disabled = false; }
@@ -123,12 +153,13 @@
   }
 
   document.addEventListener('mx:profile', async event => { ({client, user, profile} = event.detail); await loadMine(); drawManage(); });
+  document.addEventListener('mx:perms', drawManage);
   document.getElementById('catalogGrid').addEventListener('click', async event => {
     const button = event.target.closest('[data-creature]');
     if (!button) return;
     openId = button.dataset.creature; drawManage();
     if (openId.startsWith('COM-') && user) { await loadMine(); drawManage(); }
   });
-  document.querySelector('[data-catalog="community"]').addEventListener('click', load);
+  for (const tab of ['community','unofficial']) document.querySelector(`[data-catalog="${tab}"]`).addEventListener('click', load);
   load();
 })();

@@ -86,16 +86,17 @@
   function addForm() {
     const form = el('form', '', 'gallery-form');
     const file = el('input'); file.type = 'file'; file.accept = 'image/jpeg,image/png,image/webp'; file.required = true; file.id = 'galleryFile'; file.setAttribute('aria-label', 'Imagem');
+    const credit = el('input'); credit.placeholder = 'Crédito (opcional)'; credit.maxLength = 200; credit.id = 'galleryCredit';
     const label = el('label'); const cover = el('input'); cover.type = 'checkbox'; cover.id = 'galleryCover'; label.append(cover, ' Usar como capa');
     const button = el('button', 'Adicionar imagem', 'button button-primary'); button.type = 'submit';
     const message = el('p', '', 'auth-message');
-    form.append(file, label, button, message);
+    form.append(file, credit, label, button, message);
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const creature = openId; button.disabled = true; message.textContent = 'Enviando...';
       try {
         const upload = await window.mxUpload(client, user.id, file.files[0], 'galeria');
-        const {error} = await client.rpc('add_gallery_image', {p_creature: creature, p_url: upload.url, p_credit: '', p_cover: cover.checked});
+        const {error} = await client.rpc('add_gallery_image', {p_creature: creature, p_url: upload.url, p_credit: credit.value, p_cover: cover.checked});
         if (error) { await upload.remove(); throw new Error(`Não deu certo. Motivo: ${error.message} (${error.code || 'sem código'})`); }
         await load();
       } catch (error) {

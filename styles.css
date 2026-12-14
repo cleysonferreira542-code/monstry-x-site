@@ -150,3 +150,22 @@ button.button-ghost{background:transparent}
 .kaiju-fields label,.gallery-form label{display:block}
 .kaiju-fields input,.kaiju-fields select,.kaiju-fields textarea,#mxManage .gallery-form input:not([type=checkbox]),#mxManage .gallery-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;background:#0b0f16;color:#fff;border:1px solid #2b3240;border-radius:6px;font:inherit}
 .manage-bar{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Tela de início */
+.mx-intro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 50% 30%,#1a1014,#090b0f 65%);color:var(--text)}
+.mx-intro:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px);pointer-events:none}
+.mx-intro-box{position:relative;width:min(460px,100%);border:1px solid var(--line);border-top:3px solid var(--red);background:linear-gradient(145deg,#151b24,#0d1118);padding:28px}
+.mx-intro-brand{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:24px;letter-spacing:.04em}
+.mx-intro-log{list-style:none;margin:14px 0;padding:0;min-height:150px;font:12px/2 ui-monospace,Consolas,monospace;color:#9fd8a8}
+.mx-intro .level-track div{height:100%;background:var(--red);transition:width .35s}
+.mx-intro-status{font-size:11px;letter-spacing:.18em;color:var(--muted)}.mx-intro-status.ok{color:#3fbf6f}
+.mx-intro .button{width:100%}.mx-intro .button:disabled{opacity:.4}
+.mx-intro-skip{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px}
+
+/* Funções liberadas por cargo */
+.perm-list{list-style:none;margin:0;padding:0;font-size:12px;line-height:1.5}
+.perm-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.perm-list li.locked{color:#6f7a87}.perm-list small{white-space:nowrap;color:#8793a0}
+.kaiju-fields :disabled{opacity:.45}
+.contrib.ajustes{border-color:#ff8a2a}
+.contrib textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:11px;background:#090d13;border:1px solid #303a46;color:#f4f6f8;font:inherit}

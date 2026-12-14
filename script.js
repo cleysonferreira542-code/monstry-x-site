@@ -391,7 +391,7 @@ function renderCatalog() {
   catalogGrid.hidden = filtered.length === 0;
   catalogNotice.textContent = currentCatalog === 'official'
     ? 'Catálogo focado exclusivamente na continuidade MonsterVerse. Registros futuros e informações provisórias estão identificados na própria ficha.'
-    : currentCatalog === 'unofficial' ? 'Criaturas de jogos e desenhos licenciados que não fazem parte do cânone dos filmes.'
+    : currentCatalog === 'unofficial' ? 'Criaturas de jogos, desenhos e outros registros que não fazem parte do cânone dos filmes.'
     : creatures.community.length ? 'Registros enviados pela comunidade e aprovados pela equipe. Não são oficiais.' : 'Ainda não há Kaijus comunitários publicados. Envie um na Central de usuários.';
   catalogGrid.querySelectorAll('[data-creature]').forEach(button => button.addEventListener('click', () => openCreature(button.dataset.creature)));
 }
@@ -417,6 +417,7 @@ function openCreature(id) {
     detailSection('Formas, estados e mudanças', item.forms),
     detailSection('Equipamentos', item.equipment),
     detailSection('Biologia e aparência', item.biology),
+    ...(item.extraSections || []).map(([title, content]) => detailSection(title, content)),
     detailSection('Habilidades registradas', item.abilities || item.traits),
     detailSection('Situação conhecida', item.status),
     detailSection('Notas de pesquisa e precisão dos dados', researchNotes[item.id] || 'Os dados desta ficha são referências editoriais e devem ser revistos quando houver documentação primária mais completa. Medidas não confirmadas permanecem identificadas como estimativas ou dados indisponíveis.')

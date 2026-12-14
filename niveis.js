@@ -4,6 +4,14 @@
   const header = document.querySelector('.login-link');
   const STAFF = {ADM: '#c0c8d2', Desenvolvedor: '#e33b42'};
   let client = null, user = null, profile = null, run = 0;
+  let permissions = [], myLevel = 1;
+  const KIND_PERMISSION = {'Novo kaiju': 'criar_kaiju', 'Pesquisa': 'pesquisa', 'Informação': 'enviar', 'Ficha': 'sugerir_fichas', 'Correção': 'sugerir_fichas', 'Imagem ou referência': 'sugerir_fichas'};
+  const can = key => {
+    if (!permissions.length || profile?.role in STAFF) return true; // sem permissoes.sql, tudo como antes
+    const rule = permissions.find(p => p.key === key);
+    return Boolean(rule) && myLevel >= rule.min_level;
+  };
+  window.mxCan = can;
 
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
   const date = value => new Date(value).toLocaleDateString('pt-BR');
@@ -32,11 +40,65 @@
 
   // ADM e Desenvolvedor usam o mesmo formulário só para publicar kaijus, sem fila de análise.
   function staffForm(staff) {
-    for (const option of $('contribKind').options) option.disabled = staff && option.value !== 'Novo kaiju';
-    if (staff) $('contribKind').value = 'Novo kaiju';
+    if (staff) { applyLocks([]); $('contribKind').value = 'Novo kaiju'; }
     $('contribList').hidden = staff;
     $('contribCard').hidden = !staff;
     toggleFields();
+  }
+
+  // Lista do que o cargo já liberou e do que ainda falta.
+  function drawPermissions(levels) {
+    $('permTitle').hidden = $('permList').hidden = !permissions.length;
+    $('permList').replaceChildren(...permissions.map(rule => {
+      const open = can(rule.key);
+      const item = el('li', '', open ? '' : 'locked');
+      item.append(el('span', `${open ? '✅' : '🔒'} ${rule.label}`), el('small', levels.find(l => l.level === rule.min_level)?.name || `Nível ${rule.min_level}`));
+      return item;
+    }));
+  }
+
+  // Trava no formulário o que ainda não foi liberado (o banco confere de novo no envio).
+  function applyLocks(levels) {
+    const staff = profile?.role in STAFF;
+    const select = $('contribKind');
+    for (const option of select.options) {
+      option.value = option.value.replace(/ 🔒.*/, '');
+      const open = can(KIND_PERMISSION[option.value]);
+      const rule = permissions.find(p => p.key === KIND_PERMISSION[option.value]);
+      option.textContent = open ? option.value : `${option.value} 🔒 ${levels.find(l => l.level === rule?.min_level)?.name || ''}`;
+      option.disabled = staff ? option.value !== 'Novo kaiju' : !open;
+    }
+    if (select.selectedOptions[0]?.disabled) select.value = [...select.options].find(o => !o.disabled)?.value || '';
+    const full = can('texto_completo');
+    $('contribContent').maxLength = full ? 4000 : 1500;
+    $('contribLink').disabled = !full;
+    $('contribLink').placeholder = full ? 'https://' : '🔒 Libera no cargo Colaborador';
+    kaiju?.lock(); toggleFields();
+  }
+
+  // Envio devolvido pela equipe: corrigir e mandar de novo.
+  function fixButton(c) {
+    const box = el('div');
+    const button = el('button', 'Corrigir e reenviar', 'button button-primary'); button.type = 'button';
+    const status = el('p', '', 'auth-message');
+    box.append(button, status);
+    button.addEventListener('click', () => {
+      button.hidden = true;
+      const done = () => { say('contribMessage', 'Reenviado! Agora aguarda a análise.', 'success'); load(); };
+      if (c.kind === 'Novo kaiju') return box.append(window.mxKaijuEditor(c, status, done));
+      const form = el('form');
+      const title = el('input'); title.value = c.title; title.minLength = 3; title.maxLength = 80; title.required = true;
+      const content = el('textarea'); content.value = c.content; content.rows = 5; content.minLength = 20; content.maxLength = 4000; content.required = true;
+      const save = el('button', 'Enviar de novo', 'button button-primary'); save.type = 'submit';
+      form.append(title, content, save); box.append(form);
+      form.addEventListener('submit', async event => {
+        event.preventDefault(); save.disabled = true;
+        const {error} = await client.rpc('resubmit_contribution', {p_id: c.id, p_title: title.value, p_content: content.value});
+        if (error) { status.textContent = message(error); save.disabled = false; return; }
+        done();
+      });
+    });
+    return box;
   }
 
   function hide() {
@@ -52,6 +114,12 @@
     const levels = await client.from('mx_levels').select('*').order('min_contributions');
     if (current !== run) return;
     if (levels.error || !levels.data.length) return hide(); // niveis.sql ainda não foi executado
+    const rules = await client.from('mx_permissions').select('*').order('min_level');
+    if (current !== run) return;
+    permissions = Array.isArray(rules.data) ? rules.data : [];
+    const total0 = profile?.contributions_count || 0;
+    myLevel = profile?.manual_level || Math.max(1, ...levels.data.filter(l => l.min_contributions <= total0).map(l => l.level));
+    document.dispatchEvent(new CustomEvent('mx:perms'));
     if (staff) {
       $('levelCard').hidden = $('promoNotice').hidden = true;
       staffForm(true);
@@ -68,7 +136,10 @@
     const fixed = levels.data.find(l => l.level === profile.manual_level);
     const level = fixed || [...levels.data].reverse().find(l => l.min_contributions <= total) || levels.data[0];
     const next = fixed ? null : levels.data.find(l => l.min_contributions > total);
-    $('profileRole').textContent = level.name;
+    myLevel = level.level;
+    $('profileRole').textContent = permissions.length && can('selo') ? `★ ${level.name}` : level.name;
+    drawPermissions(levels.data);
+    applyLocks(levels.data);
     $('profileAvatar').style.borderColor = level.color;
     drawHeader(level.color);
     $('levelName').textContent = level.name; $('levelName').style.color = level.color;
@@ -91,10 +162,11 @@
     if (fresh) $('promoText').textContent = `Parabéns! Você conquistou o cargo de ${fresh.level_name}!`;
     const items = (mine.data || []).map(c => {
       const item = el('li', '', `contrib ${c.status}`);
-      item.append(el('strong', c.title), el('span', `${c.kind} • ${date(c.created_at)} • ${c.status.toUpperCase()}`));
+      item.append(el('strong', c.title), el('span', `${c.kind} • ${date(c.created_at)} • ${c.status === 'ajustes' ? 'PRECISA DE AJUSTES' : c.status.toUpperCase()}`));
       if (c.review_note) item.append(el('p', `Resposta da equipe: ${c.review_note}`));
+      if (c.status === 'ajustes') item.append(fixButton(c));
       if (safeImage(c.image_url)) item.append(thumb(c.image_url));
-      else if ('image_url' in c && c.status !== 'rejeitada') {
+      else if ('image_url' in c && c.status !== 'rejeitada' && !(c.kind === 'Novo kaiju' && c.status === 'aprovada' && !can('atualizar_aprovadas'))) {
         const label = el('label', 'Adicionar foto (volta para análise) ');
         const input = el('input'); input.type = 'file'; input.accept = 'image/jpeg,image/png,image/webp';
         input.addEventListener('change', async () => {
@@ -138,6 +210,16 @@
           say('reviewMessage', result.error ? message(result.error) : approve ? 'Envio aprovado.' : 'Envio rejeitado.', result.error ? 'error' : 'success');
         });
         item.append(button);
+      }
+      if (permissions.length) {
+        const ask = el('button', 'Pedir ajustes', 'button button-ghost'); ask.type = 'button';
+        ask.addEventListener('click', async () => {
+          item.querySelectorAll('button').forEach(b => { b.disabled = true; });
+          const result = await client.rpc('request_changes', {p_id: c.id, p_note: note.value});
+          if (result.error) { item.querySelectorAll('button').forEach(b => { b.disabled = false; }); return say('reviewMessage', message(result.error), 'error'); }
+          await loadReview(run); say('reviewMessage', 'Pedido de ajustes enviado.', 'success');
+        });
+        item.append(ask);
       }
       return item;
     });
@@ -183,5 +265,5 @@
   $('promoClose').addEventListener('click', async () => { $('promoNotice').hidden = true; await client.rpc('mark_promotions_seen'); });
   $('reviewRefresh').addEventListener('click', () => loadReview(run));
   // Ao voltar para a aba, busca aprovações e promoções novas.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && user) document.dispatchEvent(new CustomEvent('mx:reload')); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && user && !$('contribList').querySelector('form')) document.dispatchEvent(new CustomEvent('mx:reload')); });
 })();
