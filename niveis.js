@@ -11,6 +11,8 @@
   const safeImage = url => typeof url === 'string' && url.startsWith(`${window.MONSTRY_SUPABASE_URL}/storage/v1/object/public/perfis/`);
   const message = error => String(error?.message || '').startsWith('MX: ') ? error.message.slice(4) : 'Não foi possível concluir. Tente novamente.';
 
+  const thumb = src => { const img = el('img', '', 'contrib-image'); img.src = src; img.alt = 'Foto do envio'; return img; };
+
   // Botão do topo: foto com moldura + nome.
   function drawHeader(color) {
     const arrow = el('span', '↗');
@@ -75,6 +77,22 @@
       const item = el('li', '', `contrib ${c.status}`);
       item.append(el('strong', c.title), el('span', `${c.kind} • ${date(c.created_at)} • ${c.status.toUpperCase()}`));
       if (c.review_note) item.append(el('p', `Resposta da equipe: ${c.review_note}`));
+      if (safeImage(c.image_url)) item.append(thumb(c.image_url));
+      else if ('image_url' in c && c.status !== 'rejeitada') {
+        const label = el('label', 'Adicionar foto (volta para análise) ');
+        const input = el('input'); input.type = 'file'; input.accept = 'image/jpeg,image/png,image/webp';
+        input.addEventListener('change', async () => {
+          input.disabled = true; say('contribMessage', 'Enviando foto...');
+          let upload = null;
+          try {
+            upload = await window.mxUpload(client, user.id, input.files[0], 'envio');
+            const {error} = await client.rpc('attach_contribution_image', {p_id: c.id, p_image: upload.url});
+            if (error) throw error;
+            say('contribMessage', 'Foto enviada! Aguarde a aprovação.', 'success'); load();
+          } catch (error) { if (upload) await upload.remove(); say('contribMessage', message(error), 'error'); input.disabled = false; }
+        });
+        label.append(input); item.append(label);
+      }
       return item;
     });
     $('contribList').replaceChildren(...(items.length ? items : [el('li', 'Você ainda não enviou nada.')]));
@@ -90,6 +108,7 @@
       const item = el('li', '', 'contrib');
       item.append(el('strong', c.title), el('span', `${c.kind} • ${c.profiles?.username || 'conta'} • ${date(c.created_at)}`), el('p', c.content));
       if (c.link?.startsWith('https://')) { const a = el('a', c.link, 'text-link'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; item.append(a); }
+      if (safeImage(c.image_url)) item.append(thumb(c.image_url));
       const note = el('input'); note.placeholder = 'Comentário (opcional)'; note.maxLength = 300; note.setAttribute('aria-label', 'Comentário');
       item.append(note);
       for (const [label, approve, style] of [['Aprovar', true, 'button-primary'], ['Rejeitar', false, 'button-ghost']]) {
@@ -117,7 +136,14 @@
   $('contribForm').addEventListener('submit', async event => {
     event.preventDefault();
     const button = $('contribSubmit'); button.disabled = true; say('contribMessage', 'Enviando...');
-    const {error} = await client.rpc('submit_contribution', {p_kind: $('contribKind').value, p_title: $('contribTitle').value, p_content: $('contribContent').value, p_link: $('contribLink').value});
+    const args = {p_kind: $('contribKind').value, p_title: $('contribTitle').value, p_content: $('contribContent').value, p_link: $('contribLink').value};
+    let upload = null, error = null;
+    try {
+      const file = $('contribImage').files[0];
+      if (file) { upload = await window.mxUpload(client, user.id, file, 'envio'); args.p_image = upload.url; }
+      ({error} = await client.rpc('submit_contribution', args));
+    } catch (failure) { error = failure; }
+    if (error && upload) await upload.remove();
     button.disabled = false;
     if (error) return say('contribMessage', message(error), 'error');
     $('contribForm').reset();

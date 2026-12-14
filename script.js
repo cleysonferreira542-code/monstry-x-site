@@ -355,6 +355,16 @@ function detailSection(title, content) {
     : `<p>${escapeHTML(content)}</p>`;
   return `<section class="detail-section"><h3>${escapeHTML(title)}</h3>${body}</section>`;
 }
+// Foto da ficha por cima; a arte de habitat aparece se não houver foto ou se o link da foto falhar.
+function cardBackground(id) {
+  const layers = [dossier[id]?.photo, window.mxArt?.(id)?.url].filter(Boolean);
+  if (!layers.length) return '';
+  return `background-image:linear-gradient(0deg,#080b10cc,transparent 65%),${layers.map(link => `url('${link}')`).join(',')};background-size:cover;background-position:center;`;
+}
+function habitatSection(id) {
+  const art = window.mxArt?.(id);
+  return art ? `<section class="detail-section habitat-art"><h3>Habitat</h3><img src="${art.url}" alt="${escapeHTML(art.title)}" width="1200" height="675"><p>${escapeHTML(art.title)}. Arte original do MONSTRY X, ilustrativa; não é imagem de filme.</p></section>` : '';
+}
 function renderCatalog() {
   const term = catalogSearch.value.trim().toLocaleLowerCase('pt-BR');
   const type = typeFilter.value;
@@ -364,23 +374,24 @@ function renderCatalog() {
   );
   catalogGrid.innerHTML = filtered.map((item, index) => `
     <article class="creature-card">
-      <div class="creature-art creature-${item.id} art-${['one','two','three'][index % 3]}" style="${dossier[item.id]?.photo ? `background-image:linear-gradient(0deg,#080b10cc,transparent 65%),url('${dossier[item.id].photo}');background-size:cover;background-position:center;` : ''}">
+      <div class="creature-art creature-${item.id} art-${['one','two','three'][index % 3]}" style="${cardBackground(item.id)}">
         <span>${escapeHTML(item.id)}</span><b>${dossier[item.id]?.photo ? '' : escapeHTML(item.name.slice(0,1))}</b>
         <small class="art-type">${escapeHTML(item.type.toUpperCase())}</small>
       </div>
       <div class="card-body">
-        <div class="card-meta"><span>${currentCatalog === 'official' ? 'MONSTERVERSE' : 'REGISTRO COMUNITÁRIO'}</span><span>${escapeHTML(item.id)}</span></div>
+        <div class="card-meta"><span>${{official:'MONSTERVERSE', unofficial:'NÃO OFICIAL', community:'REGISTRO COMUNITÁRIO'}[currentCatalog]}</span><span>${escapeHTML(item.id)}</span></div>
         <h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description.slice(0,132))}${item.description.length > 132 ? '…' : ''}</p>
         <div class="creature-tags"><span>${escapeHTML(item.type)}</span><span>${escapeHTML(item.year)}</span></div>
         <button class="text-link detail-open" type="button" data-creature="${escapeHTML(item.id)}">Consultar ficha completa <span>↗</span></button>
       </div>
     </article>`).join('');
   catalogCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'registro encontrado' : 'registros encontrados'}`;
-  catalogContext.textContent = currentCatalog === 'official' ? 'ARQUIVO MONSTERVERSE' : 'ARQUIVO DA COMUNIDADE';
+  catalogContext.textContent = {official:'ARQUIVO MONSTERVERSE', unofficial:'ARQUIVO NÃO OFICIAL', community:'ARQUIVO DA COMUNIDADE'}[currentCatalog];
   catalogEmpty.hidden = filtered.length !== 0;
   catalogGrid.hidden = filtered.length === 0;
   catalogNotice.textContent = currentCatalog === 'official'
     ? 'Catálogo focado exclusivamente na continuidade MonsterVerse. Registros futuros e informações provisórias estão identificados na própria ficha.'
+    : currentCatalog === 'unofficial' ? 'Criaturas de jogos e desenhos licenciados que não fazem parte do cânone dos filmes.'
     : creatures.community.length ? 'Registros enviados pela comunidade e aprovados pela equipe. Não são oficiais.' : 'Ainda não há Kaijus comunitários publicados. Envie um na Central de usuários.';
   catalogGrid.querySelectorAll('[data-creature]').forEach(button => button.addEventListener('click', () => openCreature(button.dataset.creature)));
 }
@@ -396,6 +407,7 @@ function openCreature(id) {
   facts.innerHTML = [ ['ALTURA', extra.height], ['PESO', extra.weight], ['PRIMEIRA APARIÇÃO', extra.debut] ].filter(pair => pair[1]).map(pair => `<span><b>${escapeHTML(pair[0])}</b><br>${escapeHTML(pair[1])}</span>`).join('');
   const sections = [
     extra.photo ? `<section class="detail-section image-credit"><img src="${escapeHTML(extra.photo)}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.textContent='Imagem indisponível neste momento. O endereço externo pode ter sido removido ou bloquear carregamento.'"><p>${escapeHTML(extra.photoNote || '')} ${escapeHTML(extra.credit || '')}</p></section>` : '',
+    habitatSection(item.id),
     detailSection('Anatomia e características físicas', encyclopedia[item.id]?.anatomy),
     detailSection('Biologia, habitat e ecologia', encyclopedia[item.id]?.ecology),
     detailSection('Capacidades e habilidades em detalhe', encyclopedia[item.id]?.capabilities),

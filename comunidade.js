@@ -9,9 +9,13 @@
       creatures.community = (await response.json()).map(row => ({
         id: `COM-${row.id}`, name: row.title, description: row.content, overview: row.content,
         type: 'Não informado', franchise: 'Comunidade', year: String(new Date(row.sent_at).getFullYear()),
+        image: row.image_url, author: row.author,
         status: `Enviado por ${row.author}.${row.link ? ` Referência: ${row.link}` : ''}`,
         note: 'Registro enviado por um membro da comunidade; não é oficial.'
       }));
+      for (const item of creatures.community) {
+        if (item.image?.startsWith(`${url}/storage/v1/object/public/perfis/`)) dossier[item.id] = {photo: item.image, credit: `Imagem enviada por ${item.author}.`};
+      }
       renderCatalog();
     } catch { /* sem conexão: o catálogo oficial continua funcionando */ }
   }
