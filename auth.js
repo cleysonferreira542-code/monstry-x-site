@@ -33,6 +33,10 @@
   }
   function renderProfile(user, profile) {
     $('developerPanel').hidden = profile?.role !== 'Desenvolvedor';
+    $('accountCard').hidden = Boolean(user);
+    document.querySelector('.account-layout').classList.toggle('logged', Boolean(user));
+    // Depois de desenhar o cartão básico, o perfil.js completa foto, banner e biografia.
+    queueMicrotask(()=>document.dispatchEvent(new CustomEvent('mx:profile',{detail:{client,user,profile}})));
     if (!user) {
       $('profileAvatar').textContent='MX'; $('profileName').textContent='Visitante'; $('profileHandle').textContent='Entre ou crie uma conta';
       $('profileRole').textContent='Visitante'; $('profileContributions').textContent='0'; $('profileNote').textContent='Seu perfil e seu histórico aparecerão aqui depois do acesso.'; $('logoutButton').hidden=true; return;
@@ -45,10 +49,11 @@
     $('logoutButton').hidden=false;
   }
   async function loadProfile(user) {
-    const {data,error}=await client.from('profiles').select('username,role,contributions_count').eq('id',user.id).maybeSingle();
+    const {data,error}=await client.from('profiles').select('*').eq('id',user.id).maybeSingle();
     if(error || !data) { renderProfile(user,null); showMessage('Você entrou, mas não foi possível carregar seu perfil. Confira se o SQL atualizado foi executado.','error'); return; }
     renderProfile(user,data);
   }
+  document.addEventListener('mx:reload',async()=>{const {data}=await client.auth.getSession(); if(data.session?.user) loadProfile(data.session.user);});
   $('showLogin').addEventListener('click',()=>switchMode('login'));
   $('showRegister').addEventListener('click',()=>switchMode('register'));
   $('loginForm').addEventListener('submit',async e=>{

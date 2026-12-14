@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="MONSTRY X — arquivo comunitário de criaturas gigantes e projetos da comunidade.">
   <title>MONSTRY X — Site oficial</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header class="topbar">
@@ -83,7 +83,7 @@
         <p>Crie sua conta, acesse seu perfil e acompanhe sua participação na comunidade MONSTRY X.</p>
       </div>
       <div class="account-layout">
-        <section class="account-card" aria-labelledby="accountTitle">
+        <section class="account-card" id="accountCard" aria-labelledby="accountTitle">
           <div class="account-tabs" role="tablist" aria-label="Acesso à conta">
             <button class="chip selected" id="showLogin" type="button" role="tab" aria-selected="true">Entrar</button>
             <button class="chip" id="showRegister" type="button" role="tab" aria-selected="false">Criar conta</button>
@@ -103,10 +103,22 @@
           <p id="authMessage" class="auth-message" role="status" aria-live="polite">Conecte o serviço de autenticação para ativar o cadastro e o login.</p>
         </section>
         <section class="profile-card" id="profileCard" aria-live="polite">
+          <div class="profile-banner" id="profileBanner" hidden></div>
           <div class="profile-top"><div class="profile-avatar" id="profileAvatar">MX</div><div><span class="profile-label">PERFIL MONSTRY X</span><h3 id="profileName">Visitante</h3><p id="profileHandle">Entre ou crie uma conta</p></div></div>
+          <p class="profile-bio" id="profileBio"></p>
           <div class="profile-stats"><div><strong id="profileRole">Visitante</strong><span>CARGO</span></div><div><strong id="profileContributions">0</strong><span>CONTRIBUIÇÕES</span></div></div>
           <p class="profile-note" id="profileNote">Seu perfil e seu histórico aparecerão aqui depois do acesso.</p>
+          <button class="button button-primary" id="editProfileButton" type="button" hidden>Editar perfil</button>
           <button class="button button-ghost" id="logoutButton" type="button" hidden>Sair da conta</button>
+          <form id="profileForm" class="account-form" hidden>
+            <label>Nome de usuário<input type="text" id="editUsername" required maxlength="24"></label>
+            <label>Biografia<textarea id="editBio" maxlength="160" rows="3" placeholder="Fale um pouco sobre você"></textarea><small>Até 160 caracteres.</small></label>
+            <label>Foto de perfil<input type="file" id="editAvatar" accept="image/jpeg,image/png,image/webp"></label>
+            <label>Banner<input type="file" id="editBanner" accept="image/jpeg,image/png,image/webp"></label>
+            <button class="button button-primary" id="saveProfileButton" type="submit">Salvar perfil</button>
+            <button class="button button-ghost" id="cancelProfileButton" type="button">Cancelar</button>
+          </form>
+          <p id="profileMessage" class="auth-message" role="status" aria-live="polite"></p>
         </section>
         <section class="team-card" id="developerPanel" hidden>
           <div class="team-heading"><span class="profile-label">ÁREA EXCLUSIVA</span><h3>Gerenciamento de equipe</h3></div>
@@ -131,6 +143,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
   <script src="supabase-config.js"></script>
   <script src="script.js"></script>
-  <script src="auth.js"></script>
+  <script src="perfil.js?v=3"></script>
+  <script src="auth.js?v=3"></script>
 </body>
 </html>
