@@ -115,3 +115,21 @@ body{background-image:linear-gradient(#e33b420b 1px,transparent 1px),linear-grad
 .message-top strong,.message>.social-avatar,.person strong,.person>.social-avatar{cursor:pointer}
 .message-top strong:hover,.person strong:hover{text-decoration:underline}
 @media(max-width:380px){.pub-stats{grid-template-columns:1fr 1fr}}
+
+/* Regras, ajuda e moderação */
+.rules-grid{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.rules-grid .team-card{margin-top:0}
+#helpCard{grid-column:1/-1}
+#rulesText{white-space:pre-line;font-size:13px;line-height:1.9;overflow-wrap:anywhere}
+.rules-list{padding-left:18px;font-size:13px;line-height:1.9}
+#rulesEdit summary{cursor:pointer;margin:12px 0 6px;font-size:12px;color:#f0767c}
+#rulesEdit textarea,.help-form input,.help-form textarea,.mod-form input,.mod-form select,.contrib textarea{width:100%;box-sizing:border-box;margin:4px 0;padding:10px;background:#0a0e14;color:var(--text);border:1px solid #e33b4244;font:inherit;font-size:13px}
+.mod-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:center}.mod-form [hidden]{display:none}
+.mod-form #modReason{grid-column:1/-1}
+.ticket-reply{border-left:3px solid #3fbf6f;padding-left:10px}
+.site-notice{padding:10px max(5vw,16px);background:#a91f2b;color:#fff;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.punish-bar{background:#5a0f18;border-bottom:2px solid #e33b42}
+.punish-card{text-align:center}.punish-card h3{font:700 28px 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;color:#f0767c}
+@media(max-width:800px){.rules-grid{grid-template-columns:1fr}}
+@media(max-width:500px){#regras .section-heading h2{font-size:clamp(28px,10vw,40px)}}
+.hero{overflow-x:clip}
+@media(max-width:360px){.section-heading h2{font-size:clamp(24px,8vw,30px);overflow-wrap:anywhere}}

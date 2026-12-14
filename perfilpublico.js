@@ -59,6 +59,7 @@
         open({id: p.id});
       });
       follow.id = 'pubFollow'; parts.push(follow);
+      if (window.mxModerar?.pode()) parts.push(button('⚠ Moderar esta pessoa', 'chip pub-moderate', () => { close(); window.mxModerar.abrir(p.username); }));
     }
     const section = (title, nodes, empty) => { const box = el('div', '', 'pub-section'); box.append(el('h4', title)); const list = el('div', '', 'pub-list'); list.append(...nodes); if (!nodes.length) list.append(el('p', empty, 'social-empty')); box.append(list); return box; };
     parts.push(section('Kaijus publicados', p.kaijus.filter(k => creature(k.id)).map(k => button(k.title, 'chip', () => openCard(k.id))), 'Nenhum kaiju publicado ainda.'));

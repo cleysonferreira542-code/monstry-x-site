@@ -6,7 +6,7 @@
   <meta name="description" content="MONSTRY X — arquivo comunitário de criaturas gigantes e projetos da comunidade.">
   <title>MONSTRY X — Site oficial</title>
   <link rel="stylesheet" href="styles.css?v=18">
-  <link rel="stylesheet" href="interface.css?v=3">
+  <link rel="stylesheet" href="interface.css?v=4">
 </head>
 <body>
   <script src="intro.js?v=4"></script>
@@ -21,6 +21,7 @@
       <a href="#mods-site" class="nav-link">Mods</a>
       <a href="#usuarios" class="nav-link">Usuários</a>
       <a href="#social" class="nav-link">Chat</a>
+      <a href="#regras" class="nav-link">Regras</a>
     </nav>
     <a class="login-link" href="#usuarios">Entrar <span>↗</span></a>
   </header>
@@ -183,6 +184,24 @@
       </div>
       <div id="socialRoot"></div>
     </section>
+    <section class="section" id="regras">
+      <div class="section-heading">
+        <div><p class="eyebrow">05 / CONDUTA</p><h2>Regras da <span>comunidade</span></h2></div>
+        <p>O que pode, o que não pode, o que acontece com quem quebra as regras e como pedir ajuda à equipe.</p>
+      </div>
+      <div class="rules-grid">
+        <article class="team-card"><h3>Regras</h3><div id="rulesText"></div><div id="rulesEdit"></div></article>
+        <article class="team-card"><h3>Punições</h3><ul class="rules-list">
+          <li><b>Aviso:</b> você recebe o motivo e precisa confirmar que leu.</li>
+          <li><b>Silêncio (1, 7 ou 30 dias):</b> não manda mensagem, áudio, vídeo, figurinha nem dublagem.</li>
+          <li><b>Prisão (1, 7 ou 30 dias):</b> só pode olhar o site. Não publica nem muda nada.</li>
+          <li><b>Banimento:</b> a conta fica travada até a equipe liberar.</li>
+          <li><b>Conteúdo impróprio:</b> a equipe apaga a publicação, a foto ou a bio.</li>
+        </ul></article>
+        <article class="team-card" id="helpCard"><h3>Pedir ajuda aos ADMs</h3><div id="helpBox"></div></article>
+      </div>
+      <div id="modPanel"></div>
+    </section>
   </main>
 
   <footer>
@@ -204,7 +223,8 @@
   <script src="figurinhas.js?v=1"></script>
   <script src="social.js?v=2"></script>
   <script src="narracao.js?v=3"></script>
-  <script src="perfilpublico.js?v=1"></script>
+  <script src="perfilpublico.js?v=2"></script>
+  <script src="moderacao.js?v=1"></script>
   <script src="auth.js?v=4"></script>
   <script src="interface.js?v=2"></script>
 </body>
