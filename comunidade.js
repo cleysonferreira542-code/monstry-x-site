@@ -8,10 +8,10 @@
   const message = error => String(error?.message || '').startsWith('MX: ') ? error.message.slice(4) : 'Não deu certo. Confira se o kaijus.sql foi executado.';
 
   const SCENES = ['MX-001','MX-002','MX-003','MX-004','MX-005','MX-006','MX-007','MX-008','MX-009','MX-010','MX-011','MX-012','MX-013','MX-014','NO-001','NO-002','NO-003','CID-FOGO','CID-NOITE','CID-DIA'];
-  const BY_TYPE = {Marinho: 'MX-001', Voador: 'MX-004', Terrestre: 'MX-008', Misto: 'NO-001', 'Cósmico': 'MX-014'};
+  const BY_TYPE = {Marinho: 'MX-001', Voador: 'MX-004', Terrestre: 'MX-008', Misto: 'NO-001', 'Cósmico': 'MX-014', 'Nanotecnológico': 'CID-NOITE'};
   const FIELDS = [
     ['destino', 'Em qual aba deve aparecer?', 'select', () => [['', 'Comunidade (criação sua)'], ['nao_oficial', 'Não oficiais (de jogo ou desenho, fora dos filmes)']]],
-    ['tipo', 'Tipo', 'select', () => [['', 'Não informado'], ...['Terrestre','Voador','Marinho','Misto','Cósmico'].map(v => [v, v])]],
+    ['tipo', 'Tipo', 'select', () => [['', 'Não informado'], ...['Terrestre','Voador','Marinho','Misto','Cósmico','Nanotecnológico'].map(v => [v, v])]],
     ['cenario', 'Cenário do habitat', 'select', () => [['', 'Automático (pelo tipo)'], ...SCENES.map(id => [id, window.mxArt?.(id)?.title || id])]],
     ['altura', 'Altura em metros', 'number'], ['peso', 'Peso em toneladas', 'number'],
     ['origem', 'Origem', 'textarea'], ['historia', 'História', 'textarea'], ['habitat', 'Onde vive', 'textarea'], ['habilidades', 'Habilidades (uma por linha)', 'textarea'],

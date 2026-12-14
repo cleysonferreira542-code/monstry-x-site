@@ -1,0 +1,97 @@
+/* MONSTRY X — interface interna em estilo painel. A tela de início não é alterada aqui. */
+body{background-image:linear-gradient(#e33b420b 1px,transparent 1px),linear-gradient(90deg,#e33b420b 1px,transparent 1px);background-size:42px 42px}
+.topbar{border-bottom:1px solid #e33b4288;box-shadow:0 0 26px #e33b4230}
+.topbar:before{content:"";position:absolute;left:50%;bottom:-9px;width:min(300px,44%);height:8px;transform:translateX(-50%);background:repeating-linear-gradient(-55deg,#e33b42 0 7px,transparent 7px 15px);clip-path:polygon(0 0,100% 0,94% 100%,6% 100%);pointer-events:none}
+.topbar:after{content:"";position:absolute;left:0;bottom:-2px;width:100%;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent) 0 0/220px 100% no-repeat;animation:ui-run 5s linear infinite;pointer-events:none}
+.nav-link{font-family:ui-monospace,Consolas,monospace}
+
+/* Títulos das áreas */
+.section{position:relative}
+.section-heading{position:relative;padding:22px 26px;border:1px solid #e33b4244;background:linear-gradient(100deg,#e33b421c,#0d1119 55%);clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
+.section-heading:before{content:"";position:absolute;left:0;top:22px;bottom:0;width:4px;background:#e33b42;box-shadow:0 0 14px #e33b42}
+.section-heading:after{content:"";position:absolute;right:26px;top:0;width:150px;height:9px;background:repeating-linear-gradient(-55deg,#e33b42 0 7px,transparent 7px 13px)}
+.section-heading h2,.user-panel h2{text-transform:uppercase;letter-spacing:.04em}
+.section-heading .eyebrow{font-family:ui-monospace,Consolas,monospace;letter-spacing:.3em}
+.ui-status{display:flex;flex-wrap:wrap;gap:8px 22px;margin:-18px 0 22px;font:10px/1.6 ui-monospace,Consolas,monospace;letter-spacing:.22em;color:#e3737a}
+.ui-status span:before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;background:#e33b42;box-shadow:0 0 9px #e33b42}
+
+/* Botões e abas */
+.button,.chip{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);font-family:ui-monospace,Consolas,monospace}
+.button:focus-visible,.chip:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.chip{border-color:#e33b4255;background:#0d1219}
+.chip:hover{color:#fff;border-color:#e33b42;box-shadow:inset 0 0 16px #e33b4244}
+.chip.selected{background:#e33b42;border-color:#e33b42;color:#fff}
+.button-primary{box-shadow:inset 0 0 18px #ffffff30;letter-spacing:.14em}
+.search-box,.filter-box select,.account-form input,.account-form select,.account-form textarea,.social-tools input,.chat-form input{border-color:#e33b4244;background-color:#0a0e14;font-family:ui-monospace,Consolas,monospace}
+.search-box:focus-within{box-shadow:0 0 18px #e33b4255;border-color:#e33b42}
+.catalog-summary{border-top:1px solid #e33b4244;padding-top:10px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.16em}
+
+/* Cartões dos titãs */
+.creature-card{position:relative;overflow:hidden;background:linear-gradient(160deg,#141a23,#090d13);border-color:#e33b4244;clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);animation:ui-in .4s ease-out}
+.creature-card:before,.creature-card:after{content:"";position:absolute;width:26px;height:26px;z-index:3;pointer-events:none;border:0 solid #e33b42;transition:width .25s,height .25s}
+.creature-card:before{top:0;right:0;border-width:2px 2px 0 0}
+.creature-card:after{left:0;bottom:0;border-width:0 0 2px 2px}
+.creature-card:hover{border-color:#e33b42;box-shadow:inset 0 0 30px #e33b4233;transform:translateY(-3px)}
+.creature-card:hover:before,.creature-card:hover:after{width:60px;height:60px}
+.creature-card .creature-art{position:relative;border-bottom:2px solid #e33b4288}
+.creature-card .creature-art:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#00000033 0 1px,transparent 1px 4px);pointer-events:none}
+.creature-card .creature-art:after{content:"";position:absolute;left:0;right:0;top:-40%;height:40%;background:linear-gradient(transparent,#e33b4255);opacity:0;pointer-events:none}
+.creature-card:hover .creature-art:after{opacity:1;animation:ui-sweep 1.4s linear infinite}
+.creature-card .creature-art>span{background:#e33b42;color:#fff;padding:3px 8px;font-family:ui-monospace,Consolas,monospace}
+.card-body h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:26px}
+.card-meta,.creature-tags{font-family:ui-monospace,Consolas,monospace}
+.creature-tags span{border-color:#e33b4266;background:#e33b4212}
+
+/* Painéis: comunidade, usuários, chat e downloads */
+.account-card,.profile-card,.team-card,.user-panel,.chat-view,.chat-rooms,.person,.contrib,.download-notice{border:1px solid #e33b4255;background:linear-gradient(#e33b420a 1px,transparent 1px) 0 0/100% 26px,linear-gradient(150deg,#141a24,#090d13);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.team-card{padding:22px;margin-top:18px;box-shadow:inset 0 3px 0 #e33b42}
+.profile-card,.chat-view,.chat-rooms{box-shadow:inset 0 3px 0 #e33b42}
+.team-card h3,.profile-card h3,.chat-head h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.1em}
+.profile-stats>div,.social-count{border:1px solid #e33b4244;background:#e33b420d;padding:10px}
+.chat-rooms{padding:14px}
+.chat-rooms .room{border-left:2px solid #e33b4233}
+.chat-rooms .room.selected{border-left-color:#e33b42;background:#e33b4226}
+.message{border-left:2px solid #e33b4233;padding-left:10px}
+.social-avatar{border-color:#e33b42}
+
+/* Ficha */
+.detail-panel{border-color:#e33b42;box-shadow:0 0 60px #e33b4240,0 25px 90px #000b;background:linear-gradient(#e33b420b 1px,transparent 1px) 0 0/100% 28px,linear-gradient(145deg,#161c26,#080b10);clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px)}
+.detail-panel h2{text-transform:uppercase;letter-spacing:.05em}
+.detail-panel #detailRecord{font-family:ui-monospace,Consolas,monospace;border-bottom:2px solid #e33b42;padding-bottom:8px;margin-right:40px}
+.detail-panel .detail-section h3{border-left:4px solid #e33b42;padding:4px 0 4px 12px;background:linear-gradient(90deg,#e33b4226,transparent 60%);text-transform:uppercase;letter-spacing:.08em}
+
+/* Voz e dublagem */
+.ui-voice{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0;padding:12px;border:1px solid #e33b4255;background:#e33b420d}
+.ui-voice-label{display:flex;align-items:center;gap:8px;font:10px ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:#e3737a}
+.ui-voice select{max-width:min(260px,60vw);background:#0a0e14;color:var(--text);border:1px solid #e33b4266;padding:8px;font:inherit;text-transform:none;letter-spacing:0;font-size:12px}
+.ui-voice.tem-dublagem select{border-color:#3fbf6f;box-shadow:0 0 10px #3fbf6f55}
+.ui-narrate.falando{background:#e33b42;color:#fff}
+.ui-narrate-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.dub-panel{margin-top:8px;border:1px dashed #e33b4266;padding:12px}.dub-panel[hidden]{display:none}
+.dub-panel summary{cursor:pointer;font-size:12px;margin:8px 0}
+.dub-script{max-height:160px;overflow:auto;font-size:13px;line-height:1.7;white-space:normal}
+.dub-actions,.dub-area{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.dub-area audio,#dubReview audio{width:min(300px,100%);display:block;margin:6px 0}
+.dub-list{list-style:none;margin:8px 0 0;padding:0;font-size:12px}.dub-list li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:4px 0}
+
+/* Capa do site */
+.hero-stamp,.hero:after{display:none}
+.ui-rings{position:absolute;right:max(5vw,16px);top:50%;width:min(420px,36vw);aspect-ratio:1;transform:translateY(-50%);z-index:1;pointer-events:none}
+.ui-rings svg{width:100%;height:100%;filter:drop-shadow(0 0 7px #e33b4277)}
+.ui-rings .giro{transform-origin:200px 200px;animation:ui-spin 30s linear infinite}
+.ui-rings .giro.volta{animation-direction:reverse;animation-duration:18s}
+.ui-rings p{position:absolute;inset:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 11px/1.9 ui-monospace,Consolas,monospace;letter-spacing:.24em;color:#e3737a}
+.ui-rings p strong{font:700 72px/1 'Barlow Condensed',Impact,sans-serif;color:#fff}
+.hero-content{position:relative;z-index:2}
+.ui-scan{position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(transparent,#e33b4214,transparent);animation:ui-scan 7s linear infinite;pointer-events:none}
+@media(max-width:800px){.ui-rings{right:-90px;width:330px;opacity:.22}.section-heading{padding:18px}.section-heading:after{width:80px}}
+@media(max-width:520px){.hero h1{font-size:clamp(30px,9.6vw,52px)}}
+@keyframes ui-run{from{background-position:-220px 0}to{background-position:calc(100% + 220px) 0}}
+@keyframes ui-spin{to{transform:rotate(360deg)}}
+@keyframes ui-scan{from{transform:translateY(-120px)}to{transform:translateY(720px)}}
+@keyframes ui-sweep{to{top:100%}}
+@keyframes ui-in{from{opacity:0;translate:0 14px}}
+@media(prefers-reduced-motion:reduce){.topbar:after,.ui-scan,.ui-rings .giro,.creature-card,.creature-card:hover .creature-art:after{animation:none}.topbar:after,.ui-scan{display:none}}
+
+/* A tela de início fica exatamente como era */
+.mx-intro .button{clip-path:none;font-family:inherit;box-shadow:none;letter-spacing:1px}
