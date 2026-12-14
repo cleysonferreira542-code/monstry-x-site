@@ -55,14 +55,22 @@
     'NO-003': ['Ilha tropical em dia claro', '#3a9bd8', '#cdefff', a => a.circle(970, 130, 70, '#fff3a6') + [[180, 130], [500, 90], [760, 190]].map(([x, y]) => [0, 55, 105].map((d, i) => a.circle(x + d, y - (i === 1 ? 20 : 0), 45, '#fff', .9)).join('')).join('') + a.waves(430, ['#2f9fb8', '#1f87a6', '#166e90']) + a.poly([[250, 560], [420, 470], [640, 430], [840, 480], [980, 560]], '#f1d28b') + a.palm(520, 470, 230, '#1f5c3a') + a.palm(720, 480, 180, '#2a7a48')]
   };
 
+  // Cenários de cidade.
+  const predios = (a, base, color, janela, alto) => a.many(26, i => { const x = i * 48 + a.rnd(-10, 10), w = a.rnd(34, 62), h = a.rnd(alto * .35, alto), y = base - h;
+    return a.poly([[x, 675], [x, y], [x + w, y], [x + w, 675]], color) + a.many(7, () => a.circle(x + a.rnd(6, w - 6), y + a.rnd(10, h - 5), 2.2, janela, a.rnd(.3, .9))); });
+  scenes['CID-FOGO'] = ['Cidade em chamas', '#14070a', '#b8361c', a => a.glow(600, 520, 520, '#ff7a2a') + a.many(22, () => a.circle(a.rnd(0, 1200), a.rnd(40, 320), a.rnd(40, 110), '#1c0d10', .45)) + predios(a, 560, '#2a1114', '#ffb347', 300) + predios(a, 690, '#120709', '#ff7a2a', 260) + a.many(70, () => a.circle(a.rnd(0, 1200), a.rnd(150, 650), a.rnd(1, 3.5), '#ffd27a', a.rnd(.4, 1)))];
+  scenes['CID-NOITE'] = ['Metrópole à noite com holofotes', '#05070f', '#24305a', a => a.stars(70, 260) + [[180, 420], [520, 250], [840, 1010], [1080, 760]].map(([x, t]) => a.poly([[x - 14, 560], [t - 70, 0], [t + 70, 0], [x + 14, 560]], '#cfe2ff', .1)).join('') + predios(a, 570, '#111a30', '#ffe9a8', 280) + predios(a, 690, '#070b16', '#8fd4ff', 230)];
+  scenes['CID-DIA'] = ['Cidade ao amanhecer', '#3b4a78', '#f2b07a', a => a.circle(820, 330, 110, '#ffe6b0') + a.ridge(430, 40, '#8c7590', 90) + predios(a, 590, '#4a4160', '#ffe0b0', 260) + predios(a, 700, '#221f33', '#ffd58a', 210)];
+
   const cache = {};
   const alias = {};
-  window.mxSetScene = (id, scene) => { alias[id] = scene; };
+  window.mxSetScene = (id, scene, variant) => { alias[id] = [scene, variant || 0]; };
   window.mxArt = key => {
-    const id = alias[key] || key;
+    const [id, variant] = alias[key] || [key, 0];
     const scene = scenes[id];
     if (!scene) return null;
-    if (!cache[id]) cache[id] = make(1000 + Object.keys(scenes).indexOf(id) * 7919, scene.slice(1));
-    return {url: cache[id], title: scene[0]};
+    const nome = `${id}:${variant}`;
+    if (!cache[nome]) cache[nome] = make(1000 + Object.keys(scenes).indexOf(id) * 7919 + variant * 131, scene.slice(1));
+    return {url: cache[nome], title: scene[0]};
   };
 })();

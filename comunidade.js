@@ -7,7 +7,7 @@
   const staff = () => ['ADM','Desenvolvedor'].includes(profile?.role);
   const message = error => String(error?.message || '').startsWith('MX: ') ? error.message.slice(4) : 'Não deu certo. Confira se o kaijus.sql foi executado.';
 
-  const SCENES = ['MX-001','MX-002','MX-003','MX-004','MX-005','MX-006','MX-007','MX-008','MX-009','MX-010','MX-011','MX-012','MX-013','MX-014','NO-001','NO-002','NO-003'];
+  const SCENES = ['MX-001','MX-002','MX-003','MX-004','MX-005','MX-006','MX-007','MX-008','MX-009','MX-010','MX-011','MX-012','MX-013','MX-014','NO-001','NO-002','NO-003','CID-FOGO','CID-NOITE','CID-DIA'];
   const BY_TYPE = {Marinho: 'MX-001', Voador: 'MX-004', Terrestre: 'MX-008', Misto: 'NO-001', 'Cósmico': 'MX-014'};
   const FIELDS = [
     ['destino', 'Em qual aba deve aparecer?', 'select', () => [['', 'Comunidade (criação sua)'], ['nao_oficial', 'Não oficiais (de jogo ou desenho, fora dos filmes)']]],

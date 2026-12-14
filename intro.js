@@ -3,19 +3,53 @@
   try { if (sessionStorage.getItem('mx-intro')) return; } catch { /* sem armazenamento: mostra */ }
   if (location.hash.includes('access_token') || location.search.includes('code=')) return; // volta do e-mail de confirmação
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
-  const screen = el('div', '', 'mx-intro'); screen.setAttribute('role', 'dialog'); screen.setAttribute('aria-modal', 'true'); screen.setAttribute('aria-label', 'Abrindo o arquivo MONSTRY X');
-  const box = el('div', '', 'mx-intro-box');
-  const radar = el('div', '', 'mx-radar'); radar.setAttribute('aria-hidden', 'true'); radar.append(el('i'), el('b', 'X'), el('em'), el('em'));
+  const many = (count, fn) => Array.from({length: count}, (_, i) => fn(i)).join('');
+  const deco = (className, html) => { const node = el('div', '', className); node.setAttribute('aria-hidden', 'true'); if (html) node.innerHTML = html; return node; }; // só desenho fixo, sem dados de usuários
+
+  const screen = el('div', '', 'mx-intro mx-hud'); screen.setAttribute('role', 'dialog'); screen.setAttribute('aria-modal', 'true'); screen.setAttribute('aria-label', 'Abrindo o arquivo MONSTRY X');
+
+  // Anéis centrais (desenho próprio em SVG).
+  const ring = (r, width, dash, color, spin = '', op = 1) => `<circle class="${spin}" cx="200" cy="200" r="${r}" fill="none" stroke="${color}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ''} opacity="${op}"/>`;
+  const core = el('div', '', 'hud-core');
+  core.append(deco('hud-rings', `<svg viewBox="0 0 400 400">
+    ${ring(196, 1, '', '#e33b42', '', .5)}${ring(186, 7, '96 26 30 26 180 40', '#e33b42', 'hud-spin')}
+    ${ring(170, 2, '3 7', '#f1f3f5', 'hud-spin rev slow', .5)}${ring(153, 16, '130 90 60 30', '#a91f2b', 'hud-spin rev', .75)}
+    ${ring(134, 2, '', '#e33b42', '', .8)}${ring(122, 8, '2 10', '#e33b42', 'hud-spin slow')}
+    ${ring(106, 3, '210 60 40 60', '#f1f3f5', 'hud-spin fast', .8)}${ring(92, 1, '', '#e33b42', '', .6)}
+    <g stroke="#e33b42" stroke-width="2" opacity=".8"><path d="M200 0V22M200 378V400M0 200H22M378 200H400"/></g>
+  </svg>`));
+  const center = el('div', '', 'hud-center');
   const percent = el('span', '0%', 'mx-intro-percent');
-  box.append(el('p', 'MONARCH // SISTEMA MX-01', 'mx-intro-top'), radar);
-  const brand = el('p', 'MONSTRY X', 'mx-intro-brand');
+  center.append(el('p', 'MONSTRY X', 'mx-intro-brand'), el('p', 'ARQUIVO MONARCH', 'eyebrow'), percent);
+  core.append(center);
+
+  // Painel esquerdo: ícones e barras.
+  const hex = 'M20 3l15 8.5v17L20 37 5 28.5v-17z';
+  const icons = [`<path d="${hex}"/><circle cx="20" cy="20" r="5"/>`, '<circle cx="20" cy="20" r="14"/><path d="M20 6v28M6 20h28"/>', '<path d="M20 5l16 29H4z"/><path d="M20 15v9"/>',
+    '<path d="M5 30l8-14 7 9 6-15 9 20z"/>', '<circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="2"/>', `<path d="${hex}"/><path d="M13 13l14 14M27 13L13 27"/>`];
+  const left = deco('hud-side hud-left',
+    `<div class="hud-icons">${icons.map(i => `<span><svg viewBox="0 0 40 40">${i}</svg></span>`).join('')}</div>
+     <div class="hud-meters">${[82, 64, 93, 47, 71, 58].map((v, i) => `<div><em>S-0${i + 1}</em><u><i style="--v:${v}%;--d:${i * .25}s"></i></u></div>`).join('')}</div>`);
+
+  // Painel direito: gráficos e o registro de inicialização.
+  const right = el('div', '', 'hud-side hud-right');
   const log = el('ul', '', 'mx-intro-log');
+  right.append(
+    deco('hud-box', `<h4>ATIVIDADE SÍSMICA</h4><svg viewBox="0 0 220 70" preserveAspectRatio="none"><path class="hud-grid-line" d="M0 18H220M0 36H220M0 54H220"/><polyline class="hud-wave" points="0,50 18,46 30,52 44,30 56,58 70,40 86,44 100,12 112,60 126,38 142,42 156,22 170,50 186,36 200,44 220,28"/></svg>`),
+    deco('hud-box hud-bars', many(14, i => `<i style="--v:${28 + (i * 37) % 70}%;--d:${i * .09}s"></i>`)),
+    log);
+
+  const top = deco('hud-frame hud-top', '<i></i><b></b><i></i>');
+  const bottom = deco('hud-frame hud-bottom', '<i></i><b></b><i></i>');
+  const counter = deco('hud-counter', `<strong>MX</strong><small>SISTEMA 01</small>`);
+
   const track = el('div', '', 'level-track'); const bar = el('div'); track.append(bar);
   const status = el('p', 'ACESSO RESTRITO', 'mx-intro-status');
   const enter = el('button', 'Acessar arquivo →', 'button button-primary'); enter.type = 'button'; enter.disabled = true;
   const skip = el('button', 'Pular', 'mx-intro-skip'); skip.type = 'button';
-  box.append(brand, el('p', 'ARQUIVO MONARCH', 'eyebrow'), log, track, percent, status, enter, skip);
-  screen.append(box);
+  const foot = el('div', '', 'hud-foot'); foot.append(track, status, enter, skip);
+  const stage = el('div', '', 'hud-stage'); stage.append(left, core, right);
+  screen.append(top, counter, stage, foot, bottom);
   document.body.append(screen); document.body.classList.add('modal-open');
 
   const lines = ['Iniciando o sistema...', 'Conectando ao arquivo...', 'Verificando credenciais...', 'Carregando registros de Titãs...', 'Calibrando sensores sísmicos...', 'Arquivo pronto.'];

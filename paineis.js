@@ -36,7 +36,7 @@
     box.append(el('h3', '', 'Comparação de escala'));
     if (info.altura) {
       const rows = [[name, info.altura, true]];
-      if (id !== 'MX-001') rows.push(['Godzilla', 119.8]);
+      if (id !== 'MX-001') rows.push(['Godzilla (MonsterVerse)', 119.8]);
       if (id !== 'MX-002') rows.push(['Kong', 102]);
       rows.push(['Estátua da Liberdade (com base)', 93], ['Cristo Redentor (com base)', 38], ['Pessoa', 1.8]);
       box.append(chart('Altura', rows.sort((a, b) => b[1] - a[1]), 'm'));
