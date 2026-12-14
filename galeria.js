@@ -62,7 +62,7 @@
     box.append(el('h3', 'Galeria'));
     const grid = el('div', '', 'gallery-grid');
     for (const image of list) {
-      const figure = el('figure');
+      const figure = el('figure'); figure.dataset.id = image.id;
       const link = el('a'); link.href = image.image_url; link.target = '_blank'; link.rel = 'noopener';
       const img = el('img'); img.src = image.image_url; img.alt = image.credit || 'Imagem do kaiju'; img.loading = 'lazy';
       link.append(img); figure.append(link);

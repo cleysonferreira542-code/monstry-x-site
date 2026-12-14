@@ -6,9 +6,10 @@
   <meta name="description" content="MONSTRY X — arquivo comunitário de criaturas gigantes e projetos da comunidade.">
   <title>MONSTRY X — Site oficial</title>
   <link rel="stylesheet" href="styles.css?v=18">
-  <link rel="stylesheet" href="interface.css?v=4">
+  <link rel="stylesheet" href="interface.css?v=5">
 </head>
 <body>
+  <script src="i18n.js?v=2"></script>
   <script src="intro.js?v=4"></script>
   <header class="topbar">
     <a class="brand" href="#inicio" aria-label="MONSTRY X início">
@@ -22,6 +23,7 @@
       <a href="#usuarios" class="nav-link">Usuários</a>
       <a href="#social" class="nav-link">Chat</a>
       <a href="#regras" class="nav-link">Regras</a>
+      <a href="#denuncia" class="nav-link">Denúncia<b class="nav-badge" id="flagBadge" hidden></b></a>
     </nav>
     <a class="login-link" href="#usuarios">Entrar <span>↗</span></a>
   </header>
@@ -39,6 +41,21 @@
       </div>
       <div class="hero-stamp"><span>MX</span><small>MONSTER<br>DATABASE</small></div>
       <div class="hero-bottom"><span>MONSTRY X DATABASE SYSTEM</span><span>VERSÃO WEB • MONSTRY X</span></div>
+    </section>
+
+    <section class="section guia" id="guia" data-pagina="inicio">
+      <div class="section-heading">
+        <div><p class="eyebrow">COMECE POR AQUI</p><h2>Como funciona o <span>MONSTRY X</span></h2></div>
+        <p>MONSTRY X é um arquivo de fãs sobre criaturas gigantes. Escolha uma área no menu ou nos cartões abaixo.</p>
+      </div>
+      <div class="guia-grid">
+        <a class="guia-card" href="#catalogo"><h3>Catálogo</h3><p>Fichas dos kaijus oficiais, não oficiais e da comunidade, com busca, filtros, galeria e dublagens.</p><span>Abrir →</span></a>
+        <a class="guia-card" href="#mods-site"><h3>Mods</h3><p>Onde os mods aprovados pela equipe vão ficar para baixar.</p><span>Abrir →</span></a>
+        <a class="guia-card" href="#usuarios"><h3>Usuários</h3><p>Crie sua conta, personalize o perfil, suba de cargo e envie suas criações.</p><span>Abrir →</span></a>
+        <a class="guia-card" href="#social"><h3>Chat</h3><p>Siga pessoas, faça amigos, crie grupos e converse com texto, figurinhas, áudio e vídeo.</p><span>Abrir →</span></a>
+        <a class="guia-card" href="#regras"><h3>Regras</h3><p>O que pode e o que não pode, as punições e como pedir ajuda aos ADMs.</p><span>Abrir →</span></a>
+        <a class="guia-card" href="#denuncia"><h3>Denúncia</h3><p>Avise a equipe sobre kaijus, perfis, fotos ou dublagens impróprios.</p><span>Abrir →</span></a>
+      </div>
     </section>
 
     <section class="section" id="catalogo">
@@ -202,6 +219,13 @@
       </div>
       <div id="modPanel"></div>
     </section>
+      <section class="section" id="denuncia">
+      <div class="section-heading">
+        <div><p class="eyebrow">06 / SEGURANÇA</p><h2>Área de <span>denúncias</span></h2></div>
+        <p>Viu algo que quebra as regras? Avise a equipe por aqui. Quem você denuncia não vê que foi você.</p>
+      </div>
+      <article class="team-card"><h3>🚩 Denúncia</h3><div id="flagBox"></div></article>
+    </section>
   </main>
 
   <footer>
@@ -217,15 +241,18 @@
   <script src="arquivo.js?v=3"></script>
   <script src="comunidade.js?v=14"></script>
   <script src="perfil.js?v=5"></script>
-  <script src="galeria.js?v=11"></script>
+  <script src="galeria.js?v=12"></script>
   <script src="paineis.js?v=11"></script>
   <script src="niveis.js?v=10"></script>
   <script src="figurinhas.js?v=1"></script>
-  <script src="social.js?v=2"></script>
-  <script src="narracao.js?v=3"></script>
-  <script src="perfilpublico.js?v=2"></script>
-  <script src="moderacao.js?v=1"></script>
+  <script src="social.js?v=3"></script>
+  <script src="narracao.js?v=4"></script>
+  <script src="perfilpublico.js?v=3"></script>
+  <script src="moderacao.js?v=3"></script>
+  <script src="denuncia.js?v=2"></script>
   <script src="auth.js?v=4"></script>
   <script src="interface.js?v=2"></script>
+  <script src="musica.js?v=1"></script>
+  <script src="paginas.js?v=1"></script>
 </body>
 </html>

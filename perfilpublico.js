@@ -59,6 +59,7 @@
         open({id: p.id});
       });
       follow.id = 'pubFollow'; parts.push(follow);
+      parts.push(button('🚩 Denunciar perfil', 'chip pub-flag', () => { close(); window.mxDenunciar?.('perfil', p.username, p.username); }));
       if (window.mxModerar?.pode()) parts.push(button('⚠ Moderar esta pessoa', 'chip pub-moderate', () => { close(); window.mxModerar.abrir(p.username); }));
     }
     const section = (title, nodes, empty) => { const box = el('div', '', 'pub-section'); box.append(el('h4', title)); const list = el('div', '', 'pub-list'); list.append(...nodes); if (!nodes.length) list.append(el('p', empty, 'social-empty')); box.append(list); return box; };
@@ -70,6 +71,7 @@
     closer.focus();
   }
   window.mxAbrirPerfil = open;
+  window.mxAbrirFicha = openCard;
 
   // ---------- Onde o nome aparece ----------
   const authorButton = (name, text) => button(text || `👤 por ${name}`, 'link-button pub-author', () => open({name}));

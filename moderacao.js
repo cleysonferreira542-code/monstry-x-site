@@ -128,7 +128,7 @@
     document.querySelector('.detail-close')?.click();
     const input = $('modUser');
     if (!input) return;
-    input.value = username; $('modCard').scrollIntoView({behavior: 'smooth'}); $('modReason').focus({preventScroll: true});
+    input.value = username; window.mxIr?.($('modCard')); $('modCard').scrollIntoView({behavior: 'smooth'}); $('modReason').focus({preventScroll: true});
   }};
 
   // ---------- O que aparece para quem foi punido ----------
@@ -152,7 +152,7 @@
     card.append(el('h3', popup.kind === 'banimento' ? 'Sua conta foi banida' : 'Você recebeu um aviso'), el('p', `Motivo: ${popup.reason}`));
     const ok = button(popup.kind === 'banimento' ? 'Falar com a equipe' : 'Li e entendi', 'button button-primary', async () => {
       screen.remove();
-      if (popup.kind === 'banimento') { avisados.add(popup.id); $('helpCard').scrollIntoView({behavior: 'smooth'}); return; }
+      if (popup.kind === 'banimento') { avisados.add(popup.id); window.mxIr?.($('helpCard')); $('helpCard').scrollIntoView({behavior: 'smooth'}); return; }
       await call('mx_ack', {p_id: popup.id}); loadStatus();
     });
     card.append(ok); screen.append(card); document.body.append(screen); ok.focus();

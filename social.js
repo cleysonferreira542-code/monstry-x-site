@@ -34,7 +34,7 @@
     $('socialCounts')?.remove();
     const box = el('div', '', 'profile-stats social-counts'); box.id = 'socialCounts';
     for (const [value, label, to] of [[data[0].seguidores, 'SEGUIDORES', 'seguidores'], [data[0].seguindo, 'SEGUINDO', 'seguindo'], [data[0].amigos, 'AMIGOS', 'amigos']]) {
-      const item = button('', 'social-count', () => { tab = 'pessoas'; filter = to; search = ''; draw(); $('social').scrollIntoView({behavior: 'smooth'}); });
+      const item = button('', 'social-count', () => { tab = 'pessoas'; filter = to; search = ''; draw(); window.mxIr?.($('social')); $('social').scrollIntoView({behavior: 'smooth'}); });
       item.append(el('strong', String(value)), el('span', label)); box.append(item);
     }
     document.querySelector('#profileCard .profile-stats').after(box);
