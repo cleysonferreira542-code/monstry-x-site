@@ -133,3 +133,20 @@ button.button-ghost{background:transparent}
 /* Artes originais de habitat */
 .habitat-art img{display:block;width:100%;height:auto;border-radius:8px}
 .habitat-art p{font-size:.85rem;opacity:.75}
+
+/* Fotos dos cartões preenchendo o quadro inteiro */
+.creature-art.creature-MX-003{background-size:cover!important;background-position:center 30%!important}
+.creature-art.creature-MX-006{background-size:cover!important;background-position:center 30%!important}
+.creature-art.creature-MX-007{background-size:cover!important;background-position:center 30%!important}
+.creature-art.creature-MX-008{background-size:cover!important;background-position:center 15%!important}
+.creature-art.creature-MX-009{background-size:cover!important;background-position:center 35%!important}
+.creature-art.creature-MX-010{background-size:cover!important;background-position:center 40%!important}
+.creature-art.creature-MX-011{background-size:cover!important;background-position:center 5%!important}
+.creature-art.creature-MX-012{background-size:cover!important;background-position:center 35%!important}
+.creature-art.creature-MX-014{background-size:cover!important;background-position:center 28%!important}
+
+/* Ficha dos kaijus da comunidade */
+.kaiju-fields{display:grid;gap:10px}.kaiju-fields[hidden]{display:none}
+.kaiju-fields label,.gallery-form label{display:block}
+.kaiju-fields input,.kaiju-fields select,.kaiju-fields textarea,#mxManage .gallery-form input:not([type=checkbox]),#mxManage .gallery-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;background:#0b0f16;color:#fff;border:1px solid #2b3240;border-radius:6px;font:inherit}
+.manage-bar{display:flex;gap:10px;flex-wrap:wrap}

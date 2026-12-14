@@ -26,14 +26,21 @@
     return {url: storage.getPublicUrl(path).data.publicUrl, remove: () => storage.remove([path])};
   };
 
-  function applyCovers() {
+  function restoreCovers() {
     for (const [id, original] of Object.entries(originals)) { if (original) dossier[id] = original; else delete dossier[id]; delete originals[id]; }
+  }
+
+  function applyCovers() {
+    restoreCovers();
     for (const image of images.filter(i => i.is_cover && safe(i.image_url))) {
       originals[image.creature_id] = dossier[image.creature_id];
       dossier[image.creature_id] = {...dossier[image.creature_id], photo: image.image_url, credit: image.credit, photoNote: ''};
     }
     renderCatalog();
   }
+
+  window.mxRestoreCovers = restoreCovers;
+  window.mxApplyCovers = applyCovers;
 
   async function load() {
     if (!url || !key || url.includes('COLE_AQUI')) return;
@@ -48,7 +55,7 @@
   function drawGallery() {
     document.getElementById('mxGallery')?.remove();
     if (!openId) return;
-    const developer = profile?.role === 'Desenvolvedor';
+    const developer = ['ADM','Desenvolvedor'].includes(profile?.role); // equipe
     const list = images.filter(i => i.creature_id === openId && safe(i.image_url));
     if (!list.length && !developer) return;
     const box = el('section', '', 'detail-section'); box.id = 'mxGallery';

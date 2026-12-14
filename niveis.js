@@ -25,6 +25,20 @@
     header.replaceChildren(frame, el('b', name), arrow);
   }
 
+  const kaiju = window.mxKaijuFields?.();
+  if (kaiju) { kaiju.box.hidden = true; $('contribImage').closest('label').before(kaiju.box); }
+  const toggleFields = () => { if (kaiju) kaiju.box.hidden = $('contribKind').value !== 'Novo kaiju'; };
+  $('contribKind').addEventListener('change', toggleFields);
+
+  // ADM e Desenvolvedor usam o mesmo formulário só para publicar kaijus, sem fila de análise.
+  function staffForm(staff) {
+    for (const option of $('contribKind').options) option.disabled = staff && option.value !== 'Novo kaiju';
+    if (staff) $('contribKind').value = 'Novo kaiju';
+    $('contribList').hidden = staff;
+    $('contribCard').hidden = !staff;
+    toggleFields();
+  }
+
   function hide() {
     for (const id of ['levelCard','contribCard','reviewCard','promoNotice']) $(id).hidden = true;
     $('profileAvatar').style.removeProperty('border-color');
@@ -39,7 +53,8 @@
     if (current !== run) return;
     if (levels.error || !levels.data.length) return hide(); // niveis.sql ainda não foi executado
     if (staff) {
-      $('levelCard').hidden = $('contribCard').hidden = $('promoNotice').hidden = true;
+      $('levelCard').hidden = $('promoNotice').hidden = true;
+      staffForm(true);
       $('profileAvatar').style.borderColor = STAFF[profile.role];
       const chosen = $('rankLevel').value;
       $('rankLevel').replaceChildren(new Option('Automático (pelas contribuições)', ''), ...levels.data.map(l => new Option(l.name, l.level)));
@@ -47,6 +62,7 @@
       return loadReview(current);
     }
     $('reviewCard').hidden = true;
+    staffForm(false);
     const total = profile.contributions_count || 0;
     // Patente definida pelo Desenvolvedor vale no lugar da automática.
     const fixed = levels.data.find(l => l.level === profile.manual_level);
@@ -107,6 +123,7 @@
     const items = data.map(c => {
       const item = el('li', '', 'contrib');
       item.append(el('strong', c.title), el('span', `${c.kind} • ${c.profiles?.username || 'conta'} • ${date(c.created_at)}`), el('p', c.content));
+      for (const line of window.mxKaijuSummary?.(c.details) || []) item.append(el('p', line));
       if (c.link?.startsWith('https://')) { const a = el('a', c.link, 'text-link'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; item.append(a); }
       if (safeImage(c.image_url)) item.append(thumb(c.image_url));
       const note = el('input'); note.placeholder = 'Comentário (opcional)'; note.maxLength = 300; note.setAttribute('aria-label', 'Comentário');
@@ -117,6 +134,7 @@
           item.querySelectorAll('button').forEach(b => { b.disabled = true; });
           const result = await client.rpc('review_contribution', {p_id: c.id, p_approve: approve, p_note: note.value});
           await loadReview(run);
+          window.mxLoadCommunity?.();
           say('reviewMessage', result.error ? message(result.error) : approve ? 'Envio aprovado.' : 'Envio rejeitado.', result.error ? 'error' : 'success');
         });
         item.append(button);
@@ -138,6 +156,7 @@
     const button = $('contribSubmit'); button.disabled = true; say('contribMessage', 'Enviando...');
     const args = {p_kind: $('contribKind').value, p_title: $('contribTitle').value, p_content: $('contribContent').value, p_link: $('contribLink').value};
     let upload = null, error = null;
+    if (kaiju && args.p_kind === 'Novo kaiju') { const details = kaiju.read(); if (Object.keys(details).length) args.p_details = details; }
     try {
       const file = $('contribImage').files[0];
       if (file) { upload = await window.mxUpload(client, user.id, file, 'envio'); args.p_image = upload.url; }
@@ -146,8 +165,9 @@
     if (error && upload) await upload.remove();
     button.disabled = false;
     if (error) return say('contribMessage', message(error), 'error');
-    $('contribForm').reset();
-    say('contribMessage', 'Enviado! Agora aguarda a análise da equipe.', 'success');
+    $('contribForm').reset(); kaiju?.reset();
+    say('contribMessage', profile?.role in STAFF ? 'Kaiju publicado na aba Comunidade!' : 'Enviado! Agora aguarda a análise da equipe.', 'success');
+    window.mxLoadCommunity?.();
     load();
   });
 

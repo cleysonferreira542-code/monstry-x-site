@@ -56,7 +56,10 @@
   };
 
   const cache = {};
-  window.mxArt = id => {
+  const alias = {};
+  window.mxSetScene = (id, scene) => { alias[id] = scene; };
+  window.mxArt = key => {
+    const id = alias[key] || key;
     const scene = scenes[id];
     if (!scene) return null;
     if (!cache[id]) cache[id] = make(1000 + Object.keys(scenes).indexOf(id) * 7919, scene.slice(1));

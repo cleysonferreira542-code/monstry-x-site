@@ -11,6 +11,7 @@
     'MX-011': {altura: 97}, 'MX-012': {altura: 162.5, aviso: 'Altura estimada.'},
     'MX-013': {altura: 98, peso: 170000}, 'MX-014': {altura: 120, peso: 80000, aviso: 'Versão de 1994, de outra continuidade.'}
   };
+  window.mxScale = Object.assign(data, window.mxScale);
   const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
   const number = value => value.toLocaleString('pt-BR', {maximumFractionDigits: 1});
 
@@ -29,7 +30,7 @@
   function draw(id) {
     document.getElementById('mxPanels')?.remove();
     const info = data[id];
-    if (!info) return;
+    if (!info || !(info.altura || info.peso || info.outra)) return;
     const name = document.getElementById('detailName').textContent;
     const box = el('section', 'detail-section'); box.id = 'mxPanels';
     box.append(el('h3', '', 'Comparação de escala'));
