@@ -381,7 +381,7 @@ function renderCatalog() {
   catalogGrid.hidden = filtered.length === 0;
   catalogNotice.textContent = currentCatalog === 'official'
     ? 'Catálogo focado exclusivamente na continuidade MonsterVerse. Registros futuros e informações provisórias estão identificados na própria ficha.'
-    : 'Ainda não há Kaijus comunitários publicados. O envio e a aprovação de contribuições serão implementados na etapa de usuários.';
+    : creatures.community.length ? 'Registros enviados pela comunidade e aprovados pela equipe. Não são oficiais.' : 'Ainda não há Kaijus comunitários publicados. Envie um na Central de usuários.';
   catalogGrid.querySelectorAll('[data-creature]').forEach(button => button.addEventListener('click', () => openCreature(button.dataset.creature)));
 }
 function openCreature(id) {
