@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="MONSTRY X — arquivo comunitário de criaturas gigantes e projetos da comunidade.">
-  <title>MONSTRY X — Arquivo de Titãs</title>
+  <title>MONSTRY X — Site oficial</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
     <nav id="mainNav">
       <a href="#inicio" class="nav-link active">Início</a>
       <a href="#catalogo" class="nav-link">Catálogo</a>
-      <a href="#mods" class="nav-link">Mods</a>
+      <a href="#mods-site" class="nav-link">Mods</a>
       <a href="#usuarios" class="nav-link">Usuários</a>
     </nav>
     <a class="login-link" href="#usuarios">Entrar <span>↗</span></a>
@@ -28,14 +28,13 @@
       <div class="hero-content">
         <p class="eyebrow"><span class="pulse"></span> ARQUIVO DIGITAL • ACESSO PÚBLICO</p>
         <h1>O DESCONHECIDO<br><span>ESTÁ DOCUMENTADO.</span></h1>
-        <p class="hero-copy">Explore o catálogo de criaturas, descubra projetos da comunidade e acompanhe as novidades do MONSTRY X.</p>
+        <p class="hero-copy">Explore o catálogo de Kaijus, crie seu perfil e acompanhe a comunidade MONSTRY X.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#catalogo">Explorar catálogo <span>→</span></a>
-          <a class="button button-ghost" href="#mods">Explorar mods</a>
         </div>
       </div>
       <div class="hero-stamp"><span>MX</span><small>MONSTER<br>DATABASE</small></div>
-      <div class="hero-bottom"><span>MONSTRY X DATABASE SYSTEM</span><span>SITE OFICIAL • EM DESENVOLVIMENTO</span></div>
+      <div class="hero-bottom"><span>MONSTRY X DATABASE SYSTEM</span><span>VERSÃO WEB • MONSTRY X</span></div>
     </section>
 
     <section class="section" id="catalogo">
@@ -70,32 +69,17 @@
         <p class="detail-disclaimer">Registro informativo de fã. MONSTRY X é um projeto independente e não é afiliado aos detentores das respectivas franquias.</p>
       </section>
     </div>
-    <section class="mods-band" id="mods">
-      <div class="mods-copy">
-        <p class="eyebrow">02 / OFICINA DA COMUNIDADE</p>
-        <h2>Seu MONSTRY X.<br><span>Suas regras.</span></h2>
-        <p>Encontre modificações temáticas criadas pela comunidade — desde mudanças visuais até experiências alternativas completas.</p>
-        <div class="tag-row"><span>MODS VISUAIS</span><span>CONVERSÕES</span><span>PERSONALIZAÇÃO</span></div>
-        <a class="button button-primary" href="#mods-list">Explorar mods <span>→</span></a>
-      </div>
-      <div class="mods-visual"><div class="mod-orbit orbit-a"></div><div class="mod-orbit orbit-b"></div><div class="mod-core">MOD<br><b>X</b></div><span class="mod-label label-a">COMMUNITY BUILD</span><span class="mod-label label-b">CUSTOM CONTENT</span></div>
-    </section>
-
-    <section class="section" id="mods-list">
-      <div class="section-heading">
-        <div><p class="eyebrow">03 / BIBLIOTECA</p><h2>Mods da <span>comunidade</span></h2></div>
-        <p>Descubra projetos da comunidade, consulte descrições, autores, versões e compatibilidade. As páginas de mods funcionarão como biblioteca informativa e espaço de divulgação.</p>
-      </div>
+    <section class="section" id="mods-site">
+      <div class="section-heading"><div><p class="eyebrow">02 / DOWNLOADS OFICIAIS</p><h2>Biblioteca de <span>Mods</span></h2></div><p>Os downloads dos mods ficam exclusivamente no site MONSTRY X. O aplicativo serve para criar projetos e enviar conteúdo para análise.</p></div>
+      <div class="download-notice"><strong>Central de downloads do site</strong><span>Os arquivos aparecerão aqui quando forem publicados e aprovados pela equipe.</span></div>
       <div class="mod-list">
-        <article class="mod-card"><div class="mod-icon">SX</div><div class="mod-info"><div class="card-meta"><span>MOD CONCEITUAL</span><span>EM PREPARAÇÃO</span></div><h3>Universo alternativo</h3><p>Exemplo de página para um mod temático criado por fã.</p></div><span class="status">EM BREVE</span></article>
-        <article class="mod-card"><div class="mod-icon red-icon">VFX</div><div class="mod-info"><div class="card-meta"><span>EFEITOS VISUAIS</span><span>EM PREPARAÇÃO</span></div><h3>Pacote de efeitos</h3><p>Espaço para descrição, autor, versão e requisitos do mod.</p></div><span class="status">EM BREVE</span></article>
+        <article class="mod-card"><div class="mod-icon">MX</div><div class="mod-info"><div class="card-meta"><span>BIBLIOTECA MONSTRY X</span><span>AGUARDANDO PUBLICAÇÃO</span></div><h3>Nenhum mod publicado ainda</h3><p>Quando houver mods aprovados, você poderá consultar os detalhes e baixar os arquivos diretamente por esta página.</p></div><span class="status">EM BREVE</span></article>
       </div>
     </section>
-
 
     <section class="section user-section" id="usuarios">
       <div class="section-heading">
-        <div><p class="eyebrow">04 / IDENTIFICAÇÃO</p><h2>Central de <span>usuários</span></h2></div>
+        <div><p class="eyebrow">03 / IDENTIFICAÇÃO</p><h2>Central de <span>usuários</span></h2></div>
         <p>Crie sua conta, acesse seu perfil e acompanhe sua participação na comunidade MONSTRY X.</p>
       </div>
       <div class="account-layout">
@@ -111,8 +95,7 @@
             <button class="button button-primary" type="submit">Entrar <span>→</span></button>
           </form>
           <form id="registerForm" class="account-form" hidden>
-            <label>Nome de exibição<input type="text" id="registerName" autocomplete="nickname" required minlength="2" maxlength="32" placeholder="Como quer aparecer"></label>
-            <label>Nome de usuário<input type="text" id="registerUsername" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="ex: KaijuFan_01"><small>3–20 caracteres: letras, números e _.</small></label>
+            <label>Nome de usuário<input type="text" id="registerUsername" autocomplete="nickname" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_ ]+" placeholder="ex: Marcos Pereira dos"><small>3–24 caracteres: letras, números, espaços e _.</small></label>
             <label>E-mail<input type="email" id="registerEmail" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com"></label>
             <label>Senha<input type="password" id="registerPassword" autocomplete="new-password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label>
             <button class="button button-primary" type="submit">Criar minha conta <span>→</span></button>
@@ -125,6 +108,16 @@
           <p class="profile-note" id="profileNote">Seu perfil e seu histórico aparecerão aqui depois do acesso.</p>
           <button class="button button-ghost" id="logoutButton" type="button" hidden>Sair da conta</button>
         </section>
+        <section class="team-card" id="developerPanel" hidden>
+          <div class="team-heading"><span class="profile-label">ÁREA EXCLUSIVA</span><h3>Gerenciamento de equipe</h3></div>
+          <p>Somente o Desenvolvedor pode escolher quem recebe o cargo ADM. Digite o nome de usuário exato da conta já cadastrada.</p>
+          <form id="grantAdmForm" class="account-form">
+            <label>Conta que receberá ADM<input id="admUsername" type="text" minlength="3" maxlength="24" required placeholder="Ex.: Marcos Pereira dos"></label>
+            <button class="button button-primary" type="submit">Conceder cargo ADM <span>→</span></button>
+          </form>
+          <p id="teamMessage" class="auth-message" role="status" aria-live="polite"></p>
+          <p class="team-footnote">O ADM terá permissões limitadas. Somente o Desenvolvedor pode conceder ou retirar esse cargo.</p>
+        </section>
       </div>
       <p class="account-footnote">Os cargos são atribuídos pela administração. A criação de conta não concede permissões administrativas. Nunca compartilhe sua senha.</p>
     </section>
@@ -133,9 +126,9 @@
   <footer>
     <a class="brand" href="#inicio"><span class="brand-mark">X</span><span>MONSTRY <span class="red">X</span></span></a>
     <p>Projeto independente em desenvolvimento.</p>
-    <span class="footer-code">MX / WEB PROTOTYPE</span>
+    <span class="footer-code">MX / SITE</span>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
   <script src="supabase-config.js"></script>
   <script src="script.js"></script>
   <script src="auth.js"></script>
