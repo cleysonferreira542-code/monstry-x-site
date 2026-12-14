@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="MONSTRY X — arquivo comunitário de criaturas gigantes e projetos da comunidade.">
   <title>MONSTRY X — Site oficial</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -82,6 +82,7 @@
         <div><p class="eyebrow">03 / IDENTIFICAÇÃO</p><h2>Central de <span>usuários</span></h2></div>
         <p>Crie sua conta, acesse seu perfil e acompanhe sua participação na comunidade MONSTRY X.</p>
       </div>
+      <div class="promo-notice" id="promoNotice" role="alert" hidden><strong id="promoText"></strong><button class="chip" type="button" id="promoClose">Ok</button></div>
       <div class="account-layout">
         <section class="account-card" id="accountCard" aria-labelledby="accountTitle">
           <div class="account-tabs" role="tablist" aria-label="Acesso à conta">
@@ -120,6 +121,32 @@
           </form>
           <p id="profileMessage" class="auth-message" role="status" aria-live="polite"></p>
         </section>
+        <section class="team-card" id="levelCard" hidden>
+          <span class="profile-label">SUA EVOLUÇÃO</span><h3 id="levelName"></h3>
+          <p id="levelNext"></p>
+          <div class="level-track" id="levelTrack" role="progressbar" aria-label="Progresso para o próximo cargo" aria-valuemin="0" aria-valuemax="100"><div id="levelBar"></div></div>
+          <p id="levelText"></p>
+          <ul class="level-scale" id="levelScale"></ul>
+          <h4>Histórico de cargos</h4><ul class="level-history" id="levelHistory"></ul>
+        </section>
+        <section class="team-card" id="contribCard" hidden>
+          <span class="profile-label">CONTRIBUIR</span><h3>Enviar para o arquivo</h3>
+          <form id="contribForm" class="account-form">
+            <label>Tipo<select id="contribKind"><option>Novo kaiju</option><option>Ficha</option><option>Informação</option><option>Correção</option><option>Imagem ou referência</option><option>Pesquisa</option></select></label>
+            <label>Título<input type="text" id="contribTitle" required minlength="3" maxlength="80"></label>
+            <label>Conteúdo<textarea id="contribContent" required minlength="20" maxlength="4000" rows="6"></textarea></label>
+            <label>Link de referência (opcional)<input type="url" id="contribLink" maxlength="500" placeholder="https://"></label>
+            <button class="button button-primary" id="contribSubmit" type="submit">Enviar para análise</button>
+          </form>
+          <p class="auth-message" id="contribMessage" role="status"></p>
+          <h4>Seus envios</h4><ul class="contrib-list" id="contribList"></ul>
+        </section>
+        <section class="team-card" id="reviewCard" hidden>
+          <span class="profile-label">EQUIPE</span><h3>Envios para analisar</h3>
+          <button class="chip" type="button" id="reviewRefresh">Atualizar lista</button>
+          <p class="auth-message" id="reviewMessage" role="status"></p>
+          <ul class="contrib-list" id="reviewList"></ul>
+        </section>
         <section class="team-card" id="developerPanel" hidden>
           <div class="team-heading"><span class="profile-label">ÁREA EXCLUSIVA</span><h3>Gerenciamento de equipe</h3></div>
           <p>Somente o Desenvolvedor pode escolher quem recebe o cargo ADM. Digite o nome de usuário exato da conta já cadastrada.</p>
@@ -143,7 +170,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
   <script src="supabase-config.js"></script>
   <script src="script.js"></script>
-  <script src="perfil.js?v=3"></script>
+  <script src="perfil.js?v=5"></script>
+  <script src="niveis.js?v=5"></script>
   <script src="auth.js?v=3"></script>
 </body>
 </html>

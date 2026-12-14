@@ -22,8 +22,6 @@
     $('profileBio').textContent = profile?.bio || '';
     // Só mostra o botão quando o perfil.sql já foi executado.
     editButton.hidden = !(user && profile && 'bio' in profile);
-    const login = document.querySelector('.login-link');
-    login.firstChild.textContent = user ? `${profile?.username || 'Minha conta'} ` : 'Entrar ';
   });
 
   editButton.addEventListener('click', () => {

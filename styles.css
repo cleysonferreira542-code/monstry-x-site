@@ -102,3 +102,18 @@ footer{border-top:1px solid #252c35;padding:25px max(5vw,24px);display:flex;alig
 .login-link{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.login-link{max-width:120px}}
 button.button-ghost{background:transparent}
+
+/* Níveis, contribuições e moldura */
+.profile-avatar{border-width:4px}
+.login-link{display:inline-flex;align-items:center;gap:8px;max-width:240px}.login-link b{overflow:hidden;text-overflow:ellipsis}.login-link span{margin-left:0}
+.login-link:has(.mini-frame){padding:5px 10px}.mini-frame{flex:none;width:34px;height:34px;display:grid;place-items:center;overflow:hidden;border:3px solid #8b95a1;background:#421c25;font:800 13px 'Barlow Condensed',sans-serif;font-style:normal}.mini-frame img{width:100%;height:100%;object-fit:cover}
+.team-card[hidden],.promo-notice[hidden]{display:none}.team-card h4{font:700 20px 'Barlow Condensed',Impact,sans-serif;margin:24px 0 8px}
+.level-track{height:12px;background:#090d13;border:1px solid var(--line)}.level-track div{height:100%;width:0}
+.level-scale,.level-history,.contrib-list{list-style:none;margin:0;padding:0;font-size:11px;line-height:1.7;color:#aeb7c2}
+.level-scale{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.level-scale li{border:2px solid;padding:3px 8px;font-size:10px}
+.contrib-list{display:grid;gap:10px}.contrib{border:1px solid var(--line);padding:14px;overflow-wrap:anywhere}.contrib strong{display:block;color:var(--text);font-size:13px}.contrib span{font-size:10px;color:#8793a0}.contrib p{white-space:pre-line;margin:8px 0}.contrib.aprovada{border-color:#2f7d4f}.contrib.rejeitada{border-color:#7d2f38}
+.contrib a{display:block;margin-bottom:8px;text-transform:none}.contrib input{display:block;width:100%;margin:8px 0;padding:11px;background:#090d13;border:1px solid #303a46;color:#f4f6f8;font-size:16px}.contrib .button{margin-right:8px}
+#contribForm select,#contribForm input,#contribForm textarea{width:100%;padding:13px;background:#090d13;border:1px solid #303a46;color:#f4f6f8;font:16px Arial,sans-serif;text-transform:none;resize:vertical}
+.promo-notice{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px;margin-bottom:18px;border:2px solid #ffcc33;background:#1d1a10}
+@media(max-width:760px){.login-link{max-width:160px}.login-link:has(.mini-frame) span{display:none}}
+.brand{white-space:nowrap}@media(max-width:480px){.login-link:has(.mini-frame) b{display:none}}
