@@ -5,13 +5,16 @@
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
   const screen = el('div', '', 'mx-intro'); screen.setAttribute('role', 'dialog'); screen.setAttribute('aria-modal', 'true'); screen.setAttribute('aria-label', 'Abrindo o arquivo MONSTRY X');
   const box = el('div', '', 'mx-intro-box');
-  const brand = el('p', '', 'mx-intro-brand'); brand.append(el('span', 'X', 'brand-mark'), el('b', 'MONSTRY X'));
+  const radar = el('div', '', 'mx-radar'); radar.setAttribute('aria-hidden', 'true'); radar.append(el('i'), el('b', 'X'), el('em'), el('em'));
+  const percent = el('span', '0%', 'mx-intro-percent');
+  box.append(el('p', 'MONARCH // SISTEMA MX-01', 'mx-intro-top'), radar);
+  const brand = el('p', 'MONSTRY X', 'mx-intro-brand');
   const log = el('ul', '', 'mx-intro-log');
   const track = el('div', '', 'level-track'); const bar = el('div'); track.append(bar);
   const status = el('p', 'ACESSO RESTRITO', 'mx-intro-status');
   const enter = el('button', 'Acessar arquivo →', 'button button-primary'); enter.type = 'button'; enter.disabled = true;
   const skip = el('button', 'Pular', 'mx-intro-skip'); skip.type = 'button';
-  box.append(brand, el('p', 'ARQUIVO MONARCH', 'eyebrow'), log, track, status, enter, skip);
+  box.append(brand, el('p', 'ARQUIVO MONARCH', 'eyebrow'), log, track, percent, status, enter, skip);
   screen.append(box);
   document.body.append(screen); document.body.classList.add('modal-open');
 
@@ -20,7 +23,7 @@
   let step = 0, timer = null;
   function next() {
     log.append(el('li', `> ${lines[step]}`));
-    step += 1; bar.style.width = `${100 * step / lines.length}%`;
+    step += 1; bar.style.width = `${100 * step / lines.length}%`; percent.textContent = `${Math.round(100 * step / lines.length)}%`;
     if (step < lines.length) { timer = setTimeout(next, fast ? 0 : 450); return; }
     status.textContent = 'ACESSO LIBERADO'; status.classList.add('ok'); enter.disabled = false; enter.focus();
   }

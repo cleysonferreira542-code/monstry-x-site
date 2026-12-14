@@ -63,6 +63,39 @@
     if(error) return showMessage(translate(error),'error');
     await loadProfile(data.user); showMessage('Login realizado com sucesso.','success');
   });
+  $('forgotPassword').addEventListener('click',async()=>{
+    if(!client) return showMessage('Configure o Supabase antes.','error');
+    const field=$('loginEmail'), email=field.value.trim();
+    if(!email || !field.checkValidity()) { field.focus(); return showMessage('Escreva seu e-mail no campo acima e clique de novo em "Esqueci minha senha".','error'); }
+    const button=$('forgotPassword'); button.disabled=true; showMessage('Enviando...');
+    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    button.disabled=false;
+    if(error) return showMessage(translate(error),'error');
+    showMessage('Se esse e-mail tiver conta, vai chegar um link para criar uma senha nova. Olhe também o spam.','success');
+  });
+  // Quem abre o link do e-mail cai aqui para escolher a senha nova.
+  function newPasswordScreen() {
+    if(document.querySelector('.mx-recovery')) return;
+    const el=(tag,text,className)=>{const n=document.createElement(tag); if(text) n.textContent=text; if(className) n.className=className; return n;};
+    const screen=el('div','','mx-intro mx-recovery'), form=el('form','','mx-intro-box account-form');
+    const field=(label,id)=>{const wrap=el('label',label), input=el('input'); input.type='password'; input.id=id; input.minLength=8; input.required=true; input.autocomplete='new-password'; wrap.append(input); form.append(wrap); return input;};
+    form.append(el('p','RECUPERAR ACESSO','eyebrow'), el('h3','Crie sua senha nova'));
+    const first=field('Senha nova (mínimo 8)','newPassword'), second=field('Repita a senha','newPasswordAgain');
+    const save=el('button','Salvar senha','button button-primary'); save.type='submit';
+    const later=el('button','Cancelar','mx-intro-skip'); later.type='button';
+    const status=el('p','','auth-message');
+    form.append(save,later,status); screen.append(form); document.body.append(screen); document.body.classList.add('modal-open'); first.focus();
+    const close=()=>{screen.remove(); document.body.classList.remove('modal-open');};
+    later.addEventListener('click',close);
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(first.value!==second.value) return void (status.textContent='As duas senhas estão diferentes.');
+      save.disabled=true; status.textContent='Salvando...';
+      const {error}=await client.auth.updateUser({password:first.value});
+      if(error) { save.disabled=false; return void (status.textContent=String(error.message).toLowerCase().includes('different')?'A senha nova precisa ser diferente da antiga.':translate(error)); }
+      close(); history.replaceState(null,'',location.pathname); showMessage('Senha trocada!','success'); alert('Senha trocada! Você já está conectado.');
+    });
+  }
   $('registerForm').addEventListener('submit',async e=>{
     e.preventDefault(); if(!client) return showMessage('Configure o Supabase antes de ativar o cadastro.','error');
     const username=$('registerUsername').value.trim().replace(/\s+/g,' ');
@@ -89,5 +122,6 @@
   try { client=window.supabase.createClient(window.MONSTRY_SUPABASE_URL,window.MONSTRY_SUPABASE_ANON_KEY); }
   catch { return showMessage('Endereço do Supabase inválido em supabase-config.js.','error'); }
   // O setTimeout evita travar o Supabase ao consultar o banco dentro do aviso de sessão (que já cobre a sessão salva).
-  client.auth.onAuthStateChange((_event,session)=>setTimeout(()=>{ if(session?.user) loadProfile(session.user); else renderProfile(null,null); },0));
+  if(location.hash.includes('error_code=otp_expired')) showMessage('Esse link do e-mail venceu ou já foi usado. Peça outro em "Esqueci minha senha".','error');
+  client.auth.onAuthStateChange((event,session)=>setTimeout(()=>{ if(event==='PASSWORD_RECOVERY') newPasswordScreen(); if(session?.user) loadProfile(session.user); else renderProfile(null,null); },0));
 })();

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="MONSTRY X — arquivo comunitário de criaturas gigantes e projetos da comunidade.">
   <title>MONSTRY X — Site oficial</title>
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
-  <script src="intro.js?v=1"></script>
+  <script src="intro.js?v=2"></script>
   <header class="topbar">
     <a class="brand" href="#inicio" aria-label="MONSTRY X início">
       <span class="brand-mark">X</span><span>MONSTRY <span class="red">X</span></span>
@@ -91,11 +91,13 @@
             <button class="chip selected" id="showLogin" type="button" role="tab" aria-selected="true">Entrar</button>
             <button class="chip" id="showRegister" type="button" role="tab" aria-selected="false">Criar conta</button>
           </div>
+          <p class="terminal-bar"><i></i>TERMINAL DE ACESSO<span>MX // MONARCH</span></p>
           <h3 id="accountTitle">Acessar sua conta</h3>
           <form id="loginForm" class="account-form">
             <label>E-mail<input type="email" id="loginEmail" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com"></label>
             <label>Senha<input type="password" id="loginPassword" autocomplete="current-password" required minlength="8" placeholder="Sua senha"></label>
             <button class="button button-primary" type="submit">Entrar <span>→</span></button>
+            <button class="forgot-link" id="forgotPassword" type="button">Esqueci minha senha</button>
           </form>
           <form id="registerForm" class="account-form" hidden>
             <label>Nome de usuário<input type="text" id="registerUsername" autocomplete="nickname" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_ ]+" placeholder="ex: Marcos Pereira dos"><small>3–24 caracteres: letras, números, espaços e _.</small></label>
@@ -181,13 +183,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
   <script src="supabase-config.js"></script>
   <script src="habitats.js?v=2"></script>
-    <script src="script.js?v=11"></script>
+    <script src="script.js?v=12"></script>
   <script src="extras.js?v=8"></script>
-  <script src="comunidade.js?v=11"></script>
+  <script src="comunidade.js?v=12"></script>
   <script src="perfil.js?v=5"></script>
   <script src="galeria.js?v=11"></script>
   <script src="paineis.js?v=10"></script>
   <script src="niveis.js?v=10"></script>
-  <script src="auth.js?v=3"></script>
+  <script src="auth.js?v=4"></script>
 </body>
 </html>

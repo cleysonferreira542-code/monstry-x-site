@@ -379,7 +379,7 @@ function renderCatalog() {
         <small class="art-type">${escapeHTML(item.type.toUpperCase())}</small>
       </div>
       <div class="card-body">
-        <div class="card-meta"><span>${{official:'MONSTERVERSE', unofficial:'NÃO OFICIAL', community:'REGISTRO COMUNITÁRIO'}[currentCatalog]}</span><span>${escapeHTML(item.id)}</span></div>
+        <div class="card-meta"><span>${currentCatalog === 'official' && item.rowId ? 'CRIAÇÃO DA COMUNIDADE' : {official:'MONSTERVERSE', unofficial:'NÃO OFICIAL', community:'REGISTRO COMUNITÁRIO'}[currentCatalog]}</span><span>${escapeHTML(item.id)}</span></div>
         <h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description.slice(0,132))}${item.description.length > 132 ? '…' : ''}</p>
         <div class="creature-tags"><span>${escapeHTML(item.type)}</span><span>${escapeHTML(item.year)}</span></div>
         <button class="text-link detail-open" type="button" data-creature="${escapeHTML(item.id)}">Consultar ficha completa <span>↗</span></button>

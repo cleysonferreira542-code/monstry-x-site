@@ -67,10 +67,12 @@
       if (!response.ok) return; // comunidade.sql ainda não foi executado
       rows = await response.json();
       window.mxRestoreCovers?.();
-      // Os fixos do site continuam em "Não oficiais"; os enviados vão para a aba escolhida.
-      const items = rows.map(row => ({...show(row), unofficial: row.details?.destino === 'nao_oficial'}));
-      creatures.community = items.filter(i => !i.unofficial);
-      creatures.unofficial = [...(creatures.unofficial || []).filter(i => !i.rowId), ...items.filter(i => i.unofficial)];
+      // Os fixos do site continuam onde estão; os enviados vão para a aba escolhida.
+      const items = rows.map(row => ({...show(row), place: ['oficial','nao_oficial'].includes(row.details?.destino) ? row.details.destino : 'comunidade'}));
+      const fixed = tab => (creatures[tab] || []).filter(i => !i.rowId);
+      creatures.official = [...fixed('official'), ...items.filter(i => i.place === 'oficial').map(i => ({...i, note: 'Criação da comunidade escolhida para o catálogo oficial do site. Não faz parte dos filmes.'}))];
+      creatures.unofficial = [...fixed('unofficial'), ...items.filter(i => i.place === 'nao_oficial')];
+      creatures.community = items.filter(i => i.place === 'comunidade');
       window.mxApplyCovers?.();
       renderCatalog();
     } catch { /* sem conexão: o catálogo oficial continua funcionando */ }
@@ -89,9 +91,11 @@
   // Botões de editar e excluir, só para quem criou e para a equipe.
   function drawManage() {
     document.getElementById('mxManage')?.remove();
-    const item = [...creatures.community, ...(creatures.unofficial || [])].find(c => c.id === openId);
+    const item = Object.values(creatures).flat().find(c => c.id === openId);
     const row = rows.find(r => r.id === item?.rowId);
+    const developer = profile?.role === 'Desenvolvedor';
     if (!row || !user || !(staff() || mine.has(row.id))) return;
+    if (item.place === 'oficial' && !developer) return; // oficial: só o Desenvolvedor mexe
     const canEdit = staff() || can('atualizar_aprovadas');
     const box = el('section', '', 'detail-section'); box.id = 'mxManage';
     box.append(el('h3', 'Gerenciar este kaiju'));
@@ -110,16 +114,20 @@
       closeDetail(); await load(); document.dispatchEvent(new CustomEvent('mx:reload'));
     });
     if (staff()) {
-      const target = item.unofficial ? 'comunidade' : 'nao_oficial';
-      const move = el('button', item.unofficial ? 'Mover para Comunidade' : 'Mover para Não oficiais', 'button button-ghost'); move.type = 'button';
-      move.addEventListener('click', async () => {
-        move.disabled = true;
-        const {error} = await client.rpc('move_kaiju', {p_id: row.id, p_destino: target});
-        if (error) { status.textContent = error.message?.startsWith('MX: ') ? message(error) : 'Não deu certo. Confira se o transferir.sql foi executado.'; move.disabled = false; return; }
-        closeDetail(); await load();
-        document.querySelector(`[data-catalog="${target === 'nao_oficial' ? 'unofficial' : 'community'}"]`).click();
-      });
-      bar.append(move);
+      const places = [['oficial', 'official', 'Mover para Oficiais'], ['nao_oficial', 'unofficial', 'Mover para Não oficiais'], ['comunidade', 'community', 'Mover para Comunidade']];
+      for (const [place, tab, label] of places) {
+        if (place === item.place || (place === 'oficial' && !developer)) continue;
+        const move = el('button', label, 'button button-ghost'); move.type = 'button';
+        move.addEventListener('click', async () => {
+          if (place === 'oficial' && !confirm(`Colocar "${row.title}" nos Kaijus oficiais?`)) return;
+          move.disabled = true;
+          const {error} = await client.rpc('move_kaiju', {p_id: row.id, p_destino: place});
+          if (error) { status.textContent = error.message?.startsWith('MX: ') ? message(error) : `Não deu certo. Motivo: ${error.message}`; move.disabled = false; return; }
+          closeDetail(); await load();
+          document.querySelector(`[data-catalog="${tab}"]`).click();
+        });
+        bar.append(move);
+      }
     }
     document.getElementById('detailExtra').prepend(box);
   }
@@ -160,6 +168,6 @@
     openId = button.dataset.creature; drawManage();
     if (openId.startsWith('COM-') && user) { await loadMine(); drawManage(); }
   });
-  for (const tab of ['community','unofficial']) document.querySelector(`[data-catalog="${tab}"]`).addEventListener('click', load);
+  for (const tab of ['official','community','unofficial']) document.querySelector(`[data-catalog="${tab}"]`).addEventListener('click', load);
   load();
 })();

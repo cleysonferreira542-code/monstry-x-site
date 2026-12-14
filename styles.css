@@ -169,3 +169,33 @@ button.button-ghost{background:transparent}
 .kaiju-fields :disabled{opacity:.45}
 .contrib.ajustes{border-color:#ff8a2a}
 .contrib textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:11px;background:#090d13;border:1px solid #303a46;color:#f4f6f8;font:inherit}
+
+/* ===== Visual de terminal (tela de início e acesso) ===== */
+.forgot-link{justify-self:center;background:none;border:0;color:#9aa5b2;text-decoration:underline;cursor:pointer;font:inherit;font-size:12px}
+.forgot-link:hover{color:#fff}
+
+.mx-intro{background:linear-gradient(#e33b4212 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,#e33b4212 1px,transparent 1px) 0 0/34px 100%,radial-gradient(circle at 50% 35%,#24121a,#05070b 70%);align-content:safe center}
+.mx-intro-box{text-align:center;border:1px solid #e33b4255;background:#0b0f17e8;box-shadow:0 0 45px #e33b4230,inset 0 0 30px #e33b4212;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.mx-intro-top{margin:0 0 14px;font:10px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.3em;color:#e3737a}
+.mx-intro-brand{justify-content:center;margin:0 0 6px;font:700 40px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.12em;text-shadow:0 0 18px #e33b42aa}
+.mx-radar{position:relative;width:132px;height:132px;margin:0 auto 14px;border-radius:50%;border:1px solid #e33b4299;box-shadow:0 0 25px #e33b4244,inset 0 0 25px #e33b4233;overflow:hidden}
+.mx-radar i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 270deg,#e33b42aa 360deg);animation:mx-spin 2.4s linear infinite}
+.mx-radar em{position:absolute;inset:22px;border-radius:50%;border:1px dashed #e33b4266}.mx-radar em+em{inset:44px;border-style:solid}
+.mx-radar b{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font:700 36px 'Barlow Condensed',Impact,sans-serif;text-shadow:0 0 14px #e33b42}
+.mx-intro-log{text-align:left;min-height:146px;border-left:2px solid #3fbf6f66;padding-left:12px;font-size:11px}
+.mx-intro .level-track div{box-shadow:0 0 12px var(--red)}
+.mx-intro-percent{display:block;text-align:right;font:11px ui-monospace,Consolas,monospace;color:#e3737a}
+@keyframes mx-spin{to{transform:rotate(360deg)}}
+
+.account-card{position:relative;overflow:hidden;border-color:#e33b4266;background:linear-gradient(#ffffff06 1px,transparent 1px) 0 0/100% 4px,linear-gradient(145deg,#121824,#090c13);box-shadow:0 0 35px #e33b4224,inset 0 0 40px #e33b420d}
+.account-card:before,.account-card:after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--red);pointer-events:none}
+.account-card:before{top:8px;left:8px;border-right:0;border-bottom:0}.account-card:after{right:8px;bottom:8px;border-left:0;border-top:0}
+.terminal-bar{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid #e33b4244;font:10px ui-monospace,Consolas,monospace;letter-spacing:.2em;color:#e3737a}
+.terminal-bar i{width:8px;height:8px;border-radius:50%;background:#3fbf6f;box-shadow:0 0 10px #3fbf6f;animation:mx-blink 1.6s ease-in-out infinite}.terminal-bar span{margin-left:auto;color:#6f7a87}
+.account-card .account-form label{font-family:ui-monospace,Consolas,monospace;letter-spacing:.14em;color:#9fd8a8}
+.account-card .account-form input{border:1px solid #2b3646;border-left:3px solid var(--red);background:#05080d;transition:box-shadow .2s,border-color .2s}
+.account-card .account-form input:focus{outline:none;border-color:var(--red);box-shadow:0 0 16px #e33b4266}
+.account-card .button-primary{box-shadow:0 0 20px #e33b4255;letter-spacing:.2em;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.mx-recovery .account-form{text-align:left}.mx-recovery label{display:grid;gap:6px;font-size:12px}.mx-recovery input{padding:12px;background:#05080d;border:1px solid #2b3646;color:#fff;font-size:16px}
+@keyframes mx-blink{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.mx-radar i,.terminal-bar i{animation:none}}
