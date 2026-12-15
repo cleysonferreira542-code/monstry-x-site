@@ -1,4 +1,4 @@
-MONSTRY X - Arma dos Humanos + mais não oficiais
-1) Extraia o ZIP e substitua/adicione TODOS os arquivos no GitHub (armas.js e mais_nao_oficiais.js são novos).
-2) Rode o fichas.sql no Supabase (SQL Editor) - só para liberar o tipo "Mecha" nas edições de ficha.
+MONSTRY X - mechas, Mechagodzillas, peso, ano e poder
+1) Extraia o ZIP e substitua/adicione TODOS os arquivos no GitHub (peso.js e mais_armas.js sao novos).
+2) No Supabase (SQL Editor), rode na ordem: fichas.sql e depois poder_peso.sql. Nenhum dado e apagado.
 3) Espere publicar e aperte Ctrl+F5.

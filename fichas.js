@@ -3,9 +3,10 @@
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
   const TIPOS = ['Terrestre', 'Voador', 'Marinho', 'Misto', 'Cósmico', 'Nanotecnológico', 'Mecha'];
   // key, rótulo, tipo de campo, limite
+  const PODERES = ["Radiação atômica", "Fogo e calor", "Gelo e frio", "Eletricidade", "Poder mental", "Gravidade", "Veneno e ácido", "Som e vibração", "Sombra e escuridão", "Energia cósmica", "Natureza e plantas", "Água", "Terra e rocha", "Vento e tempestade", "Tecnologia e máquinas", "Regeneração", "Força bruta", "Outro"];
   const CAMPOS = [
-    ['name', 'Nome', 'text', 160], ['type', 'Tipo', 'select', 0], ['description', 'Descrição (texto principal)', 'area', 6000],
-    ['height', 'Altura', 'text', 160], ['weight', 'Peso', 'text', 160], ['debut', 'Primeira aparição', 'text', 160],
+    ['name', 'Nome', 'text', 160], ['year', 'Ano de lançamento (só ADM e Desenvolvedor)', 'text', 40], ['type', 'Tipo', 'select', 0], ['power', 'Tipo de poder', 'poder', 0], ['powerHow', 'Como o poder funciona', 'area', 1500], ['description', 'Descrição (texto principal)', 'area', 6000],
+    ['height', 'Altura', 'text', 160], ['weight', 'Peso (ex.: 85000 t, 1,5 ton, 300 kg)', 'text', 160], ['debut', 'Primeira aparição', 'text', 160],
     ['anatomy', 'Anatomia e características físicas', 'area', 6000], ['ecology', 'Biologia, habitat e ecologia', 'area', 6000],
     ['capabilities', 'Capacidades e habilidades em detalhe', 'area', 6000], ['behavior', 'Comportamento e ecologia', 'area', 6000],
     ['abilities', 'Habilidades registradas (uma por linha)', 'lines', 240], ['status', 'Situação conhecida', 'text', 400],
@@ -17,15 +18,23 @@
 
   // Lê e grava cada campo no lugar onde o site o guarda.
   const LER = {
-    name: i => i.name, type: i => i.type, description: (i, id) => dossier[id]?.profile ?? i.overview ?? i.description,
+    name: i => i.name, year: i => i.year, power: i => i.poder, powerHow: i => i.poderComo, type: i => i.type, description: (i, id) => dossier[id]?.profile ?? i.overview ?? i.description,
     height: (i, id) => dossier[id]?.height, weight: (i, id) => dossier[id]?.weight, debut: (i, id) => dossier[id]?.debut,
     anatomy: (i, id) => encyclopedia[id]?.anatomy, ecology: (i, id) => encyclopedia[id]?.ecology, capabilities: (i, id) => encyclopedia[id]?.capabilities,
     behavior: (i, id) => dossier[id]?.behavior, abilities: i => i.abilities, status: i => i.status,
   };
   const GRAVAR = {
     name: (i, id, v) => { i.name = v; }, type: (i, id, v) => { i.type = v; },
+    year: (i, id, v) => {
+      const velho = String(i.year ?? ''), novo = v.match(/\d{3,4}/)?.[0]; i.year = v;
+      const d = dossier[id]; if (d?.debut && velho && novo && d.debut.includes(velho)) d.debut = d.debut.replace(velho, novo);
+    },
+    power: (i, id, v) => { if (v) i.poder = v; else delete i.poder; }, powerHow: (i, id, v) => { if (v) i.poderComo = v; else delete i.poderComo; },
     description: (i, id, v) => { (dossier[id] = dossier[id] || {}).profile = v; i.description = v; i.overview = v; },
-    height: (i, id, v) => { (dossier[id] = dossier[id] || {}).height = v; }, weight: (i, id, v) => { (dossier[id] = dossier[id] || {}).weight = v; },
+    height: (i, id, v) => { (dossier[id] = dossier[id] || {}).height = v; }, weight: (i, id, v) => {
+      const p = window.mxPeso ? window.mxPeso(v) : {texto: v}; (dossier[id] = dossier[id] || {}).weight = p.texto;
+      if (p.toneladas) ((window.mxScale ||= {})[id] = window.mxScale[id] || {}).peso = p.toneladas;
+    },
     debut: (i, id, v) => { (dossier[id] = dossier[id] || {}).debut = v; },
     anatomy: (i, id, v) => { (encyclopedia[id] = encyclopedia[id] || {}).anatomy = v; }, ecology: (i, id, v) => { (encyclopedia[id] = encyclopedia[id] || {}).ecology = v; },
     capabilities: (i, id, v) => { (encyclopedia[id] = encyclopedia[id] || {}).capabilities = v; },
@@ -33,7 +42,7 @@
   };
   function aplica(id, data) {
     const item = achar(id); if (!item) return;
-    if (!originais.has(id)) originais.set(id, structuredClone({d: dossier[id], e: encyclopedia[id], i: {name: item.name, type: item.type, description: item.description, overview: item.overview, abilities: item.abilities, status: item.status}}));
+    if (!originais.has(id)) originais.set(id, structuredClone({d: dossier[id], e: encyclopedia[id], i: {name: item.name, year: item.year, poder: item.poder, poderComo: item.poderComo, type: item.type, description: item.description, overview: item.overview, abilities: item.abilities, status: item.status}}));
     const raw = structuredClone(originais.get(id)); // sempre parte da ficha original
     if (raw.d === undefined) delete dossier[id]; else dossier[id] = raw.d;
     if (raw.e === undefined) delete encyclopedia[id]; else encyclopedia[id] = raw.e;
@@ -76,7 +85,8 @@
       const label = el('label'); label.append(rotulo);
       let input;
       if (tipo === 'select') { input = el('select'); for (const t of TIPOS) input.append(new Option(t, t)); }
-      else if (tipo === 'text') { input = el('input'); input.type = 'text'; input.maxLength = max; }
+      else if (tipo === 'poder') { input = el('select'); input.append(new Option('Nenhum / não informado', '')); for (const t of PODERES) input.append(new Option(t, t)); }
+      else if (tipo === 'text') { input = el('input'); input.type = 'text'; input.maxLength = max; if (key === 'weight') input.placeholder = 'ex.: 85000 t · 1,5 ton · 300 kg'; if (key === 'year') input.placeholder = 'ex.: 1980'; }
       else { input = el('textarea'); input.rows = tipo === 'lines' ? 5 : 6; }
       const valor = atual(item, key);
       input.value = Array.isArray(valor) ? valor.join('\n') : (valor ?? (key === 'abilities' ? (item.traits || []).join('\n') : ''));

@@ -8,12 +8,14 @@
   const message = error => String(error?.message || '').startsWith('MX: ') ? error.message.slice(4) : 'Não deu certo. Confira se o kaijus.sql foi executado.';
 
   const SCENES = ['MX-001','MX-002','MX-003','MX-004','MX-005','MX-006','MX-007','MX-008','MX-009','MX-010','MX-011','MX-012','MX-013','MX-014','NO-001','NO-002','NO-003','CID-FOGO','CID-NOITE','CID-DIA'];
-  const BY_TYPE = {Marinho: 'MX-001', Voador: 'MX-004', Terrestre: 'MX-008', Misto: 'NO-001', 'Cósmico': 'MX-014', 'Nanotecnológico': 'CID-NOITE'};
+  const BY_TYPE = {Mecha: 'CID-NOITE', Marinho: 'MX-001', Voador: 'MX-004', Terrestre: 'MX-008', Misto: 'NO-001', 'Cósmico': 'MX-014', 'Nanotecnológico': 'CID-NOITE'};
+  const PODERES = ["Radiação atômica", "Fogo e calor", "Gelo e frio", "Eletricidade", "Poder mental", "Gravidade", "Veneno e ácido", "Som e vibração", "Sombra e escuridão", "Energia cósmica", "Natureza e plantas", "Água", "Terra e rocha", "Vento e tempestade", "Tecnologia e máquinas", "Regeneração", "Força bruta", "Outro"];
   const FIELDS = [
     ['destino', 'Em qual aba deve aparecer?', 'select', () => [['', 'Comunidade (criação sua)'], ['nao_oficial', 'Não oficiais (de jogo ou desenho, fora dos filmes)']]],
-    ['tipo', 'Tipo', 'select', () => [['', 'Não informado'], ...['Terrestre','Voador','Marinho','Misto','Cósmico','Nanotecnológico'].map(v => [v, v])]],
+    ['tipo', 'Tipo', 'select', () => [['', 'Não informado'], ...['Terrestre','Voador','Marinho','Misto','Cósmico','Nanotecnológico','Mecha'].map(v => [v, v])]],
     ['cenario', 'Cenário do habitat', 'select', () => [['', 'Automático (pelo tipo)'], ...SCENES.map(id => [id, window.mxArt?.(id)?.title || id])]],
-    ['altura', 'Altura em metros', 'number'], ['peso', 'Peso em toneladas', 'number'],
+    ['altura', 'Altura em metros', 'number'], ['peso', 'Peso (ex.: 85000 t, 1,5 ton, 300 kg)', 'text'],
+    ['poder', 'Tipo de poder', 'select', () => [['', 'Nenhum / não informado'], ...PODERES.map(v => [v, v])]], ['poder_como', 'Como o poder funciona', 'textarea'],
     ['origem', 'Origem', 'textarea'], ['historia', 'História', 'textarea'], ['habitat', 'Onde vive', 'textarea'], ['habilidades', 'Habilidades (uma por linha)', 'textarea'],
     ['aparencia', 'Aparência e biologia', 'textarea'], ['comportamento', 'Comportamento', 'textarea', null, 'criacao_avancada'],
     ['formas', 'Formas', 'textarea', null, 'criacao_avancada'], ['evolucoes', 'Evoluções', 'textarea', null, 'criacao_avancada'],
@@ -27,8 +29,10 @@
     const box = el('div', '', 'kaiju-fields'), inputs = {};
     for (const [name, label, kind, options, perm] of FIELDS) {
       const wrap = el('label', label);
-      const input = el(kind === 'number' ? 'input' : kind);
+      const input = el(kind === 'number' || kind === 'text' ? 'input' : kind);
+      if (kind === 'text') input.type = 'text';
       if (kind === 'number') { input.type = 'number'; input.min = '0.01'; input.step = '0.01'; }
+      if (name === 'peso') { input.maxLength = 60; input.placeholder = 'ex.: 85000 t · 1,5 ton · 300 kg'; }
       if (kind === 'textarea') { input.rows = 3; input.maxLength = 1500; }
       if (options) for (const [value, text] of options()) input.append(new Option(text, value));
       input.name = name; input.value = values[name] || '';
@@ -45,16 +49,17 @@
     const d = row.details || {}, id = `COM-${row.id}`;
     window.mxSetScene?.(id, d.cenario || BY_TYPE[d.tipo] || 'MX-008');
     const number = v => Number(v).toLocaleString('pt-BR');
+    const peso = d.peso ? (window.mxPeso ? window.mxPeso(d.peso) : {texto: d.peso}) : {};
     const photo = row.image_url?.startsWith(`${url}/storage/v1/object/public/perfis/`) ? row.image_url : undefined;
     dossier[id] = {photo, credit: photo ? `Imagem enviada por ${row.author}.` : undefined, behavior: d.comportamento,
-      height: d.altura ? `${number(d.altura)} m` : undefined, weight: d.peso ? `${number(d.peso)} t` : undefined};
-    (window.mxScale ||= {})[id] = {altura: Number(d.altura) || undefined, peso: Number(d.peso) || undefined};
+      height: d.altura ? `${number(d.altura)} m` : undefined, weight: peso.texto || undefined};
+    (window.mxScale ||= {})[id] = {altura: Number(d.altura) || undefined, peso: peso.toneladas || undefined};
     const abilities = (d.habilidades || '').split('\n').map(v => v.trim()).filter(Boolean);
     encyclopedia[id] = {ecology: d.habitat};
     return {
       id, rowId: row.id, name: row.title, description: row.content, overview: row.content,
       type: d.tipo || 'Não informado', franchise: 'Comunidade', year: String(new Date(row.sent_at).getFullYear()),
-      author: row.author, biology: d.aparencia, abilities: abilities.length ? abilities : undefined,
+      author: row.author, biology: d.aparencia, poder: d.poder, poderComo: d.poder_como, abilities: abilities.length ? abilities : undefined,
       extraSections: [['Origem', d.origem], ['História', d.historia], ['Formas', d.formas], ['Evoluções', d.evolucoes], ['Fraquezas', d.fraquezas], ['Relações com outros kaijus', d.relacoes]],
       status: `Enviado por ${row.author}.${row.link ? ` Referência: ${row.link}` : ''}`,
       note: 'Registro enviado por um membro da comunidade; não é oficial.'

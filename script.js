@@ -339,6 +339,7 @@ const researchNotes = {
 const catalogGrid = document.getElementById('catalogGrid');
 const catalogSearch = document.getElementById('catalogSearch');
 const typeFilter = document.getElementById('typeFilter');
+const powerFilter = document.getElementById('powerFilter');
 const catalogCount = document.getElementById('catalogCount');
 const catalogContext = document.getElementById('catalogContext');
 const catalogEmpty = document.getElementById('catalogEmpty');
@@ -374,6 +375,7 @@ function renderCatalog() {
   const filtered = creatures[currentCatalog].filter(item =>
     (item.name.toLocaleLowerCase('pt-BR').includes(term) || item.franchise.toLocaleLowerCase('pt-BR').includes(term) || item.description.toLocaleLowerCase('pt-BR').includes(term)) &&
     (type === 'all' || item.type === type) &&
+    (!powerFilter || powerFilter.value === 'all' || item.poder === powerFilter.value) &&
     (currentCatalog !== 'official' || !window.mxGrupo || item.grupos?.includes(window.mxGrupo))
   );
   catalogGrid.innerHTML = filtered.map((item, index) => `
@@ -422,6 +424,7 @@ function openCreature(id) {
     detailSection('Formas, estados e mudanças', item.forms),
     detailSection('Equipamentos', item.equipment),
     detailSection('Biologia e aparência', item.biology),
+    ...(item.poder ? [['Tipo de poder', item.poder], ['Como o poder funciona', item.poderComo]] : []).map(([title, content]) => detailSection(title, content)),
     ...(item.extraSections || []).map(([title, content]) => detailSection(title, content)),
     detailSection('Habilidades registradas', item.abilities || item.traits),
     detailSection('Situação conhecida', item.status),
@@ -446,12 +449,13 @@ document.querySelectorAll('[data-catalog]').forEach(button => {
       tab.setAttribute('aria-selected', String(selected));
     });
     catalogSearch.value = '';
-    typeFilter.value = 'all';
+    typeFilter.value = 'all'; if (powerFilter) powerFilter.value = 'all';
     renderCatalog();
   });
 });
 catalogSearch.addEventListener('input', renderCatalog);
 typeFilter.addEventListener('change', renderCatalog);
+powerFilter?.addEventListener('change', renderCatalog);
 document.querySelectorAll('[data-close-modal]').forEach(element => element.addEventListener('click', closeModal));
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.hidden) closeModal(); });
 renderCatalog();
