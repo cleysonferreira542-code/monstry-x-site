@@ -229,3 +229,11 @@ body.mx-paginas main>section.mx-ativa:not(.hero){min-height:calc(100vh - 190px);
 .ficha-card .pub-close{position:absolute;top:8px;right:8px;z-index:2}
 .player-seek{display:flex;align-items:center;gap:12px;margin:14px 0 0}.player-seek input[type=range]{flex:1;min-width:0;accent-color:#e33b42}.player-time{font:12px ui-monospace,Consolas,monospace;color:#aab2bc;white-space:nowrap}
 .track-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}.track-add small{color:#8995a2;font-size:12px}
+/* Perfil com abas (nível 41) */
+.mx-abas{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;margin:0 0 4px;scrollbar-width:thin}
+.mx-abas[hidden]{display:none}
+.mx-abas .chip{flex:0 0 auto;white-space:nowrap}
+.mx-aba-fora{display:none!important}
+/* Botão fixo da música */
+.music-float{position:fixed;left:12px;bottom:12px;z-index:60;background:rgba(13,17,24,.92);backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,.5)}
+@media(max-width:600px){.music-float{left:8px;bottom:8px;padding:8px 10px;font-size:.78rem}}

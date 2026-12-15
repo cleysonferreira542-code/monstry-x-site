@@ -13,7 +13,7 @@
   const FIELDS = [
     ['destino', 'Em qual aba deve aparecer?', 'select', () => [['', 'Comunidade (criação sua)'], ['nao_oficial', 'Não oficiais (de jogo ou desenho, fora dos filmes)']]],
     ['tipo', 'Tipo', 'select', () => [['', 'Não informado'], ...['Terrestre','Voador','Marinho','Misto','Cósmico','Nanotecnológico','Mecha'].map(v => [v, v])]],
-    ['cenario', 'Cenário do habitat', 'select', () => [['', 'Automático (pelo tipo)'], ...SCENES.map(id => [id, window.mxArt?.(id)?.title || id])]],
+    ['cenario', 'Cenário do habitat', 'select', () => [['', 'Automático (pelo tipo)'], ...(window.mxSceneIds ? window.mxSceneIds().filter(id => /^(MX|NO|CID|HAB)-/.test(id)) : SCENES).map(id => [id, window.mxSceneTitle?.(id) || window.mxArt?.(id)?.title || id])]],
     ['altura', 'Altura (ex.: 120 m, 1,5 km, 30 cm)', 'text'], ['peso', 'Peso (ex.: 85000 t, 1,5 ton, 300 kg)', 'text'],
     ['poder', 'Tipo de poder', 'select', () => [['', 'Nenhum / não informado'], ...PODERES.map(v => [v, v])]], ['poder_como', 'Como o poder funciona', 'textarea'],
     ['origem', 'Origem', 'textarea'], ['historia', 'História', 'textarea'], ['habitat', 'Onde vive', 'textarea'], ['habilidades', 'Habilidades (uma por linha)', 'textarea'],

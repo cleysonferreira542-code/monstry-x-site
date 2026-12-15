@@ -717,6 +717,11 @@
   ["Regeneração", "Regeneration", "Regeneración"],
   ["Força bruta", "Brute strength", "Fuerza bruta"],
   ["Outro", "Other", "Otro"],
+  ["Meu perfil", "My profile", "Mi perfil"],
+  ["Enviar kaiju", "Send kaiju", "Enviar kaiju"],
+  ["Análise", "Review", "Análisis"],
+  ["Equipe", "Team", "Equipo"],
+  ["Seções do perfil", "Profile sections", "Secciones del perfil"],
 ];
   const exact = new Map(), patterns = [], lines = [];
   const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

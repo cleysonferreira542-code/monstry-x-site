@@ -64,6 +64,9 @@
 
   const cache = {};
   const alias = {};
+  window.mxRegisterScene = (id, scene) => { scenes[id] = scene; };
+  window.mxSceneTitle = id => scenes[id] ? scenes[id][0] : null;
+  window.mxSceneIds = () => Object.keys(scenes);
   window.mxSetScene = (id, scene, variant) => { alias[id] = [scene, variant || 0]; };
   window.mxArt = key => {
     const [id, variant] = alias[key] || [key, 0];

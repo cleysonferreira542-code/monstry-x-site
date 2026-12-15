@@ -149,6 +149,9 @@
   botao.innerHTML = '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i><span></span>';
   const controle = id => { const input = el('input'); input.type = 'range'; input.min = 0; input.max = 100; input.id = id; input.setAttribute('aria-label', 'Volume da música'); input.value = get('mx-volume') ?? 70; return input; };
   const volume = controle('musicVolume');
+  // Botão fixo para ligar ou desligar a música em qualquer parte do site.
+  const flutua = el('button', '', 'chip music-float'); flutua.type = 'button'; flutua.id = 'musicFloat';
+  flutua.innerHTML = '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i><span></span>'; flutua.addEventListener('click', () => botao.click()); document.body.append(flutua);
   const bar = el('div', '', 'music-bar'); bar.append(botao, volume);
   catalog.querySelector('.catalog-tabs').before(bar);
 
@@ -319,7 +322,7 @@
     seek.disabled = !(d > 0 || retoma);
     if (Date.now() - arrasta > 800) seek.value = d > 0 ? Math.min(1000, p / d * 1000) : 0;
   }
-  const deveTocar = () => (manual || (ligada && noCatalogo)) && !document.hidden && !document.querySelector('.mx-intro') && !ocupado();
+  const deveTocar = () => (manual || ligada) && !document.hidden && !document.querySelector('.mx-intro') && !ocupado();
   function atualiza() {
     if (!FAIXAS[faixa].extra && !urlDe(FAIXAS[faixa]) && timer && passo >= LEN) { // acabou a volta da música gerada
       if (modo === 'uma') passo -= LEN; else escolher(seguinte());
@@ -335,6 +338,7 @@
     const audible = quer && (url ? !arq.paused : !!ctx && ctx.state === 'running');
     botao.querySelector('span').textContent = ligada ? 'Música ligada' : 'Música desligada';
     botao.setAttribute('aria-pressed', String(ligada));
+    if (flutua) { flutua.setAttribute('aria-pressed', String(ligada)); flutua.querySelector('span').textContent = ligada ? 'Música ligada' : 'Música desligada'; }
     bar.classList.toggle('tocando', audible);
     if (principal) {
       const label = manual ? '⏸ Pausar' : '▶ Tocar';

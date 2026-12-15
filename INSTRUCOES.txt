@@ -1,4 +1,14 @@
-MONSTRY X - mechas, Mechagodzillas, peso, ano e poder
-1) Extraia o ZIP e substitua/adicione TODOS os arquivos no GitHub (peso.js e mais_armas.js sao novos).
+MONSTRY X - Atualizacao de nivel 41 - parte 1
+
+1) Extraia o ZIP e substitua/adicione TODOS os arquivos .js/.html/.css no GitHub.
+   Arquivos NOVOS: mais_criaturas.js, habitats2.js, abas_perfil.js (peso.js e mais_armas.js tambem, se ainda nao subiu o pacote anterior).
 2) No Supabase (SQL Editor), rode na ordem: fichas.sql e depois poder_peso.sql. Nenhum dado e apagado.
 3) Espere publicar e aperte Ctrl+F5.
+
+O que mudou:
+- Yetrigar e Servum sairam dos Nao oficiais.
+- Nao oficiais: criaturas de jogos/quadrinhos/series de Godzilla e Gamera (fichas com so o que e confirmado; a equipe completa pelo botao de editar).
+- Gamera: Viras, Super Gyaos, Hyper Gyaos, Zedus. Circulo de Fogo: Shrikethorn, Hakuja, Raijin e Mega-Kaiju.
+- 280 habitats naturais novos (HAB-001 a HAB-280), escolhiveis no formulario de kaiju.
+- Perfil com abas: Meu perfil / Enviar kaiju / Analise (ADM e Dev) / Equipe (so Dev).
+- Musica toca em todo o site desde a primeira faixa; botao fixo no canto para desligar.

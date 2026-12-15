@@ -2,20 +2,6 @@
 (() => {
   const ANJO = 'Neon Genesis Evangelion';
   const NAO = [
-    {id: 'NO-021', name: 'Yetrigar', type: 'Terrestre', franchise: 'Godzilla (Marvel)', year: '1977', scene: 'MX-006', h: 'Não informado',
-      desc: 'Monstro com ar de yeti das revistas de Godzilla da Marvel, dos anos 1970.', ab: ['Força física', 'Resistência ao frio', 'Ataques corpo a corpo'],
-      p: 'Yetrigar é um monstro das revistas de Godzilla publicadas pela Marvel nos anos 1970. Ele não vem de filme e é um dos adversários que aparecem na série em quadrinhos, em que Godzilla percorre os Estados Unidos.\n\nComo a série é independente dos filmes, a história de Yetrigar não faz parte do cânone da Toho.',
-      an: 'Criatura peluda, de aparência de yeti gigante.', ec: 'Vive em regiões frias nos quadrinhos.',
-      ca: 'Força, resistência ao frio e golpes corporais.', be: 'Age de forma agressiva, como adversário de Godzilla.',
-      ap: ['Godzilla, King of the Monsters (Marvel, 1977)'], tl: ['Aparição nas revistas da Marvel'], st: 'Personagem de quadrinhos licenciados; fora do cânone dos filmes.',
-      l: ['Godzilla (quadrinhos Marvel)'], d: ['Sem registro confirmado nesta ficha.']},
-    {id: 'NO-023', name: 'Servum', type: 'Misto', franchise: 'Godzilla (anime)', year: '2017', scene: 'MX-008', h: 'Variável',
-      desc: 'Fauna nativa da Terra do futuro em Godzilla: Planeta dos Monstros.', ab: ['Voo (em algumas espécies)', 'Ataque em grupo', 'Adaptação ao ambiente'],
-      p: 'Servum é o nome dado à fauna que vive na Terra do futuro em Godzilla: Planeta dos Monstros (2017), a primeira parte da trilogia animada da Netflix. Os humanos voltam depois de vinte mil anos e encontram um planeta cheio de animais mutantes.\n\nOs Servum são as criaturas que atacam os exploradores, e a história mostra como Godzilla se tornou o centro desse ecossistema.',
-      an: 'Variam de formas aladas a terrestres, parecidas com animais atuais, mas bem maiores.', ec: 'Vivem em uma Terra dominada por Godzilla.',
-      ca: 'Adaptação ao ambiente, ataque em grupo e voo em algumas espécies.', be: 'Agem por instinto, atacando intrusos.',
-      ap: ['Godzilla: Planeta dos Monstros (2017)'], tl: ['Retorno dos humanos à Terra', 'Ataques aos exploradores'], st: 'Fauna de anime; fora do cânone dos filmes live-action.',
-      l: ['Exploradores humanos'], d: ['Muitos indivíduos mortos pelos humanos no anime.']}
   ];
   const OUTRAS = [
     {id: 'MX-122', name: 'Guiron', type: 'Terrestre', franchise: 'Gamera (Daiei)', year: '1969', scene: 'MX-008', h: 'Grande (não definido)',
