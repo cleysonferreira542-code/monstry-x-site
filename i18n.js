@@ -630,8 +630,16 @@
 ["🔊 Rugido","🔊 Roar","🔊 Rugido"],
 ["🔊 Ouvir rugido","🔊 Hear roar","🔊 Oír rugido"],
 ["Dica: escreva # e o nome de um monstro para marcar a ficha dele. Ex.: #Kong","Tip: type # and a monster's name to link its file. E.g. #Kong","Consejo: escribe # y el nombre de un monstruo para enlazar su ficha. Ej.: #Kong"],
-["🎬 Ver no filme (trailer)","🎬 See it in the film (trailer)","🎬 Verlo en la película (tráiler)"],
-["🎬 Procurar o filme no YouTube","🎬 Search the film on YouTube","🎬 Buscar la película en YouTube"]];
+["🎵 Colocar rugido","🎵 Add roar","🎵 Poner rugido"],
+["🎵 Trocar rugido","🎵 Change roar","🎵 Cambiar rugido"],
+["🗑 Apagar rugido","🗑 Delete roar","🗑 Borrar rugido"],
+["Enviando…","Uploading…","Enviando…"],
+["Apagando…","Deleting…","Borrando…"],
+["Rugido salvo!","Roar saved!","¡Rugido guardado!"],
+["Rugido apagado.","Roar deleted.","Rugido borrado."],
+["Apagar o rugido deste monstro?","Delete this monster's roar?","¿Borrar el rugido de este monstruo?"],
+["O áudio passou de 3 MB. Corte um pedaço menor.","The audio is over 3 MB. Trim it shorter.","El audio pasa de 3 MB. Recórtalo."],
+["Esse arquivo não é um áudio aceito. Use MP3, M4A, OGG, WAV, WEBM ou AAC.","That file is not a supported audio. Use MP3, M4A, OGG, WAV, WEBM or AAC.","Ese archivo no es un audio admitido. Usa MP3, M4A, OGG, WAV, WEBM o AAC."]];
   const exact = new Map(), patterns = [], lines = [];
   const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const row of ROWS) {
