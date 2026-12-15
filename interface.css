@@ -245,3 +245,43 @@ body.mx-paginas main>section.mx-ativa:not(.hero){min-height:calc(100vh - 190px);
 @media(max-width:520px){.pub-inline .mx-dossie-acoes .button{width:100%}}
 #meuDossie{grid-column:1/-1;width:100%}#meuDossie[hidden]{display:none}.footer,footer{padding-bottom:64px}
 .mx-oculto{opacity:.45}.mx-oculto-tag{position:absolute;top:8px;right:8px;z-index:3;background:#e33b42;color:#fff;font:700 11px/1 monospace;padding:5px 8px;letter-spacing:.12em}.creature-card{position:relative}
+
+/* Biblioteca de Mods */
+body.mx-mod-fonte,body.mx-mod-fonte button,body.mx-mod-fonte input,body.mx-mod-fonte select,body.mx-mod-fonte textarea{font-family:var(--mx-fonte),Inter,Arial,sans-serif}
+body.mx-mod-raio .button,body.mx-mod-raio .chip,body.mx-mod-raio .creature-card,body.mx-mod-raio .team-card,body.mx-mod-raio .account-card,body.mx-mod-raio .profile-card,body.mx-mod-raio .mxmod-card,body.mx-mod-raio input,body.mx-mod-raio select,body.mx-mod-raio textarea{border-radius:var(--mx-raio)}
+.mxmod{display:grid;gap:16px}
+.mxmod-abas{display:flex;gap:8px;flex-wrap:wrap}
+.mxmod-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mxmod-card{display:grid;gap:8px;text-align:left;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer;font:inherit}
+.mxmod-card:hover,.mxmod-card:focus-visible{border-color:var(--red)}
+.mxmod-card strong{font-size:17px}
+.mxmod-meta{font-size:11px;letter-spacing:1px;color:var(--muted);margin:0}
+.mxmod-suave{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
+.mxmod-cores{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mxmod-cores i{width:22px;height:22px;border-radius:50%;border:1px solid #ffffff44;display:inline-block}
+.mxmod-cores b{font-size:15px;padding:0 4px}
+.mxmod-ativo{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mxmod-fundo{position:fixed;inset:0;background:#000b;z-index:9000;display:grid;place-items:center;padding:18px;overflow:auto}
+.mxmod-janela{position:relative;width:min(520px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 22px;display:grid;gap:12px;color:var(--text)}
+.mxmod-janela h3{margin:0;padding-right:34px;font-size:22px}
+.mxmod-janela p{margin:0;line-height:1.6}
+.mxmod-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:var(--panel2);color:var(--text);font-size:22px;cursor:pointer}
+.mxmod-botoes{display:flex;gap:10px;flex-wrap:wrap}
+.mxmod-estrelas{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.mxmod-estrelas button{border:0;background:none;color:#e8b83a;font-size:24px;cursor:pointer;padding:0 2px}
+.mxmod-form{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.mxmod-form summary{cursor:pointer;font-weight:700}
+.mxmod-form form{margin-top:14px}
+.mxmod-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.mxmod-grade label{display:grid;gap:4px;font-size:12px}
+.mxmod-grade input[type=color]{width:100%;height:36px;padding:2px;border-radius:6px;background:var(--panel2);border:1px solid var(--line)}
+.mxmod-demo{display:grid;gap:8px;padding:16px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--mx-r,8px)}
+.mxmod-demo span{color:var(--muted);font-size:13px}
+.mxmod-demo button{justify-self:start;border:0;padding:9px 14px;background:var(--red);color:#fff;border-radius:var(--mx-r,8px);font:inherit}
+.mxmod-sec{display:grid;gap:10px;margin-top:6px}
+.mxmod-sec h4{margin:0}
+.mxmod-linha{display:grid;gap:8px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.mxmod-linha small{color:var(--muted)}
+.mxmod-linha input{width:100%}
+@media(max-width:760px){.mxmod-lista{grid-template-columns:1fr}}
+.mxmod-linha input,.mxmod-form input[type=text],.mxmod-form input[type=url],.mxmod-form textarea,.mxmod-form select{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:9px 10px}

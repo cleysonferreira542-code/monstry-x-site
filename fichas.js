@@ -66,6 +66,7 @@
   // Se a ficha está aberta, mostra o texto novo.
   function reabre() {
     const id = document.getElementById('detailRecord')?.textContent.match(/REGISTRO\s+(\S+)/)?.[1];
+    if (document.querySelector('#detailExtra form, #detailExtra textarea')) return; // não apaga o que alguém está editando
     if (id && !document.getElementById('detailModal').hidden && achar(id)) openCreature(id);
   }
 

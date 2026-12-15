@@ -28,14 +28,14 @@
   }
   function desenha() {
     document.getElementById('mxOcultar')?.remove();
-    if (!equipe() || !aberto) return;
+    if (!equipe() || !aberto || aberto.startsWith('COM-')) return; // os kaijus da comunidade já têm Editar e Excluir de verdade
     const oculto = ocultos.has(aberto);
     const box = el('section', '', 'detail-section'); box.id = 'mxOcultar';
     box.append(el('h3', 'Administração'));
-    const b = el('button', oculto ? 'Reexibir este kaiju' : 'Ocultar este kaiju', 'chip'); b.type = 'button';
-    const msg = el('p', oculto ? 'Este kaiju está oculto para as pessoas. Só a equipe vê.' : 'Ocultar tira o kaiju do catálogo para as pessoas. Nada é apagado, e dá para reexibir.', 'auth-message');
+    const b = el('button', oculto ? 'Restaurar este kaiju' : 'Excluir este kaiju', 'chip'); b.type = 'button';
+    const msg = el('p', oculto ? 'Este kaiju foi excluído do catálogo para as pessoas. Só a equipe vê, e pode restaurar.' : 'Excluir tira o kaiju do catálogo para todo mundo. A ficha original fica guardada, então a equipe consegue restaurar depois.', 'auth-message');
     b.addEventListener('click', async () => {
-      if (!confirm(oculto ? 'Reexibir este kaiju no catálogo?' : 'Ocultar este kaiju do catálogo? Nada será apagado e você pode reexibir depois.')) return;
+      if (!confirm(oculto ? 'Restaurar este kaiju no catálogo?' : 'Excluir este kaiju do catálogo? A ficha fica guardada e a equipe pode restaurar depois.')) return;
       b.disabled = true;
       const {error} = await client.rpc('mx_set_hidden', {p_creature: aberto, p_hidden: !oculto});
       if (error) { msg.textContent = 'Não deu certo. Rode o atualizacao41_v2.sql no Supabase.'; b.disabled = false; return; }

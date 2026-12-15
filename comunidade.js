@@ -35,7 +35,11 @@
       if (name === 'peso') { input.maxLength = 60; input.placeholder = 'ex.: 85000 t · 1,5 ton · 300 kg'; }
       if (name === 'altura') { input.maxLength = 60; input.placeholder = 'ex.: 120 m · 1,5 km · 30 cm'; }
       if (kind === 'textarea') { input.rows = 3; input.maxLength = 1500; }
-      if (options) for (const [value, text] of options()) input.append(new Option(text, value));
+      if (options) for (const [value, text] of options()) {
+        const opt = new Option(text, value);
+        if (name === 'cenario' && window.MX_HABITATS_EXCLUSIVOS?.has(value)) { opt.textContent = `★ EXCLUSIVO — ${text}`; opt.dataset.exclusivo = '1'; opt.hidden = opt.disabled = profile?.role !== 'Desenvolvedor'; }
+        input.append(opt);
+      }
       input.name = name; input.value = values[name] || '';
       if (perm) { input.dataset.perm = perm; input.dataset.label = label; input.disabled = !can(perm); if (input.disabled) wrap.prepend('🔒 '); }
       inputs[name] = input; wrap.append(input); box.append(wrap);
@@ -97,14 +101,15 @@
 
   // Botões de editar e excluir, só para quem criou e para a equipe.
   function drawManage() {
-    document.getElementById('mxManage')?.remove();
+    const aberta = document.getElementById('mxManage');
+    if (aberta && aberta.dataset.id === String(openId) && aberta.querySelector('form')) return; // não apaga a ficha que está sendo editada
+    aberta?.remove();
     const item = Object.values(creatures).flat().find(c => c.id === openId);
     const row = rows.find(r => r.id === item?.rowId);
     const developer = profile?.role === 'Desenvolvedor';
     if (!row || !user || !(staff() || mine.has(row.id))) return;
-    if (item.place === 'oficial' && !developer) return; // oficial: só o Desenvolvedor mexe
     const canEdit = staff() || can('atualizar_aprovadas');
-    const box = el('section', '', 'detail-section'); box.id = 'mxManage';
+    const box = el('section', '', 'detail-section'); box.id = 'mxManage'; box.dataset.id = String(openId);
     box.append(el('h3', 'Gerenciar este kaiju'));
     const bar = el('div', '', 'manage-bar');
     const edit = el('button', 'Editar ficha', 'button button-primary'); edit.type = 'button';
@@ -112,7 +117,13 @@
     const status = el('p', '', 'auth-message');
     bar.append(edit, remove); box.append(bar, status);
     if (!canEdit) { edit.disabled = true; edit.textContent = '🔒 Editar ficha'; box.append(el('p', 'Atualizar criações aprovadas libera no cargo Pesquisador Sênior.', 'mx-note')); }
-    edit.addEventListener('click', () => { edit.hidden = true; box.append(editForm(row, status)); });
+    edit.addEventListener('click', () => {
+      edit.hidden = true; const form = editForm(row, status);
+      const cancel = el('button', 'Cancelar', 'button button-ghost'); cancel.type = 'button';
+      cancel.addEventListener('click', () => { form.remove(); edit.hidden = false; status.textContent = ''; });
+      form.append(cancel); box.append(form);
+      form.scrollIntoView({block: 'center', behavior: 'smooth'}); form.querySelector('input')?.focus({preventScroll: true});
+    });
     remove.addEventListener('click', async () => {
       if (!confirm(`Excluir "${row.title}" de vez? Não dá para desfazer.`)) return;
       remove.disabled = true;
@@ -167,7 +178,7 @@
     return form;
   }
 
-  document.addEventListener('mx:profile', async event => { ({client, user, profile} = event.detail); await loadMine(); drawManage(); });
+  document.addEventListener('mx:profile', async event => { ({client, user, profile} = event.detail); document.querySelectorAll('option[data-exclusivo]').forEach(o => { o.hidden = o.disabled = profile?.role !== 'Desenvolvedor'; }); await loadMine(); drawManage(); });
   document.addEventListener('mx:perms', drawManage);
   document.getElementById('catalogGrid').addEventListener('click', async event => {
     const button = event.target.closest('[data-creature]');
