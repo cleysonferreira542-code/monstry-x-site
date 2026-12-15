@@ -1,59 +1,88 @@
-// MONSTRY X — trilha do catálogo (original, gerada no próprio navegador) e animações leves.
+// MONSTRY X — músicas originais (geradas no próprio navegador), player e animações leves.
 (() => {
   const catalog = document.getElementById('catalogo');
   if (!catalog) return;
   const get = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const set = (key, value) => { try { localStorage.setItem(key, value); } catch { /* sem armazenamento */ } };
-  // Quem desligou o som na tela inicial começa sem música.
-  let ligada = (get('mx-musica') || (get('mx-som') === 'off' ? 'off' : 'on')) === 'on';
-  let ctx = null, master = null, timer = null, noCatalogo = false, passo = 0, proxima = 0, microfones = 0;
+  const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
 
-  const botao = document.createElement('button'); botao.type = 'button'; botao.id = 'musicButton'; botao.className = 'chip music-button';
-  botao.innerHTML = '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i><span></span>';
-  const volume = document.createElement('input'); volume.type = 'range'; volume.min = 0; volume.max = 100; volume.id = 'musicVolume'; volume.setAttribute('aria-label', 'Volume da música');
-  volume.value = get('mx-volume') ?? 50;
-  const bar = document.createElement('div'); bar.className = 'music-bar'; bar.append(botao, volume);
-  catalog.querySelector('.catalog-tabs').before(bar);
+  // ---------- As faixas (16 passos por compasso, notas em número MIDI) ----------
+  const FAIXAS = [
+    {id: 'arquivo', nome: 'Arquivo Monarch', clima: 'Misterioso e calmo', bpm: 84, pad: 'sawtooth', lead: 'sine',
+      acordes: [[57, 60, 64], [53, 57, 60], [55, 60, 64], [52, 55, 59]], baixo: 'x.......x.....x.',
+      melodia: [[[0, 76, 6], [8, 72, 6]], [[4, 69, 8]], [[0, 79, 4], [6, 76, 4], [12, 74, 4]], [[0, 71, 12]]],
+      bumbo: 'x.....x.........', caixa: '................', prato: '........x.......', tom: '..............x.'},
+    {id: 'marcha', nome: 'Marcha dos Titãs', clima: 'Grandioso', bpm: 108, pad: 'sawtooth', lead: 'square',
+      acordes: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]], baixo: 'x...x...x...x.x.',
+      melodia: [[[0, 62, 3], [4, 65, 3], [8, 69, 6]], [[0, 70, 4], [6, 69, 2], [8, 65, 6]], [[0, 67, 3], [4, 72, 3], [8, 76, 6]], [[0, 73, 4], [8, 69, 8]]],
+      bumbo: 'x.......x.......', caixa: '....x.x.....x.xx', prato: 'x...x...x...x...', tom: '............x.x.'},
+    {id: 'alerta', nome: 'Alerta Máximo', clima: 'Tenso, um Titã se aproxima', bpm: 138, pad: 'square', lead: 'sawtooth',
+      acordes: [[52, 55, 59], [52, 55, 58], [53, 56, 60], [51, 54, 58]], baixo: 'x.x.x.x.x.x.x.x.',
+      melodia: [[[0, 76, 2], [4, 76, 2], [8, 79, 4]], [[0, 75, 2], [4, 75, 2], [8, 78, 4]], [[0, 77, 2], [3, 80, 2], [6, 77, 2], [8, 84, 6]], [[0, 82, 4], [8, 75, 8]]],
+      bumbo: 'x...x...x...x...', caixa: '....x.......x...', prato: 'xxxxxxxxxxxxxxxx', tom: '................'},
+    {id: 'ilha', nome: 'Ilha da Caveira', clima: 'Tambores da selva', bpm: 116, pad: 'triangle', lead: 'triangle',
+      acordes: [[50, 57, 62], [50, 57, 60], [48, 55, 60], [50, 57, 62]], baixo: 'x..x..x.x..x..x.',
+      melodia: [[[2, 74, 2], [6, 77, 2], [10, 74, 4]], [[0, 72, 4], [8, 69, 4]], [[2, 72, 2], [6, 76, 2], [10, 79, 4]], [[0, 74, 10]]],
+      bumbo: 'x..x..x.x..x....', caixa: '................', prato: '..x...x...x...x.', tom: 'x.xx.x.xx.xx.xxx'},
+    {id: 'mothra', nome: 'Voo da Mothra', clima: 'Leve e brilhante', bpm: 96, pad: 'sine', lead: 'triangle',
+      acordes: [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], baixo: 'x.......x.......',
+      melodia: [[[0, 72, 2], [2, 76, 2], [4, 79, 2], [6, 84, 6], [12, 83, 4]], [[0, 81, 6], [8, 76, 8]], [[0, 77, 2], [2, 81, 2], [4, 84, 4], [10, 81, 6]], [[0, 79, 8], [8, 74, 8]]],
+      bumbo: '................', caixa: '................', prato: '....x.......x...', tom: '................'},
+    {id: 'mecha', nome: 'Protocolo Mecha', clima: 'Eletrônico, batalha de robôs', bpm: 126, pad: 'square', lead: 'square',
+      acordes: [[45, 52, 57], [45, 52, 57], [41, 48, 53], [43, 50, 55]], baixo: 'x.xx..x.x.xx..xx',
+      melodia: [[[0, 69, 1], [3, 72, 1], [6, 76, 1], [10, 72, 1], [12, 81, 3]], [[0, 69, 1], [3, 72, 1], [6, 76, 3]], [[0, 65, 1], [3, 69, 1], [6, 72, 1], [10, 77, 4]], [[0, 67, 2], [4, 71, 2], [8, 74, 2], [12, 79, 4]]],
+      bumbo: 'x...x...x..xx...', caixa: '....x.......x..x', prato: '..x...x...x...x.', tom: '................'},
+  ];
 
-  // Lá menor: quatro acordes, um baixo, uma batida grave e um sino de vez em quando.
-  const ACORDES = [[220, 261.63, 329.63], [174.61, 220, 261.63], [196, 261.63, 329.63], [164.81, 196, 246.94]];
-  const BAIXOS = [55, 43.65, 65.41, 41.2];
-  const SINOS = [659.25, 523.25, 783.99, 493.88, 587.33, 880];
-  const TEMPO = 0.6; // segundos por passo
+  let ligada = (get('mx-musica') || (get('mx-som') === 'off' ? 'off' : 'on')) === 'on'; // música no catálogo
+  let manual = false; // a pessoa deu play na página de música
+  let faixa = Math.max(0, FAIXAS.findIndex(f => f.id === get('mx-faixa')));
+  let ctx = null, master = null, ruido = null, timer = null, noCatalogo = false, passo = 0, proxima = 0, microfones = 0, caladoAte = 0;
 
-  function note(freq, start, length, peak, type = 'sine', cutoff = 0) {
+  // ---------- Instrumentos ----------
+  const hz = midi => 440 * 2 ** ((midi - 69) / 12);
+  function voz(midi, start, length, peak, type, cutoff) {
     const osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = type; osc.frequency.value = freq;
+    osc.type = type; osc.frequency.value = hz(midi);
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(peak, start + Math.min(length * 0.3, 1));
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+    gain.gain.linearRampToValueAtTime(peak, start + Math.min(length * 0.2, 0.25));
+    gain.gain.setTargetAtTime(0.0001, start + length * 0.7, length * 0.12);
     let node = osc;
     if (cutoff) { const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = cutoff; node.connect(filter); node = filter; }
     node.connect(gain); gain.connect(master);
-    osc.start(start); osc.stop(start + length + 0.05);
+    osc.start(start); osc.stop(start + length + 0.2);
   }
-  function drum(start, peak) {
+  function tambor(start, peak, de, para, length) {
     const osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.frequency.setValueAtTime(110, start); osc.frequency.exponentialRampToValueAtTime(40, start + 0.25);
-    gain.gain.setValueAtTime(peak, start); gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
-    osc.connect(gain); gain.connect(master); osc.start(start); osc.stop(start + 0.5);
+    osc.frequency.setValueAtTime(de, start); osc.frequency.exponentialRampToValueAtTime(para, start + length * 0.7);
+    gain.gain.setValueAtTime(peak, start); gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+    osc.connect(gain); gain.connect(master); osc.start(start); osc.stop(start + length + 0.02);
+  }
+  function chiado(start, peak, length, freq) {
+    const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    source.buffer = ruido; filter.type = 'highpass'; filter.frequency.value = freq;
+    gain.gain.setValueAtTime(peak, start); gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+    source.connect(filter); filter.connect(gain); gain.connect(master); source.start(start); source.stop(start + length + 0.02);
   }
   function agenda() {
-    while (proxima < ctx.currentTime + 0.8) {
-      const compasso = Math.floor(passo / 8) % 4, batida = passo % 8;
-      if (batida === 0) {
-        for (const freq of ACORDES[compasso]) note(freq, proxima, TEMPO * 8.5, 0.07, 'sawtooth', 700);
-        note(BAIXOS[compasso], proxima, TEMPO * 8, 0.3, 'triangle');
-      }
-      if (batida === 0 || batida === 3) drum(proxima, batida ? 0.18 : 0.32);
-      if (batida % 2 === 1 && (passo * 7) % 5 < 2) note(SINOS[(passo * 5) % SINOS.length], proxima, 1.6, 0.06);
-      proxima += TEMPO; passo += 1;
+    const f = FAIXAS[faixa], tempo = 15 / f.bpm; // um passo = semicolcheia
+    while (proxima < ctx.currentTime + 0.4) {
+      const compasso = Math.floor(passo / 16) % f.acordes.length, i = passo % 16, acorde = f.acordes[compasso];
+      if (i === 0) for (const midi of acorde) voz(midi, proxima, tempo * 16, 0.055, f.pad, 900);
+      if (f.baixo[i] === 'x') voz(acorde[0] - 12, proxima, tempo * 1.8, 0.26, 'triangle');
+      // a melodia descansa uma volta a cada quatro, para não cansar
+      if (Math.floor(passo / 64) % 4 !== 3) for (const [onde, midi, dura] of f.melodia[compasso]) if (onde === i) voz(midi, proxima, tempo * dura, f.lead === 'sine' || f.lead === 'triangle' ? 0.17 : 0.08, f.lead, 2600);
+      if (f.bumbo[i] === 'x') tambor(proxima, 0.6, 130, 42, 0.35);
+      if (f.tom[i] === 'x') tambor(proxima, 0.3, 190, 90, 0.22);
+      if (f.caixa[i] === 'x') chiado(proxima, 0.22, 0.14, 1500);
+      if (f.prato[i] === 'x') chiado(proxima, 0.07, 0.05, 6000);
+      proxima += tempo; passo += 1;
     }
   }
 
-  // Não toca por cima de dublagem, voz, áudio, vídeo ou gravação.
-  const ocupado = () => microfones > 0 || window.speechSynthesis?.speaking || [...document.querySelectorAll('audio, video')].some(m => !m.paused && !m.ended && !m.muted) || tocando.size > 0;
+  // Não toca por cima de dublagem, voz, rugido, áudio, vídeo ou gravação.
   const tocando = new Set();
+  const ocupado = () => microfones > 0 || Date.now() < caladoAte || window.speechSynthesis?.speaking || [...document.querySelectorAll('audio, video')].some(m => !m.paused && !m.ended && !m.muted) || tocando.size > 0;
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function (...args) {
     const done = () => tocando.delete(this);
@@ -75,35 +104,94 @@
     };
   }
 
-  const deveTocar = () => ligada && noCatalogo && !document.hidden && !document.querySelector('.mx-intro') && !ocupado();
+  // ---------- Botão no catálogo ----------
+  const botao = el('button', '', 'chip music-button'); botao.type = 'button'; botao.id = 'musicButton';
+  botao.innerHTML = '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i><span></span>';
+  const controle = id => { const input = el('input'); input.type = 'range'; input.min = 0; input.max = 100; input.id = id; input.setAttribute('aria-label', 'Volume da música'); input.value = get('mx-volume') ?? 70; return input; };
+  const volume = controle('musicVolume');
+  const bar = el('div', '', 'music-bar'); bar.append(botao, volume);
+  catalog.querySelector('.catalog-tabs').before(bar);
+
+  // ---------- Página de música ----------
+  const player = document.getElementById('playerBox');
+  let principal = null, lista = null, agora = null, volume2 = null;
+  const escolher = index => { faixa = (index + FAIXAS.length) % FAIXAS.length; set('mx-faixa', FAIXAS[faixa].id); passo = 0; if (ctx) proxima = ctx.currentTime + 0.1; };
+  function tocar(index) {
+    local?.pause();
+    escolher(index); manual = true; caladoAte = 0; acorda(); atualiza();
+  }
+  let local = null;
+  if (player) {
+    agora = el('p', '', 'player-now'); agora.id = 'playerNow';
+    const controls = el('div', '', 'player-controls');
+    const anterior = el('button', '⏮', 'chip'); anterior.type = 'button'; anterior.setAttribute('aria-label', 'Faixa anterior'); anterior.addEventListener('click', () => tocar(faixa - 1));
+    principal = el('button', '▶ Tocar', 'button button-primary'); principal.type = 'button'; principal.id = 'playerPlay';
+    principal.addEventListener('click', () => { if (manual) { manual = false; atualiza(); } else tocar(faixa); });
+    const proximaBtn = el('button', '⏭', 'chip'); proximaBtn.type = 'button'; proximaBtn.setAttribute('aria-label', 'Próxima faixa'); proximaBtn.addEventListener('click', () => tocar(faixa + 1));
+    volume2 = controle('playerVolume');
+    controls.append(anterior, principal, proximaBtn, volume2);
+    lista = el('ul', '', 'player-list'); lista.id = 'trackList';
+    FAIXAS.forEach((f, index) => {
+      const item = el('li'); const choose = el('button', '', 'track'); choose.type = 'button'; choose.dataset.faixa = f.id;
+      choose.append(el('b', `${String(index + 1).padStart(2, '0')}`, 'no-i18n'), el('strong', f.nome), el('small', f.clima));
+      choose.addEventListener('click', () => tocar(index)); item.append(choose); lista.append(item);
+    });
+    // Música do próprio aparelho: toca só para a pessoa, não é enviada para o site.
+    const own = el('div', '', 'player-own');
+    const file = el('input'); file.type = 'file'; file.accept = 'audio/*'; file.id = 'ownMusic'; file.setAttribute('aria-label', 'Escolher música do aparelho');
+    local = el('audio'); local.controls = true; local.loop = true; local.hidden = true; local.id = 'ownPlayer';
+    file.addEventListener('change', () => { const chosen = file.files[0]; if (!chosen) return; if (local.src) URL.revokeObjectURL(local.src); manual = false; local.src = URL.createObjectURL(chosen); local.hidden = false; local.play().catch(() => {}); atualiza(); });
+    own.append(el('h4', 'Tocar uma música do seu aparelho'), el('p', 'Ela toca só para você e não é enviada para o site.', 'flag-hint'), file, local);
+    player.append(agora, controls, lista, own);
+  }
+
+  const deveTocar = () => (manual || (ligada && noCatalogo)) && !document.hidden && !document.querySelector('.mx-intro') && !ocupado();
   function atualiza() {
     const audible = !!ctx && ctx.state === 'running' && deveTocar();
     botao.querySelector('span').textContent = ligada ? 'Música ligada' : 'Música desligada';
     botao.setAttribute('aria-pressed', String(ligada));
     bar.classList.toggle('tocando', audible);
+    if (principal) {
+      const label = manual ? '⏸ Pausar' : '▶ Tocar';
+      if (principal.dataset.estado !== label) { principal.dataset.estado = label; principal.textContent = label; }
+      if (agora.dataset.atual !== FAIXAS[faixa].id) {
+        agora.dataset.atual = FAIXAS[faixa].id; agora.replaceChildren(el('small', 'FAIXA ESCOLHIDA'), el('strong', FAIXAS[faixa].nome));
+        lista.querySelectorAll('.track').forEach(t => t.classList.toggle('selected', t.dataset.faixa === FAIXAS[faixa].id));
+      }
+      player.classList.toggle('tocando', audible && manual);
+    }
     if (!ctx) return;
-    if (audible && !timer) { proxima = ctx.currentTime + 0.1; agenda(); timer = setInterval(agenda, 200); }
+    if (audible && !timer) { proxima = ctx.currentTime + 0.1; agenda(); timer = setInterval(agenda, 120); }
     if (!audible && timer) { clearInterval(timer); timer = null; }
     master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setTargetAtTime(audible ? (volume.value / 100) * 0.55 : 0, ctx.currentTime, audible ? 0.6 : 0.08);
+    master.gain.setTargetAtTime(audible ? volume.value / 100 : 0, ctx.currentTime, audible ? 0.15 : 0.05);
   }
   // O navegador só libera som depois de um toque ou clique.
   function acorda() {
-    if (!ligada) return;
+    if (!ligada && !manual) return;
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
-    if (!ctx) { ctx = new Audio(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); ctx.onstatechange = atualiza; }
+    if (!ctx) {
+      ctx = new Audio(); master = ctx.createGain(); master.gain.value = 0;
+      const limite = ctx.createDynamicsCompressor(); master.connect(limite); limite.connect(ctx.destination);
+      ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const data = ruido.getChannelData(0); for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      ctx.onstatechange = atualiza;
+    }
     if (ctx.state === 'suspended') ctx.resume().then(atualiza).catch(() => {});
     atualiza();
   }
-  botao.addEventListener('click', () => { ligada = !ligada; set('mx-musica', ligada ? 'on' : 'off'); if (ligada) acorda(); else atualiza(); });
-  volume.addEventListener('input', () => { set('mx-volume', volume.value); atualiza(); });
+  botao.addEventListener('click', () => { ligada = !ligada; if (!ligada) manual = false; set('mx-musica', ligada ? 'on' : 'off'); if (ligada) acorda(); else atualiza(); });
+  for (const input of [volume, volume2].filter(Boolean)) input.addEventListener('input', () => {
+    set('mx-volume', input.value); volume.value = input.value; if (volume2) volume2.value = input.value; atualiza();
+  });
   document.addEventListener('pointerdown', acorda, {capture: true});
   document.addEventListener('keydown', acorda, {capture: true});
   document.addEventListener('visibilitychange', atualiza);
   setInterval(atualiza, 500);
   new IntersectionObserver(([entry]) => { noCatalogo = entry.isIntersecting; atualiza(); }, {rootMargin: '-40% 0px -40% 0px'}).observe(catalog);
-  window.mxMusica = () => ({ligada, tocando: bar.classList.contains('tocando')});
+  window.mxSilenciar = segundos => { caladoAte = Date.now() + segundos * 1000; atualiza(); };
+  window.mxMusica = () => ({ligada, manual, faixa: FAIXAS[faixa].id, tocando: !!ctx && ctx.state === 'running' && deveTocar()});
   atualiza();
 
   // ---------- Animações: as seções aparecem conforme a página desce ----------

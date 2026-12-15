@@ -2,7 +2,7 @@
 (() => {
   const sections = [...document.querySelectorAll('main > section')];
   if (!sections.length) return;
-  const PAGINAS = ['inicio', 'catalogo', 'mods-site', 'usuarios', 'social', 'regras', 'denuncia'];
+  const PAGINAS = ['inicio', 'catalogo', 'mods-site', 'musica', 'usuarios', 'social', 'regras', 'denuncia'];
   const pageOf = node => node?.closest('main > section')?.dataset.pagina;
   for (const section of sections) section.dataset.pagina = section.dataset.pagina || section.id;
   let atual = '';
@@ -33,7 +33,7 @@
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const page = resolve(link.getAttribute('href'));
     if (!page) return;
-    event.preventDefault(); go(page); top();
+    event.preventDefault(); go(page); top(); requestAnimationFrame(() => requestAnimationFrame(top));
   });
   const sync = () => { show(resolve(location.hash) || 'inicio'); top(); };
   window.addEventListener('popstate', sync);
