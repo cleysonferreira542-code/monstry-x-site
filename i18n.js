@@ -725,6 +725,7 @@
   ["Gamera Universo", "Gamera Universe", "Universo Gamera"],
   ["Equipamentos da Monarch", "Monarch Equipment", "Equipos de Monarch"],
   ["Quadrinhos de Godzilla", "Godzilla Comics", "Cómics de Godzilla"],
+  ["MonsterVerse", "MonsterVerse", "MonsterVerse"],
   ["Administração", "Administration", "Administración"],
   ["Ocultar este kaiju", "Hide this kaiju", "Ocultar este kaiju"],
   ["Reexibir este kaiju", "Show this kaiju again", "Mostrar este kaiju otra vez"],

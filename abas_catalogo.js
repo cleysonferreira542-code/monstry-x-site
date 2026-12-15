@@ -1,5 +1,5 @@
 // MONSTRY X — abas novas do catálogo: Gamera Universo, Equipamentos da Monarch e Quadrinhos de Godzilla.
-// Só entra o que tem fonte conhecida. O que não é confirmado fica como "sem registro confirmado".
+// Só entra o que tem fonte conhecida. A aba dos quadrinhos tem só criaturas dos quadrinhos. O que não é confirmado fica como "sem registro confirmado".
 (() => {
   const SEM = 'Sem registro confirmado nesta ficha.';
   const todos = () => Object.values(creatures).flat();
@@ -45,9 +45,7 @@
     creatures.hq.push(item);
     if (!['MX-165', 'MX-166'].includes(id)) creatures.unofficial.push(item); // criaturas e versões entram também nos Não oficiais
   }
-  // Kaijus que já estão no arquivo e aparecem nos quadrinhos: a mesma ficha aparece na aba dos quadrinhos.
-  for (const id of ['MX-037', 'MX-034', 'MX-058', 'MX-076', 'MX-072', 'MX-040', 'MX-045', 'MX-046', 'MX-054', 'MX-060', 'MX-063', 'MX-077', 'MX-043', 'MX-051', 'MX-056', 'MX-048', 'MX-047', 'MX-033', 'MX-064', 'MX-067', 'MX-041', 'MX-066', 'MX-071', 'MX-078', 'MX-036', 'MX-049', 'MX-062', 'MX-014', 'MX-061']) {
-    const item = acha(id); if (item && !creatures.hq.includes(item)) creatures.hq.push(item);
-  }
+  // ---------- MonsterVerse: só os Titãs e criaturas do MonsterVerse (mesma ficha dos Oficiais, sem outros universos) ----------
+  for (const item of creatures.official) if (item.franchise === 'MonsterVerse' && !creatures.monsterverse.includes(item)) creatures.monsterverse.push(item);
   renderCatalog();
 })();

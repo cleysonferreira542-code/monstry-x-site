@@ -196,7 +196,8 @@ const creatures = {
   circulo: [],
   gamera: [],
   monarch: [],
-  hq: []
+  hq: [],
+  monsterverse: []
 };
 
 
@@ -389,14 +390,14 @@ function renderCatalog() {
         <small class="art-type">${escapeHTML(item.type.toUpperCase())}</small>
       </div>
       <div class="card-body">
-        <div class="card-meta"><span>${currentCatalog === 'official' && item.rowId ? 'CRIAÇÃO DA COMUNIDADE' : {official: !item.grupos || item.grupos.includes('monsterverse') ? 'MONSTERVERSE' : item.grupos.includes('godzilla') ? 'VERSÃO DO GODZILLA' : 'TOHO', unofficial:'NÃO OFICIAL', community:'REGISTRO COMUNITÁRIO', armas:'ARMA DOS HUMANOS', circulo:'CÍRCULO DE FOGO', gamera:'UNIVERSO GAMERA', monarch:'EQUIPAMENTO DA MONARCH', hq:'QUADRINHOS DE GODZILLA'}[currentCatalog]}</span><span>${escapeHTML(item.id)}</span></div>
+        <div class="card-meta"><span>${currentCatalog === 'official' && item.rowId ? 'CRIAÇÃO DA COMUNIDADE' : {official: !item.grupos || item.grupos.includes('monsterverse') ? 'MONSTERVERSE' : item.grupos.includes('godzilla') ? 'VERSÃO DO GODZILLA' : 'TOHO', unofficial:'NÃO OFICIAL', community:'REGISTRO COMUNITÁRIO', armas:'ARMA DOS HUMANOS', circulo:'CÍRCULO DE FOGO', gamera:'UNIVERSO GAMERA', monarch:'EQUIPAMENTO DA MONARCH', hq:'QUADRINHOS DE GODZILLA', monsterverse:'MONSTERVERSE'}[currentCatalog]}</span><span>${escapeHTML(item.id)}</span></div>
         <h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description.slice(0,132))}${item.description.length > 132 ? '…' : ''}</p>
         <div class="creature-tags"><span>${escapeHTML(item.type)}</span><span>${escapeHTML(item.year)}</span></div>
         <button class="text-link detail-open" type="button" data-creature="${escapeHTML(item.id)}">Consultar ficha completa <span>↗</span></button>
       </div>
     </article>`).join('');
   catalogCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'registro encontrado' : 'registros encontrados'}`;
-  catalogContext.textContent = {official:'ARQUIVO OFICIAL', unofficial:'ARQUIVO NÃO OFICIAL', community:'ARQUIVO DA COMUNIDADE', armas:'ARQUIVO ARMA DOS HUMANOS', circulo:'ARQUIVO CÍRCULO DE FOGO', gamera:'ARQUIVO GAMERA UNIVERSO', monarch:'ARQUIVO EQUIPAMENTOS DA MONARCH', hq:'ARQUIVO QUADRINHOS DE GODZILLA'}[currentCatalog];
+  catalogContext.textContent = {official:'ARQUIVO OFICIAL', unofficial:'ARQUIVO NÃO OFICIAL', community:'ARQUIVO DA COMUNIDADE', armas:'ARQUIVO ARMA DOS HUMANOS', circulo:'ARQUIVO CÍRCULO DE FOGO', gamera:'ARQUIVO GAMERA UNIVERSO', monarch:'ARQUIVO EQUIPAMENTOS DA MONARCH', hq:'ARQUIVO QUADRINHOS DE GODZILLA', monsterverse:'ARQUIVO MONSTERVERSE'}[currentCatalog];
   catalogEmpty.hidden = filtered.length !== 0;
   catalogGrid.hidden = filtered.length === 0;
   catalogNotice.textContent = currentCatalog === 'official'
@@ -404,7 +405,8 @@ function renderCatalog() {
     : currentCatalog === 'unofficial' ? 'Criaturas de jogos, desenhos e outros registros que não fazem parte do cânone dos filmes.'
     : currentCatalog === 'gamera' ? 'Gamera e todo o universo dele: filmes, séries, quadrinhos e jogos.'
     : currentCatalog === 'monarch' ? 'Equipamentos, veículos e aparelhos da Monarch, dos filmes e dos quadrinhos.'
-    : currentCatalog === 'hq' ? 'Kaijus e versões de Godzilla que aparecem nos quadrinhos Godzilla: Rulers of Earth (IDW). Quadrinhos da Marvel não entram.'
+    : currentCatalog === 'hq' ? 'Só criaturas que são dos quadrinhos Godzilla: Rulers of Earth (IDW). Quadrinhos da Marvel não entram.'
+    : currentCatalog === 'monsterverse' ? 'Só os Titãs e criaturas do MonsterVerse (filmes e séries). Versões do Godzilla de outros universos não entram.'
     : currentCatalog === 'circulo' ? 'Os kaijus de Círculo de Fogo (Pacific Rim), separados dos kaijus oficiais.'
     : currentCatalog === 'armas' ? 'Mechas e máquinas gigantes criados pelos humanos para enfrentar kaijus, como os Jaegers de Pacific Rim.'
     : creatures.community.length ? 'Registros enviados pela comunidade e aprovados pela equipe. Não são oficiais.' : 'Ainda não há Kaijus comunitários publicados. Envie um na Central de usuários.';
