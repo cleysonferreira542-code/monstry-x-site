@@ -104,6 +104,14 @@
     };
   }
 
+  // ---------- Trocas feitas pela equipe (áudio e nome de cada faixa) ----------
+  let client = null, staff = false, ocupadoTroca = false;
+  const trocas = new Map(); // id -> {nome, path}
+  const nomeDe = f => trocas.get(f.id)?.nome || f.nome;
+  const urlDe = f => { const path = trocas.get(f.id)?.path; return path && client ? client.storage.from('musicas').getPublicUrl(path).data.publicUrl : null; };
+  const arq = new Audio(); arq.loop = true; arq.preload = 'none';
+  let aviso = '';
+
   // ---------- Botão no catálogo ----------
   const botao = el('button', '', 'chip music-button'); botao.type = 'button'; botao.id = 'musicButton';
   botao.innerHTML = '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i><span></span>';
@@ -121,6 +129,68 @@
     escolher(index); manual = true; caladoAte = 0; acorda(); atualiza();
   }
   let local = null;
+  const MAXIMO = 10 * 1024 * 1024;
+  const TIPOS = {mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'audio/mp4', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav', webm: 'audio/webm', aac: 'audio/aac'};
+  const EXT = {'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/webm': 'webm', 'audio/aac': 'aac'};
+  const diz = text => { aviso = text; const node = document.getElementById('trackStatus'); if (node) node.textContent = text; };
+  const erro = e => /^MX:/.test(e?.message || '') ? e.message.slice(4).trim() : /mx_track|bucket not found|schema cache/i.test(e?.message || '') ? 'Falta rodar o musicas.sql no Supabase.' : 'Não deu certo. Tente de novo.';
+  async function trocarAudio(f, file) {
+    if (ocupadoTroca) return;
+    const tipo = TIPOS[file.name.split('.').pop().toLowerCase()] || (EXT[file.type] ? file.type : null);
+    if (!tipo) return diz('Esse arquivo não é um áudio aceito. Use MP3, M4A, OGG, WAV, WEBM ou AAC.');
+    if (file.size > MAXIMO) return diz('O áudio passou de 10 MB. Use um arquivo menor.');
+    ocupadoTroca = true; diz('Enviando…');
+    try {
+      const bucket = client.storage.from('musicas'), path = `${f.id}/${crypto.randomUUID()}.${EXT[tipo]}`;
+      const up = await bucket.upload(path, new Blob([file], {type: tipo}), {contentType: tipo}); if (up.error) throw up.error;
+      const {data: antigo, error} = await client.rpc('mx_track_audio', {p_track: f.id, p_path: path});
+      if (error) { await bucket.remove([path]); throw error; }
+      if (antigo) await bucket.remove([antigo]);
+      trocas.set(f.id, {...trocas.get(f.id), path}); aviso = 'Música trocada!'; refaz();
+    } catch (e) { diz(erro(e)); } finally { ocupadoTroca = false; }
+  }
+  async function voltarOriginal(f) {
+    if (ocupadoTroca) return; ocupadoTroca = true; diz('Voltando…');
+    try {
+      const {data: antigo, error} = await client.rpc('mx_track_audio', {p_track: f.id, p_path: null}); if (error) throw error;
+      if (antigo) await client.storage.from('musicas').remove([antigo]);
+      trocas.set(f.id, {...trocas.get(f.id), path: null}); aviso = 'Voltou para a música original.'; refaz();
+    } catch (e) { diz(erro(e)); } finally { ocupadoTroca = false; }
+  }
+  async function renomear(f) {
+    const novo = prompt('Novo nome da faixa (deixe vazio para voltar ao original):', nomeDe(f));
+    if (novo === null || ocupadoTroca) return; ocupadoTroca = true; diz('Salvando…');
+    try {
+      const {error} = await client.rpc('mx_track_nome', {p_track: f.id, p_nome: novo}); if (error) throw error;
+      trocas.set(f.id, {...trocas.get(f.id), nome: novo.trim() || null}); aviso = 'Nome salvo!'; refaz();
+    } catch (e) { diz(erro(e)); } finally { ocupadoTroca = false; }
+  }
+  function desenhaLista() {
+    if (!lista) return;
+    lista.replaceChildren();
+    FAIXAS.forEach((f, index) => {
+      const item = el('li'); const choose = el('button', '', 'track'); choose.type = 'button'; choose.dataset.faixa = f.id;
+      choose.append(el('b', `${String(index + 1).padStart(2, '0')}`, 'no-i18n'), el('strong', nomeDe(f), trocas.get(f.id)?.nome ? 'no-i18n' : ''), el('small', trocas.get(f.id)?.path ? 'Música enviada pela equipe' : f.clima));
+      choose.addEventListener('click', () => tocar(index)); item.append(choose);
+      if (staff) {
+        const box = el('div', '', 'track-admin');
+        const input = el('input'); input.type = 'file'; input.accept = 'audio/*,.mp3,.m4a,.ogg,.wav,.webm,.aac'; input.hidden = true; input.dataset.faixa = f.id; input.className = 'track-file';
+        input.addEventListener('change', () => { if (input.files[0]) trocarAudio(f, input.files[0]); input.value = ''; });
+        const troca = el('button', '🎵 Trocar música', 'chip track-swap'); troca.type = 'button'; troca.addEventListener('click', () => input.click());
+        const nome = el('button', '✏️ Nome', 'chip track-name'); nome.type = 'button'; nome.addEventListener('click', () => renomear(f));
+        box.append(troca, nome, input);
+        if (trocas.get(f.id)?.path) { const volta = el('button', '↩ Original', 'chip track-reset'); volta.type = 'button'; volta.addEventListener('click', () => voltarOriginal(f)); box.append(volta); }
+        item.append(box);
+      }
+      lista.append(item);
+    });
+    if (staff) { const st = el('p', aviso, 'track-status'); st.id = 'trackStatus'; st.setAttribute('role', 'status'); lista.after(st); }
+  }
+  function refaz() {
+    document.getElementById('trackStatus')?.remove(); desenhaLista();
+    if (agora) { agora.dataset.atual = ''; }
+    arq.dataset.id = ''; atualiza();
+  }
   if (player) {
     agora = el('p', '', 'player-now'); agora.id = 'playerNow';
     const controls = el('div', '', 'player-controls');
@@ -131,11 +201,7 @@
     volume2 = controle('playerVolume');
     controls.append(anterior, principal, proximaBtn, volume2);
     lista = el('ul', '', 'player-list'); lista.id = 'trackList';
-    FAIXAS.forEach((f, index) => {
-      const item = el('li'); const choose = el('button', '', 'track'); choose.type = 'button'; choose.dataset.faixa = f.id;
-      choose.append(el('b', `${String(index + 1).padStart(2, '0')}`, 'no-i18n'), el('strong', f.nome), el('small', f.clima));
-      choose.addEventListener('click', () => tocar(index)); item.append(choose); lista.append(item);
-    });
+    desenhaLista();
     // Música do próprio aparelho: toca só para a pessoa, não é enviada para o site.
     const own = el('div', '', 'player-own');
     const file = el('input'); file.type = 'file'; file.accept = 'audio/*'; file.id = 'ownMusic'; file.setAttribute('aria-label', 'Escolher música do aparelho');
@@ -147,7 +213,14 @@
 
   const deveTocar = () => (manual || (ligada && noCatalogo)) && !document.hidden && !document.querySelector('.mx-intro') && !ocupado();
   function atualiza() {
-    const audible = !!ctx && ctx.state === 'running' && deveTocar();
+    const quer = deveTocar(), url = urlDe(FAIXAS[faixa]);
+    if (url) { // faixa trocada pela equipe: toca o arquivo no lugar da música gerada
+      if (arq.dataset.id !== FAIXAS[faixa].id) { arq.dataset.id = FAIXAS[faixa].id; arq.src = url; }
+      arq.volume = volume.value / 100;
+      if (quer && arq.paused) play.call(arq).catch(() => {}); // play original: não conta como "outro som tocando"
+      if (!quer && !arq.paused) arq.pause();
+    } else if (!arq.paused) { arq.pause(); arq.dataset.id = ''; }
+    const audible = quer && (url ? !arq.paused : !!ctx && ctx.state === 'running');
     botao.querySelector('span').textContent = ligada ? 'Música ligada' : 'Música desligada';
     botao.setAttribute('aria-pressed', String(ligada));
     bar.classList.toggle('tocando', audible);
@@ -155,16 +228,17 @@
       const label = manual ? '⏸ Pausar' : '▶ Tocar';
       if (principal.dataset.estado !== label) { principal.dataset.estado = label; principal.textContent = label; }
       if (agora.dataset.atual !== FAIXAS[faixa].id) {
-        agora.dataset.atual = FAIXAS[faixa].id; agora.replaceChildren(el('small', 'FAIXA ESCOLHIDA'), el('strong', FAIXAS[faixa].nome));
+        agora.dataset.atual = FAIXAS[faixa].id; agora.replaceChildren(el('small', 'FAIXA ESCOLHIDA'), el('strong', nomeDe(FAIXAS[faixa]), trocas.get(FAIXAS[faixa].id)?.nome ? 'no-i18n' : ''));
         lista.querySelectorAll('.track').forEach(t => t.classList.toggle('selected', t.dataset.faixa === FAIXAS[faixa].id));
       }
       player.classList.toggle('tocando', audible && manual);
     }
     if (!ctx) return;
-    if (audible && !timer) { proxima = ctx.currentTime + 0.1; agenda(); timer = setInterval(agenda, 120); }
-    if (!audible && timer) { clearInterval(timer); timer = null; }
+    const sintetiza = audible && !url;
+    if (sintetiza && !timer) { proxima = ctx.currentTime + 0.1; agenda(); timer = setInterval(agenda, 120); }
+    if (!sintetiza && timer) { clearInterval(timer); timer = null; }
     master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setTargetAtTime(audible ? volume.value / 100 : 0, ctx.currentTime, audible ? 0.15 : 0.05);
+    master.gain.setTargetAtTime(sintetiza ? volume.value / 100 : 0, ctx.currentTime, audible ? 0.15 : 0.05);
   }
   // O navegador só libera som depois de um toque ou clique.
   function acorda() {
@@ -190,8 +264,19 @@
   document.addEventListener('visibilitychange', atualiza);
   setInterval(atualiza, 500);
   new IntersectionObserver(([entry]) => { noCatalogo = entry.isIntersecting; atualiza(); }, {rootMargin: '-40% 0px -40% 0px'}).observe(catalog);
+  async function carregaTrocas() {
+    if (!client) return;
+    const {data, error} = await client.rpc('mx_track_list');
+    if (error) return; // musicas.sql ainda não rodado: segue com as músicas originais
+    trocas.clear(); for (const row of data || []) trocas.set(row.track_id, {nome: row.nome, path: row.path});
+    refaz();
+  }
+  document.addEventListener('mx:profile', event => {
+    client = event.detail.client; staff = ['ADM', 'Desenvolvedor'].includes(event.detail.profile?.role);
+    refaz(); carregaTrocas();
+  });
   window.mxSilenciar = segundos => { caladoAte = Date.now() + segundos * 1000; atualiza(); };
-  window.mxMusica = () => ({ligada, manual, faixa: FAIXAS[faixa].id, tocando: !!ctx && ctx.state === 'running' && deveTocar()});
+  window.mxMusica = () => ({ligada, manual, faixa: FAIXAS[faixa].id, tocando: deveTocar() && (urlDe(FAIXAS[faixa]) ? !arq.paused : !!ctx && ctx.state === 'running')});
   atualiza();
 
   // ---------- Animações: as seções aparecem conforme a página desce ----------

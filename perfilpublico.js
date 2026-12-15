@@ -5,6 +5,10 @@
   const mine = () => `${window.MONSTRY_SUPABASE_URL}/storage/v1/object/public/perfis/`;
   const safe = url => typeof url === 'string' && url.startsWith(mine());
   let client = null, user = null, pedido = 0, voltar = null;
+  // Código do agente: sempre o mesmo para a mesma pessoa.
+  const codigo = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) % 10000; return `MX-AG-${String(h).padStart(4, '0')}`; };
+  const desde = value => { const d = new Date(value); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString(document.documentElement.lang || 'pt-BR', {day: '2-digit', month: '2-digit', year: 'numeric'}); };
+  window.mxCodigoAgente = codigo;
 
   const overlay = el('div', '', 'pub-overlay'); overlay.id = 'publicProfile'; overlay.hidden = true;
   const card = el('section', '', 'pub-card'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-label', 'Perfil');
@@ -41,16 +45,25 @@
   }
 
   function draw(p, closer) {
-    const banner = el('div', '', 'pub-banner'); if (safe(p.banner_url)) banner.style.backgroundImage = `url("${encodeURI(p.banner_url)}")`;
-    const avatar = el('i', '', 'social-avatar pub-avatar');
+    card.className = 'pub-card profile-card dossie';
+    const cor = /^#[0-9a-f]{6}$/i.test(p.cor || '') ? p.cor : '#8b95a1';
+    const banner = el('div', '', 'profile-banner'); if (safe(p.banner_url)) banner.style.backgroundImage = `url("${encodeURI(p.banner_url)}")`; else banner.classList.add('sem-banner');
+    const avatar = el('div', '', 'profile-avatar pub-avatar'); avatar.style.borderColor = cor;
     if (safe(p.avatar_url)) { const img = el('img'); img.src = p.avatar_url; img.alt = ''; avatar.append(img); } else avatar.textContent = p.username.slice(0, 2).toUpperCase();
-    const head = el('div', '', 'pub-head'); const names = el('div');
-    names.append(el('h3', p.username), el('span', p.cargo, 'pub-rank')); head.append(avatar, names);
-    const stats = el('div', '', 'pub-stats');
-    for (const [value, label] of [[p.seguidores, 'SEGUIDORES'], [p.seguindo, 'SEGUINDO'], [p.amigos, 'AMIGOS'], [p.contribuicoes, 'CONTRIBUIÇÕES']]) {
-      const item = el('div'); item.append(el('strong', String(value)), el('small', label)); stats.append(item);
+    const label = el('span', 'ARQUIVO DE AGENTE ', 'profile-label'); label.append(el('b', codigo(p.id)));
+    const names = el('div'); names.append(label, el('h3', p.username), el('p', `@${p.username}`));
+    const head = el('div', '', 'profile-top'); head.append(avatar, names);
+    const stats = el('div', '', 'profile-stats pub-stats');
+    for (const [value, label2] of [[p.cargo, 'CARGO'], [p.contribuicoes, 'CONTRIBUIÇÕES'], [p.seguidores, 'SEGUIDORES'], [p.seguindo, 'SEGUINDO'], [p.amigos, 'AMIGOS']]) {
+      const item = el('div'); const strong = el('strong', String(value)); if (label2 === 'CARGO') strong.style.color = cor; item.append(strong, el('span', label2)); stats.append(item);
     }
-    const parts = [closer, banner, head, el('p', p.bio || 'Sem bio por enquanto.', 'pub-bio'), stats];
+    const file = el('dl', '', 'dossie-file');
+    for (const [k, v] of [['ENTRADA', desde(p.desde)], ['STATUS', 'ATIVO']]) { const row = el('div'); row.append(el('dt', k), el('dd', v)); file.append(row); }
+    const parts = [closer, banner, head, el('p', p.bio || 'Sem bio por enquanto.', 'profile-bio'), stats, file];
+    if (p.proximo) {
+      const box = el('div', '', 'dossie-prog'); box.append(el('span', `PRÓXIMO CARGO: ${p.proximo} — faltam ${p.faltam}`));
+      const track = el('div', '', 'level-track'); const bar = el('div'); bar.style.width = `${Math.max(0, Math.min(100, p.progresso || 0))}%`; bar.style.background = cor; track.append(bar); box.append(track); parts.push(box);
+    }
     if (!p.sou_eu) {
       const follow = button(p.eu_sigo ? 'Deixar de seguir' : p.me_segue ? 'Seguir de volta' : 'Seguir', p.eu_sigo ? 'chip' : 'chip selected', async node => {
         node.disabled = true;
@@ -115,5 +128,10 @@
     if (name) open({name});
   });
 
-  document.addEventListener('mx:profile', event => { ({client, user} = event.detail); if (!overlay.hidden) close(); markCards(); });
+  document.addEventListener('mx:profile', event => {
+    ({client, user} = event.detail); if (!overlay.hidden) close(); markCards();
+    const mine = event.detail.profile, file = document.getElementById('profileFile');
+    document.getElementById('profileCode').textContent = user ? `· ${codigo(user.id)}` : '';
+    if (file) { file.hidden = !user; document.getElementById('profileSince').textContent = desde(mine?.created_at || user?.created_at); }
+  });
 })();

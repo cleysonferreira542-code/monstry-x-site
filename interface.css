@@ -199,3 +199,27 @@ body.mx-paginas main>section.mx-ativa:not(.hero){min-height:calc(100vh - 190px);
 .hash-hint{font-size:12px;color:#8995a2;margin:0}
 @media(max-width:600px){.player-list{grid-template-columns:1fr}}
 @media(max-width:520px){.topbar{padding:0 10px}.brand{font-size:19px;gap:6px;letter-spacing:.5px;white-space:nowrap}.brand-mark{width:28px;height:28px;font-size:18px}.lang-select{margin:0 6px 0 auto;padding:6px 2px}.topbar .login-link{margin:0 8px 0 0;flex:none;max-width:none;padding:5px 7px}.topbar .login-link b,.topbar .login-link span{display:none}.topbar .login-link:not(:has(.mini-frame)){padding:8px;font-size:10px}.topbar .login-link:not(:has(.mini-frame)) span{display:inline;margin-left:4px}}
+
+/* ---------- Perfil em dossiê (o meu e o dos outros) ---------- */
+.profile-card,.pub-card.dossie{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));position:relative}
+.profile-label b,.pub-card .profile-label b{font:inherit;color:#9aa5b1;margin-left:6px;letter-spacing:.18em}
+.profile-label{font:9px ui-monospace,Consolas,monospace;letter-spacing:.22em}
+.dossie-file{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 14px;font:10px ui-monospace,Consolas,monospace}
+.dossie-file[hidden]{display:none}.dossie-file div{border-left:2px solid #e33b42;padding:2px 0 2px 10px}.dossie-file dt{color:#84909c;letter-spacing:.2em;font-size:8px}.dossie-file dd{margin:2px 0 0;color:#e8ecf0;letter-spacing:.12em}
+.dossie-prog{margin:0 0 14px;font:9px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#9aa5b1;text-transform:uppercase}.dossie-prog .level-track{margin-top:6px}
+.pub-card.dossie{width:min(520px,100%);padding:22px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+.pub-card .profile-banner{margin:-22px -22px 18px;width:auto;border-width:0 0 2px;border-color:#e33b42}.pub-card .profile-banner.sem-banner{background:repeating-linear-gradient(-55deg,#e33b4222 0 9px,transparent 9px 18px),#14090d}
+.pub-card .profile-top{margin-bottom:10px}.pub-card .profile-top h3{margin:3px 0;font-size:28px}.pub-card .profile-top p{margin:0}
+.pub-card .profile-stats{grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0;padding:12px 0;text-align:center}.pub-card .profile-stats strong{font-size:17px;overflow-wrap:anywhere}.pub-card .profile-stats span{font-size:7px}
+.pub-card .profile-stats div{border:0;background:none;padding:0}
+.pub-card .profile-bio{margin:0 0 12px}.pub-card #pubFollow,.pub-card .pub-flag,.pub-card .pub-moderate{margin:0 8px 8px 0}
+@media(max-width:520px){.pub-card .profile-stats{grid-template-columns:repeat(3,1fr);row-gap:12px}.pub-card.dossie{padding:18px}.pub-card .profile-banner{margin:-18px -18px 16px}}
+
+.player-list li{display:grid;gap:6px;align-content:start}.track-admin{display:flex;flex-wrap:wrap;gap:6px}.track-admin .chip{font-size:11px;padding:6px 9px}
+.track-status{margin:0 0 10px;font-size:12px;color:#aab2bc}.track-status:empty{display:none}
+
+.ficha-edit{width:min(640px,100%)}.ficha-edit h3{margin:4px 0 8px;font-family:'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.ficha-edit label{display:grid;gap:6px;font-size:12px;color:#aab2bc}.ficha-edit textarea,.ficha-edit input,.ficha-edit select{width:100%;background:#090d13;border:1px solid #303a46;color:#f4f6f8;padding:11px;font:15px Arial,sans-serif}
+.ficha-edit .button{margin:4px 8px 0 0}
+.ficha-card{position:relative;max-height:92vh;overflow:auto;padding:22px;border:1px solid #e33b42;background:linear-gradient(145deg,#161c26,#080b10);box-shadow:0 0 50px #e33b4255}
+.ficha-card .pub-close{position:absolute;top:8px;right:8px;z-index:2}
