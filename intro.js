@@ -91,6 +91,7 @@
   function setSound(on) {
     soundOn = on; paintSound();
     if (master) master.gain.value = on ? 1 : 0;
+    if (!on && voz) { voz.pause(); voz = null; }
     try { localStorage.setItem('mx-som', on ? 'on' : 'off'); } catch { /* tudo bem */ }
   }
 
@@ -108,11 +109,22 @@
     bar.style.transitionDuration = `${fast ? 0 : pace}ms`;
     startMusic(); next();
   }
-  function welcome() {
+  // Voz de boas-vindas: o áudio gravado pelo Desenvolvedor (boas-vindas.mp3). Se não carregar, volta para a voz do navegador.
+  let voz = null;
+  function falaDoNavegador() {
     if (!soundOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
     const speech = new SpeechSynthesisUtterance('Acesso liberado. Bem-vindo ao arquivo Monstry X.');
     if (window.mxAjustaFala) window.mxAjustaFala(speech); else { speech.lang = 'pt-BR'; speech.pitch = .85; speech.voice = speechSynthesis.getVoices().find(v => /^pt[-_]br/i.test(v.lang)) || null; }
     speechSynthesis.cancel(); speechSynthesis.speak(speech);
+  }
+  function welcome() {
+    if (!soundOn) return;
+    try {
+      voz = new Audio('boas-vindas.mp3?v=1'); voz.preload = 'auto';
+      let caiu = false; const volta = () => { if (!caiu) { caiu = true; voz = null; falaDoNavegador(); } };
+      voz.addEventListener('error', volta, {once: true});
+      const p = voz.play(); if (p && p.catch) p.catch(volta);
+    } catch { falaDoNavegador(); }
   }
   function close() {
     clearTimeout(timer);
