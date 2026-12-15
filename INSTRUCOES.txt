@@ -1,28 +1,4 @@
-MONSTRY X — como ativar o cadastro e o login
-
-Nunca coloque no site a chave "secret"/"service_role".
-
-1. Supabase > SQL Editor: cole todo o setup_supabase.sql (o deste ZIP) e toque em Run.
-   Se o editor avisar sobre comandos destrutivos, são as linhas "drop" de regras,
-   que são recriadas em seguida. Nenhuma conta ou perfil é apagado.
-   Se aparecer erro, nada é alterado: copie o erro e me envie.
-
-2. Copie a Project URL (botão Connect) e a chave publishable (Project Settings > API Keys)
-   e cole em supabase-config.js, no lugar dos textos COLE_AQUI.
-
-3. Authentication > URL Configuration: coloque o endereço do seu GitHub Pages
-   em "Site URL" e em "Redirect URLs".
-
-4. O e-mail padrão do Supabase só entrega para os e-mails da sua equipe no projeto.
-   Para outras pessoas se cadastrarem, configure um SMTP próprio, ou desligue
-   "Confirm email" em Authentication > Sign In / Providers > Email
-   (mais simples, mas aceita e-mails falsos).
-
-5. Envie ao GitHub: index.html, styles.css, script.js, auth.js e supabase-config.js.
-
-6. Crie sua conta no site com um nome provisório. Depois rode no SQL Editor o
-   promover_desenvolvedor.sql com o seu e-mail. Recarregue o site.
-
-7. Teste: criar conta, sair, entrar, recarregar, e conceder ADM a uma conta de teste.
-
-Ainda não existe "esqueci minha senha" nem botão para retirar o cargo ADM.
+MONSTRY X - Arma dos Humanos + mais não oficiais
+1) Extraia o ZIP e substitua/adicione TODOS os arquivos no GitHub (armas.js e mais_nao_oficiais.js são novos).
+2) Rode o fichas.sql no Supabase (SQL Editor) - só para liberar o tipo "Mecha" nas edições de ficha.
+3) Espere publicar e aperte Ctrl+F5.

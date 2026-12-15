@@ -1,7 +1,7 @@
 // MONSTRY X — ADM e Desenvolvedor editam as fichas oficiais. A ficha original do site fica guardada e dá para voltar a ela.
 (() => {
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
-  const TIPOS = ['Terrestre', 'Voador', 'Marinho', 'Misto', 'Cósmico', 'Nanotecnológico'];
+  const TIPOS = ['Terrestre', 'Voador', 'Marinho', 'Misto', 'Cósmico', 'Nanotecnológico', 'Mecha'];
   // key, rótulo, tipo de campo, limite
   const CAMPOS = [
     ['name', 'Nome', 'text', 160], ['type', 'Tipo', 'select', 0], ['description', 'Descrição (texto principal)', 'area', 6000],

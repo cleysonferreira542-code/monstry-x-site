@@ -679,6 +679,15 @@
   ["Derrotado ou morto por","Defeated or killed by","Derrotado o muerto por"],
   ["Kaijus de filmes e séries: MonsterVerse, Toho, versões do Godzilla e outras franquias. Use os botões para separar.","Kaiju from films and series: MonsterVerse, Toho, Godzilla versions and other franchises. Use the buttons to separate them.","Kaijus de películas y series: MonsterVerse, Toho, versiones de Godzilla y otras franquicias. Usa los botones para separarlos."],
   ["Outras franquias","Other franchises","Otras franquicias"],
+  ["Arma dos Humanos","Human Weapons","Arma de los Humanos"],
+  ["ARMA DOS HUMANOS","HUMAN WEAPONS","ARMA DE LOS HUMANOS"],
+  ["ARQUIVO ARMA DOS HUMANOS","HUMAN WEAPONS ARCHIVE","ARCHIVO ARMA DE LOS HUMANOS"],
+  ["Mecha","Mecha","Mecha"],
+  ["Mechas e máquinas gigantes criados pelos humanos para enfrentar kaijus, como os Jaegers de Pacific Rim.","Giant mechs and machines built by humans to fight kaiju, like the Jaegers of Pacific Rim.","Mechas y máquinas gigantes creados por los humanos para enfrentar kaijus, como los Jaegers de Pacific Rim."],
+  ["Estrutura e projeto","Structure and design","Estructura y diseño"],
+  ["Armas e capacidades","Weapons and capabilities","Armas y capacidades"],
+  ["Pilotagem e operação","Piloting and operation","Pilotaje y operación"],
+  ["Destruída ou derrotada por","Destroyed or defeated by","Destruida o derrotada por"],
 ];
   const exact = new Map(), patterns = [], lines = [];
   const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

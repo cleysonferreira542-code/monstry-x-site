@@ -191,7 +191,8 @@ const creatures = {
       note:'Não misturar SpaceGodzilla da continuidade Heisei com a continuidade MonsterVerse. Supernova permanece inacessível nesta ficha.'
     }
   ],
-  community: []
+  community: [],
+  armas: []
 };
 
 
@@ -382,19 +383,20 @@ function renderCatalog() {
         <small class="art-type">${escapeHTML(item.type.toUpperCase())}</small>
       </div>
       <div class="card-body">
-        <div class="card-meta"><span>${currentCatalog === 'official' && item.rowId ? 'CRIAÇÃO DA COMUNIDADE' : {official: !item.grupos || item.grupos.includes('monsterverse') ? 'MONSTERVERSE' : item.grupos.includes('godzilla') ? 'VERSÃO DO GODZILLA' : 'TOHO', unofficial:'NÃO OFICIAL', community:'REGISTRO COMUNITÁRIO'}[currentCatalog]}</span><span>${escapeHTML(item.id)}</span></div>
+        <div class="card-meta"><span>${currentCatalog === 'official' && item.rowId ? 'CRIAÇÃO DA COMUNIDADE' : {official: !item.grupos || item.grupos.includes('monsterverse') ? 'MONSTERVERSE' : item.grupos.includes('godzilla') ? 'VERSÃO DO GODZILLA' : 'TOHO', unofficial:'NÃO OFICIAL', community:'REGISTRO COMUNITÁRIO', armas:'ARMA DOS HUMANOS'}[currentCatalog]}</span><span>${escapeHTML(item.id)}</span></div>
         <h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description.slice(0,132))}${item.description.length > 132 ? '…' : ''}</p>
         <div class="creature-tags"><span>${escapeHTML(item.type)}</span><span>${escapeHTML(item.year)}</span></div>
         <button class="text-link detail-open" type="button" data-creature="${escapeHTML(item.id)}">Consultar ficha completa <span>↗</span></button>
       </div>
     </article>`).join('');
   catalogCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'registro encontrado' : 'registros encontrados'}`;
-  catalogContext.textContent = {official:'ARQUIVO OFICIAL', unofficial:'ARQUIVO NÃO OFICIAL', community:'ARQUIVO DA COMUNIDADE'}[currentCatalog];
+  catalogContext.textContent = {official:'ARQUIVO OFICIAL', unofficial:'ARQUIVO NÃO OFICIAL', community:'ARQUIVO DA COMUNIDADE', armas:'ARQUIVO ARMA DOS HUMANOS'}[currentCatalog];
   catalogEmpty.hidden = filtered.length !== 0;
   catalogGrid.hidden = filtered.length === 0;
   catalogNotice.textContent = currentCatalog === 'official'
     ? 'Kaijus de filmes e séries: MonsterVerse, Toho, versões do Godzilla e outras franquias. Use os botões para separar.'
     : currentCatalog === 'unofficial' ? 'Criaturas de jogos, desenhos e outros registros que não fazem parte do cânone dos filmes.'
+    : currentCatalog === 'armas' ? 'Mechas e máquinas gigantes criados pelos humanos para enfrentar kaijus, como os Jaegers de Pacific Rim.'
     : creatures.community.length ? 'Registros enviados pela comunidade e aprovados pela equipe. Não são oficiais.' : 'Ainda não há Kaijus comunitários publicados. Envie um na Central de usuários.';
   catalogGrid.querySelectorAll('[data-creature]').forEach(button => button.addEventListener('click', () => openCreature(button.dataset.creature)));
 }

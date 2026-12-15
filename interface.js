@@ -1,6 +1,6 @@
 // MONSTRY X — detalhes do visual interno: anéis na capa e barra de situação no catálogo.
 (() => {
-  const total = () => typeof creatures === 'object' ? Object.values(creatures).flat().length : 0;
+  const total = () => typeof creatures === 'object' ? new Set(Object.values(creatures).flat().map(c => c.id)).size : 0;
   const hero = document.querySelector('.hero');
   let counter = null;
   if (hero) {
