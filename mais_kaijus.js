@@ -73,33 +73,6 @@
       be: 'Movida por ódio e por afeto distorcido. Segue o desejo de quem a criou.',
       ap: ['Gamera 3: Revenge of Iris (1999)'], tl: ['Ovo ligado a uma menina', 'Crescimento e ataque a Kyoto', 'Luta final contra Gamera'], st: 'Derrotada por Gamera no filme.',
       l: ['Gamera (1999)'], d: ['Derrotada por Gamera (1999).']},
-    {id: 'MX-090', name: 'Daimajin', type: 'Terrestre', franchise: 'Daimajin (Daiei)', year: '1966', grupos: ['outras'], scene: 'MX-008', h: 'Muitos metros (estátua gigante)',
-      desc: 'Estátua gigante de pedra de um deus guerreiro que ganha vida para punir vilões.', ab: ['Força enorme', 'Corpo de pedra', 'Presença que paralisa de medo'],
-      p: 'Daimajin é uma estátua gigante de um deus guerreiro, que ganha vida em Daimajin (1966), da Daiei. Ele desperta para proteger o povo contra um vilão que domina a região e fica de pé até acabar com a injustiça.\n\nO personagem não é um kaiju comum: ele é uma figura religiosa, e o filme mistura terror e fantasia histórica no Japão feudal. Depois da vitória, ele volta a ser pedra.',
-      an: 'Estátua de pedra com rosto de guerreiro, olhos fixos e corpo musculoso. O rosto muda de calmo para furioso.',
-      ec: 'Fica parado em uma montanha sagrada e só acorda diante de injustiça.',
-      ca: 'Força absurda e corpo de pedra quase impossível de ferir. Não precisa de armas.',
-      be: 'Calmo e imóvel até ser provocado. Depois, vira implacável.',
-      ap: ['Daimajin (1966)'], tl: ['Estátua sagrada selada na montanha', 'Despertar diante da injustiça', 'Vitória e retorno ao estado de pedra'], st: 'Volta a ser estátua no fim do primeiro filme.',
-      l: ['Vilões humanos e seus exércitos'], d: ['Nenhuma derrota registrada.']},
-    {id: 'MX-091', name: 'Gorgo', type: 'Marinho', franchise: 'Gorgo (filme britânico)', year: '1961', grupos: ['outras'], scene: 'MX-001', altura: 20, h: 'Cerca de 20 m (65 pés)',
-      desc: 'Monstro marinho capturado e levado a Londres, até a mãe chegar para resgatá-lo.', ab: ['Força física', 'Pele grossa', 'Respiração fora da água'],
-      p: 'Gorgo é um monstro marinho que aparece na Irlanda, é capturado por um navio e levado para Londres como atração. O filme britânico Gorgo (1961) mostra que ele ainda é um filhote, e que a mãe, Ogra, vai atrás dele.\n\nA parte final traz a destruição de Londres pela mãe, que resgata o filho e volta ao mar. O filme é lembrado por tratar o monstro como vítima da ganância humana.',
-      an: 'Réptil bípede de cabeça grande, orelhas laterais e pele grossa, parecido com um dinossauro.',
-      ec: 'Vive no oceano e vem à costa. Pode respirar fora d\'água por tempo suficiente para se mover pela cidade.',
-      ca: 'Força, tamanho e resistência a armas da época. Não usa ataques de energia.',
-      be: 'Age por instinto de sobrevivência e, no fim, pela ligação com a mãe.',
-      ap: ['Gorgo (1961)'], tl: ['Captura na Irlanda', 'Exibição em Londres', 'Resgate pela mãe e volta ao mar'], st: 'Volta ao mar com a mãe no fim do filme.',
-      l: ['Forças militares britânicas'], d: ['Nenhuma morte registrada; foi capturado, depois resgatado.']},
-    {id: 'MX-092', name: 'King Kong (1933)', type: 'Terrestre', franchise: 'King Kong (RKO)', year: '1933', grupos: ['outras'], scene: 'MX-002', h: 'Varia conforme a cena do filme',
-      desc: 'O Kong original, o gorila gigante da Ilha da Caveira que sobe o Empire State Building.', ab: ['Força enorme', 'Agilidade para escalar', 'Luta contra dinossauros'],
-      p: 'O King Kong de 1933 é o primeiro grande gorila gigante do cinema e a base de quase todos os kaijus que vieram depois. Na Ilha da Caveira, ele enfrenta dinossauros, é capturado e levado a Nova York, onde escapa e sobe no Empire State Building.\n\nO filme trouxe efeitos pioneiros de stop motion. A queda do Kong, atingido por aviões, virou uma das cenas mais famosas da história do cinema.',
-      an: 'Gorila gigante com braços longos, peito largo e rosto expressivo. O tamanho muda de cena para cena.',
-      ec: 'Vive na Ilha da Caveira, dividida com dinossauros e outras criaturas.',
-      ca: 'Força, agilidade para escalar e luta corpo a corpo.',
-      be: 'Protetor da mulher que ele leva consigo e agressivo com quem o ataca.',
-      ap: ['King Kong (1933)'], tl: ['Ilha da Caveira', 'Captura e viagem a Nova York', 'Fuga e queda do Empire State Building'], st: 'Morre ao cair do Empire State, ao final do filme.',
-      l: ['Tiranossauro da Ilha da Caveira (1933)', 'Criaturas da ilha (1933)', 'Aviões militares em Nova York (1933)'], d: ['Morto por tiros de aviões militares no Empire State Building (1933).']},
     {id: 'MX-093', name: 'Knifehead', type: 'Marinho', franchise: 'Pacific Rim', year: '2013', grupos: ['outras'], scene: 'MX-001', altura: 85, h: 'Cerca de 85 m (referência)',
       desc: 'Kaiju de categoria III com cabeça em forma de lâmina, que surge no começo de Pacific Rim.', ab: ['Cabeça em forma de lâmina', 'Força de combate', 'Natação veloz'],
       p: 'Knifehead é um kaiju de categoria III que surge do Portal, no fundo do oceano, em Pacific Rim (2013). Ele é o primeiro monstro que o filme mostra e ataca um Jaeger perto do Alasca.\n\nO nome vem da cabeça comprida, parecida com uma faca. A cena é importante para a história do herói, Raleigh, que perde o irmão na luta.',
@@ -136,41 +109,14 @@
       be: 'Ataca com firmeza e persistência.',
       ap: ['Pacific Rim (2013)'], tl: ['Surgimento do Portal', 'Ataque à costa', 'Luta final contra Jaegers'], st: 'Morto por Jaegers no filme.',
       l: ['Jaegers (Striker Eureka)'], d: ['Morto por Jaegers na batalha final (2013).']},
-    {id: 'MX-097', name: 'Clover', type: 'Terrestre', franchise: 'Cloverfield', year: '2008', grupos: ['outras'], scene: 'MX-008', h: 'Vários andares de altura',
-      desc: 'O monstro que ataca Nova York em Cloverfield, visto por câmeras de moradores.', ab: ['Força enorme', 'Parasitas que mordem', 'Resistência a armas militares'],
-      p: 'O monstro de Cloverfield (2008), chamado de Clover, aparece de repente em Nova York e destrói parte da cidade. O filme usa câmeras de mão para mostrar só o ponto de vista de um grupo de amigos, por isso quase nada sobre a criatura é explicado.\n\nA criatura solta parasitas, que atacam as pessoas pelas ruas. A origem e o motivo do ataque nunca ficam claros.',
-      an: 'Monstro enorme, de pernas longas e pescoço fino, com corpo coberto por cicatrizes. O visual nunca é mostrado de uma vez.',
-      ec: 'Vem do mar, e o filme não explica como.',
-      ca: 'Tamanho, força e resistência às armas militares. Os parasitas atacam em grupo.',
-      be: 'Age por instinto, destruindo o que encontra.',
-      ap: ['Cloverfield (2008)'], tl: ['Ataque a Nova York', 'Resposta militar', 'Bombardeio final'], st: 'Destino incerto no fim do filme.',
-      l: ['Forças militares dos EUA (2008)'], d: ['Nenhuma morte confirmada; o fim é incerto.']},
-    {id: 'MX-098', name: 'Gwoemul', type: 'Marinho', franchise: 'The Host', year: '2006', grupos: ['outras'], scene: 'MX-001', h: 'Não definido',
-      desc: 'Monstro anfíbio do rio Han, nascido de produtos químicos jogados no rio.', ab: ['Natação rápida', 'Corrida em terra', 'Cauda que prende'],
-      p: 'Gwoemul é o monstro de The Host (2006), filme sul-coreano de Bong Joon-ho. Ele nasce no rio Han, em Seul, depois que produtos químicos são despejados na água, e ataca pessoas na margem do rio.\n\nO foco do filme é a família de um homem que tem a filha levada pelo monstro. Ele mistura terror, comédia e crítica à burocracia do governo.',
-      an: 'Criatura anfíbia, de cauda longa e boca enorme em forma de flor. Anda de quatro apoios.',
-      ec: 'Vive no rio Han e em esgotos de Seul.',
-      ca: 'Boa natação, corrida veloz e cauda que agarra. Come pessoas e esconde as vítimas.',
-      be: 'Agressivo e oportunista, vive escondido e ataca quando há gente.',
-      ap: ['The Host (2006)'], tl: ['Despejo de químicos no rio', 'Ataque à margem do rio Han', 'Luta final com a família'], st: 'Morto pela família no fim do filme.',
-      l: ['Família Park e militares (2006)'], d: ['Morto pela família Park, com fogo e flecha (2006).']},
-    {id: 'MX-099', name: 'Yongary', type: 'Terrestre', franchise: 'Yongary (Coreia do Sul)', year: '1967', grupos: ['outras'], scene: 'MX-008', h: 'Grande (kaiju clássico)',
-      desc: 'Kaiju sul-coreano de 1967 que se alimenta de fogo e é vencido por amônia.', ab: ['Sopro de fogo', 'Chifre na cabeça', 'Força de kaiju clássico'],
-      p: 'Yongary é o primeiro grande kaiju da Coreia do Sul, estreando em Yongary, Monstro das Profundezas (1967). Ele surge depois de um terremoto, e ataca cidades de forma muito parecida com os monstros japoneses da época.\n\nEle é vencido por amônia, que os humanos descobrem como arma. O filme foi inspirado nos kaijus japoneses.',
-      an: 'Monstro bípede, de chifre na cabeça, braços curtos e cauda grossa, com a aparência clássica de kaiju dos anos 1960.',
-      ec: 'Vem do subsolo, despertado por um terremoto.',
-      ca: 'Sopro de fogo, força e resistência. Tem fraqueza à amônia.',
-      be: 'Agressivo e destrutivo, sem motivo claro.',
-      ap: ['Yongary, Monstro das Profundezas (1967)'], tl: ['Despertar após um terremoto', 'Ataque a cidades', 'Derrota por amônia'], st: 'Morto por amônia no filme.',
-      l: ['Forças militares da Coreia do Sul (1967)'], d: ['Derrotado por amônia lançada por humanos (1967).']}
   ];
   for (const n of N) {
-    if (creatures.official.some(c => c.id === n.id)) continue;
+    if (creatures.official.some(c => c.id === n.id) || creatures.circulo.some(c => c.id === n.id)) continue;
     window.mxSetScene?.(n.id, n.scene, 3 + (+n.id.slice(3) % 5));
     if (n.altura) (window.mxScale ||= {})[n.id] = {altura: n.altura};
     dossier[n.id] = {...dossier[n.id], height: n.h, debut: n.year, profile: n.p, behavior: n.be};
     encyclopedia[n.id] = {anatomy: n.an, ecology: n.ec, capabilities: n.ca};
-    creatures.official.push({id: n.id, name: n.name, type: n.type, franchise: n.franchise, year: n.year, description: n.desc, grupos: n.grupos,
+    (['MX-093', 'MX-094', 'MX-095', 'MX-096'].includes(n.id) ? creatures.circulo : creatures.official).push({id: n.id, name: n.name, type: n.type, franchise: n.franchise, year: n.year, description: n.desc, grupos: n.grupos,
       abilities: n.ab, appearances: n.ap, timeline: n.tl, status: n.st, note: 'Ficha detalhada do arquivo MONSTRY X, com dados das obras indicadas.',
       extraSections: [['Lutou contra', n.l], ['Derrotado ou morto por', n.d]]});
   }
@@ -179,7 +125,7 @@
   const barra = document.getElementById('mxGrupos');
   if (barra && !barra.querySelector('[data-grupo="outras"]')) {
     const botao = document.createElement('button');
-    botao.type = 'button'; botao.textContent = 'Outras franquias'; botao.dataset.grupo = 'outras'; botao.className = 'chip'; botao.setAttribute('aria-pressed', 'false');
+    botao.type = 'button'; botao.textContent = 'Gamera'; botao.dataset.grupo = 'outras'; botao.className = 'chip'; botao.setAttribute('aria-pressed', 'false');
     botao.addEventListener('click', () => {
       window.mxGrupo = 'outras';
       barra.querySelectorAll('button').forEach(b => { b.classList.toggle('selected', b === botao); b.setAttribute('aria-pressed', String(b === botao)); });
