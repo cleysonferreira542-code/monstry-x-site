@@ -15,13 +15,19 @@
   const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
   const number = value => value.toLocaleString('pt-BR', {maximumFractionDigits: 1});
 
+  // Escolhe a unidade que faz sentido: centímetro, metro ou quilômetro; quilo ou tonelada.
+  const medida = (v, tipo) => {
+    if (tipo === 'kg') return v < 1 ? `${number(v * 1000)} kg` : `${number(v)} t`;
+    if (v < 1) return `${number(v * 100)} cm`;
+    return v >= 1000 ? `${number(v / 1000)} km` : `${number(v)} m`;
+  };
   function chart(title, rows, unit) {
     const max = Math.max(...rows.map(r => r[1]));
     const box = el('div', 'mx-chart'); box.append(el('h4', '', title));
     for (const [name, value, main] of rows) {
       const row = el('div', `mx-row${main ? ' main' : ''}`);
       const track = el('div', 'mx-track'); const bar = el('i'); bar.style.width = `${100 * value / max}%`; track.append(bar);
-      row.append(el('span', '', name), track, el('b', '', `${number(value)} ${unit}`));
+      row.append(el('span', '', name), track, el('b', '', medida(value, unit === 't' ? 'kg' : 'm')));
       box.append(row);
     }
     return box;
@@ -40,7 +46,7 @@
       if (id !== 'MX-002') rows.push(['Kong', 102]);
       rows.push(['Estátua da Liberdade (com base)', 93], ['Cristo Redentor (com base)', 38], ['Pessoa', 1.8]);
       box.append(chart('Altura', rows.sort((a, b) => b[1] - a[1]), 'm'));
-      box.append(el('p', 'mx-fact', `${name} tem a altura de um prédio de uns ${Math.round(info.altura / 3)} andares, ou de ${Math.round(info.altura / 1.8)} pessoas uma em cima da outra.`));
+      box.append(el('p', 'mx-fact', info.altura < 3 ? `${name} tem ${medida(info.altura, 'm')} de altura, ${info.altura < 1.8 ? 'menos' : 'mais'} que uma pessoa adulta.` : `${name} tem a altura de um prédio de uns ${Math.round(info.altura / 3)} andares, ou de ${number(Math.round(info.altura / 1.8 * 10) / 10)} pessoas uma em cima da outra.`));
     }
     if (info.outra) {
       const [kind, value] = info.outra;
@@ -50,7 +56,7 @@
     if (info.peso) {
       box.append(chart('Peso', [[name, info.peso, true], ['Boeing 747 carregado', 400], ['Baleia-azul', 150]], 't'));
       const whales = Math.round(info.peso / 150);
-      box.append(el('p', 'mx-fact', `Isso dá o peso de ${whales <= 1 ? 'mais ou menos uma baleia-azul' : `umas ${number(whales)} baleias-azuis`}.`));
+      box.append(el('p', 'mx-fact', info.peso < 75 ? `${name} pesa ${medida(info.peso, 'kg')}, bem menos que uma baleia-azul.` : `Isso dá o peso de ${whales <= 1 ? 'mais ou menos uma baleia-azul' : `umas ${number(whales)} baleias-azuis`}.`));
     }
     const notes = [info.aviso, info.avisoPeso, 'Valores de referência. Comparações aproximadas.'].filter(Boolean).join(' ');
     box.append(el('p', 'mx-note', notes));
