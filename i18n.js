@@ -666,7 +666,18 @@
 ["Só o que você mudar fica salvo. A ficha original continua guardada e dá para voltar a ela.","Only what you change is saved. The original file stays stored and you can go back to it.","Solo se guarda lo que cambies. La ficha original sigue guardada y puedes volver a ella."],
 ["O nome não pode ficar vazio.","The name cannot be empty.","El nombre no puede quedar vacío."],
 ["Voltar esta ficha para o texto original do site? As suas edições serão apagadas.","Restore this file to the site's original text? Your edits will be deleted.","¿Volver esta ficha al texto original del sitio? Tus ediciones se borrarán."],
-["Falta rodar o fichas.sql no Supabase.","fichas.sql still needs to be run in Supabase.","Falta ejecutar fichas.sql en Supabase."]];
+["Falta rodar o fichas.sql no Supabase.","fichas.sql still needs to be run in Supabase.","Falta ejecutar fichas.sql en Supabase."],
+  ["🔁 Lista","🔁 Playlist","🔁 Lista"],
+  ["🔂 Repetir uma","🔂 Repeat one","🔂 Repetir una"],
+  ["🔀 Aleatório","🔀 Shuffle","🔀 Aleatorio"],
+  ["➕ Adicionar música","➕ Add music","➕ Añadir música"],
+  ["🗑 Remover","🗑 Remove","🗑 Quitar"],
+  ["Música adicionada!","Music added!","¡Música añadida!"],
+  ["Música removida.","Music removed.","Música quitada."],
+  ["A música precisa de um nome.","The music needs a name.","La música necesita un nombre."],
+  ["Lutou contra","Fought against","Luchó contra"],
+  ["Derrotado ou morto por","Defeated or killed by","Derrotado o muerto por"],
+];
   const exact = new Map(), patterns = [], lines = [];
   const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const row of ROWS) {

@@ -32,12 +32,44 @@
       acordes: [[45, 52, 57], [45, 52, 57], [41, 48, 53], [43, 50, 55]], baixo: 'x.xx..x.x.xx..xx',
       melodia: [[[0, 69, 1], [3, 72, 1], [6, 76, 1], [10, 72, 1], [12, 81, 3]], [[0, 69, 1], [3, 72, 1], [6, 76, 3]], [[0, 65, 1], [3, 69, 1], [6, 72, 1], [10, 77, 4]], [[0, 67, 2], [4, 71, 2], [8, 74, 2], [12, 79, 4]]],
       bumbo: 'x...x...x..xx...', caixa: '....x.......x..x', prato: '..x...x...x...x.', tom: '................'},
+    {id: 'abismo', nome: 'Abismo Profundo', clima: 'Fundo do mar, lento e sombrio', bpm: 72, pad: 'sine', lead: 'triangle',
+      acordes: [[45, 48, 52], [43, 46, 50], [41, 45, 48], [40, 44, 47]], baixo: 'x.......x.......',
+      melodia: [[[0, 69, 8], [8, 67, 8]], [[0, 65, 8], [8, 67, 6]], [[0, 64, 6], [8, 60, 8]], [[0, 64, 12]]],
+      bumbo: 'x.......x.......', caixa: '................', prato: '................', tom: '............x...'},
+    {id: 'vulcao', nome: 'Vulcão em Fúria', clima: 'Pesado e acelerado', bpm: 150, pad: 'sawtooth', lead: 'sawtooth',
+      acordes: [[40, 47, 52], [40, 47, 52], [38, 45, 50], [41, 48, 53]], baixo: 'xxx.xxx.xxx.xxx.',
+      melodia: [[[0, 64, 2], [2, 64, 2], [4, 67, 2], [8, 71, 6]], [[0, 64, 2], [2, 64, 2], [4, 66, 2], [8, 69, 6]], [[0, 62, 2], [2, 62, 2], [4, 65, 2], [8, 69, 6]], [[0, 65, 2], [4, 68, 2], [8, 72, 8]]],
+      bumbo: 'x.x.x.x.x.x.x.xx', caixa: '....x.......x...', prato: 'x.x.x.x.x.x.x.x.', tom: '..............xx'},
+    {id: 'neon', nome: 'Neon de Tóquio', clima: 'Cidade acesa, ritmo leve', bpm: 120, pad: 'square', lead: 'square',
+      acordes: [[48, 52, 55], [53, 57, 60], [55, 59, 62], [52, 55, 59]], baixo: '..x...x...x...x.',
+      melodia: [[[0, 72, 2], [2, 76, 2], [4, 79, 2], [6, 76, 2], [8, 72, 4]], [[0, 77, 2], [2, 81, 2], [4, 77, 2], [8, 72, 6]], [[0, 79, 2], [2, 83, 2], [4, 79, 2], [8, 74, 6]], [[0, 76, 2], [2, 79, 2], [4, 83, 4], [10, 79, 4]]],
+      bumbo: 'x...x...x...x...', caixa: '....x.......x...', prato: '..x...x...x...x.', tom: '................'},
+    {id: 'triunfo', nome: 'Rei dos Monstros', clima: 'Heroico e vitorioso', bpm: 100, pad: 'sawtooth', lead: 'square',
+      acordes: [[48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60]], baixo: 'x.......x.......',
+      melodia: [[[0, 67, 4], [4, 72, 4], [8, 76, 8]], [[0, 74, 4], [4, 71, 4], [8, 67, 8]], [[0, 69, 4], [4, 72, 4], [8, 76, 4], [12, 81, 4]], [[0, 77, 6], [6, 76, 2], [8, 72, 8]]],
+      bumbo: 'x.......x...x...', caixa: '........x.......', prato: 'x...x...x...x...', tom: '............x.x.'},
+    {id: 'eclipse', nome: 'Eclipse Cósmico', clima: 'Estranho, vindo do espaço', bpm: 110, pad: 'square', lead: 'sawtooth',
+      acordes: [[47, 50, 54], [46, 50, 53], [44, 47, 51], [45, 49, 52]], baixo: 'x..x..x...x..x..',
+      melodia: [[[0, 78, 3], [4, 77, 3], [8, 74, 8]], [[0, 77, 3], [4, 74, 3], [8, 71, 8]], [[0, 75, 3], [4, 78, 3], [8, 83, 6]], [[0, 81, 4], [8, 78, 8]]],
+      bumbo: 'x.....x...x.....', caixa: '............x...', prato: '....x...x...x...', tom: '..x.......x.....'},
+    {id: 'amanhecer', nome: 'Calmaria Pós-Batalha', clima: 'Suave, o dia depois', bpm: 68, pad: 'sine', lead: 'sine',
+      acordes: [[55, 59, 62], [52, 55, 59], [48, 52, 55], [50, 54, 57]], baixo: 'x...............',
+      melodia: [[[0, 79, 6], [8, 83, 8]], [[0, 79, 4], [6, 76, 4], [12, 74, 4]], [[0, 76, 8], [8, 72, 8]], [[0, 74, 6], [8, 71, 8]]],
+      bumbo: '................', caixa: '................', prato: '................', tom: '................'},
   ];
+  const BASE = FAIXAS.length, LEN = 256; // LEN: passos de uma volta da música gerada
+  const MODOS = [['lista', '🔁 Lista'], ['uma', '🔂 Repetir uma'], ['aleatorio', '🔀 Aleatório']];
+  const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
   let ligada = (get('mx-musica') || (get('mx-som') === 'off' ? 'off' : 'on')) === 'on'; // música no catálogo
   let manual = false; // a pessoa deu play na página de música
-  let faixa = Math.max(0, FAIXAS.findIndex(f => f.id === get('mx-faixa')));
+  // Onde a pessoa parou: guardado no aparelho, para continuar daí quando voltar ao site.
+  let retoma = null;
+  try { const s = JSON.parse(get('mx-pos') || 'null'); if (s && typeof s.t === 'number' && /^[a-z0-9]{3,16}$/.test(s.id || '')) retoma = {id: s.id, t: Math.max(0, s.t)}; } catch { /* sem posição guardada */ }
+  let faixa = Math.max(0, FAIXAS.findIndex(f => f.id === (retoma?.id || get('mx-faixa'))));
   let ctx = null, master = null, ruido = null, timer = null, noCatalogo = false, passo = 0, proxima = 0, microfones = 0, caladoAte = 0;
+  let modo = MODOS.some(m => m[0] === get('mx-modo')) ? get('mx-modo') : 'lista', escolhido = false, trocasProntas = false, arrasta = 0, guardadoEm = 0;
+  if (retoma && FAIXAS[faixa].id === retoma.id && FAIXAS[faixa].bpm) passo = Math.floor(retoma.t * FAIXAS[faixa].bpm / 15 / 16) * 16;
 
   // ---------- Instrumentos ----------
   const hz = midi => 440 * 2 ** ((midi - 69) / 12);
@@ -109,7 +141,7 @@
   const trocas = new Map(); // id -> {nome, path}
   const nomeDe = f => trocas.get(f.id)?.nome || f.nome;
   const urlDe = f => { const path = trocas.get(f.id)?.path; return path && client ? client.storage.from('musicas').getPublicUrl(path).data.publicUrl : null; };
-  const arq = new Audio(); arq.loop = true; arq.preload = 'none';
+  const arq = new Audio(); arq.loop = false; arq.preload = 'none';
   let aviso = '';
 
   // ---------- Botão no catálogo ----------
@@ -122,12 +154,38 @@
 
   // ---------- Página de música ----------
   const player = document.getElementById('playerBox');
-  let principal = null, lista = null, agora = null, volume2 = null;
-  const escolher = index => { faixa = (index + FAIXAS.length) % FAIXAS.length; set('mx-faixa', FAIXAS[faixa].id); passo = 0; if (ctx) proxima = ctx.currentTime + 0.1; };
-  function tocar(index) {
+  let principal = null, lista = null, agora = null, volume2 = null, seek = null, tempo = null, modoBtn = null;
+  const escolher = (index, inicio = true) => {
+    faixa = (index + FAIXAS.length) % FAIXAS.length; escolhido = true; set('mx-faixa', FAIXAS[faixa].id);
+    if (inicio) { passo = 0; retoma = null; if (arq.dataset.id === FAIXAS[faixa].id) arq.currentTime = 0; }
+    if (ctx) proxima = ctx.currentTime + 0.1;
+  };
+  const sorteia = () => { if (FAIXAS.length < 2) return faixa; let n; do n = Math.floor(Math.random() * FAIXAS.length); while (n === faixa); return n; };
+  const seguinte = () => modo === 'aleatorio' ? sorteia() : faixa + 1;
+  function tocar(index, inicio = true) {
     local?.pause();
-    escolher(index); manual = true; caladoAte = 0; acorda(); atualiza();
+    escolher(index, inicio); manual = true; caladoAte = 0; acorda(); atualiza();
   }
+  // Posição atual da faixa, em segundos.
+  const duracao = f => urlDe(f) || f.extra ? (isFinite(arq.duration) && arq.dataset.id === f.id ? arq.duration : 0) : LEN * 15 / f.bpm;
+  const posicao = f => {
+    if (urlDe(f) || f.extra) return arq.dataset.id === f.id && (arq.currentTime > 0 || !retoma) ? arq.currentTime : retoma?.id === f.id ? retoma.t : 0;
+    return Math.min(passo, LEN) * 15 / f.bpm;
+  };
+  function guardaPos(forca) {
+    if (retoma && !trocasProntas && !FAIXAS.some(f => f.id === retoma.id)) return; // faixa enviada ainda não carregou
+    if (!forca && Date.now() - guardadoEm < 1000) return;
+    guardadoEm = Date.now(); const f = FAIXAS[faixa];
+    set('mx-pos', JSON.stringify({id: f.id, t: Math.round(posicao(f) * 10) / 10}));
+  }
+  function vaiPara(t) {
+    const f = FAIXAS[faixa];
+    if (urlDe(f) || f.extra) { if (arq.dataset.id === f.id && arq.readyState > 0) arq.currentTime = t; else retoma = {id: f.id, t}; }
+    else { passo = Math.round(t * f.bpm / 15 / 16) * 16; if (ctx) proxima = ctx.currentTime + 0.1; } // a música gerada começa sempre no início de um compasso
+    guardaPos(true); atualiza();
+  }
+  arq.addEventListener('loadedmetadata', () => { if (retoma && retoma.id === arq.dataset.id) { arq.currentTime = Math.min(retoma.t, Math.max(0, (arq.duration || 0) - 1)); retoma = null; } });
+  arq.addEventListener('ended', () => { if (modo === 'uma') { arq.currentTime = 0; play.call(arq).catch(() => {}); } else { escolher(seguinte()); atualiza(); } });
   let local = null;
   const MAXIMO = 10 * 1024 * 1024;
   const TIPOS = {mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'audio/mp4', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav', webm: 'audio/webm', aac: 'audio/aac'};
@@ -147,6 +205,33 @@
       if (error) { await bucket.remove([path]); throw error; }
       if (antigo) await bucket.remove([antigo]);
       trocas.set(f.id, {...trocas.get(f.id), path}); aviso = 'Música trocada!'; refaz();
+    } catch (e) { diz(erro(e)); } finally { ocupadoTroca = false; }
+  }
+  const MAXEXTRA = 30;
+  async function adicionar(file) {
+    if (ocupadoTroca) return;
+    const tipo = TIPOS[file.name.split('.').pop().toLowerCase()] || (EXT[file.type] ? file.type : null);
+    if (!tipo) return diz('Esse arquivo não é um áudio aceito. Use MP3, M4A, OGG, WAV, WEBM ou AAC.');
+    if (file.size > MAXIMO) return diz('O áudio passou de 10 MB. Use um arquivo menor.');
+    if (FAIXAS.length - BASE >= MAXEXTRA) return diz(`Já tem ${MAXEXTRA} músicas extras. Remova alguma antes.`);
+    const nome = (prompt('Nome da nova música:', file.name.replace(/\.[^.]+$/, '').slice(0, 40)) || '').trim().slice(0, 40);
+    if (!nome) return diz('A música precisa de um nome.');
+    ocupadoTroca = true; diz('Enviando…');
+    const id = 'x' + [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
+    const bucket = client.storage.from('musicas'), path = `${id}/${crypto.randomUUID()}.${EXT[tipo]}`;
+    try {
+      const up = await bucket.upload(path, new Blob([file], {type: tipo}), {contentType: tipo}); if (up.error) throw up.error;
+      const {error} = await client.rpc('mx_track_add', {p_id: id, p_nome: nome, p_path: path});
+      if (error) { await bucket.remove([path]); throw error; }
+      aviso = 'Música adicionada!'; ocupadoTroca = false; await carregaTrocas();
+    } catch (e) { diz(erro(e)); } finally { ocupadoTroca = false; }
+  }
+  async function removerExtra(f) {
+    if (ocupadoTroca || !confirm(`Remover a música "${nomeDe(f)}" para todo mundo?`)) return; ocupadoTroca = true; diz('Removendo…');
+    try {
+      const {data: antigo, error} = await client.rpc('mx_track_remove', {p_id: f.id}); if (error) throw error;
+      if (antigo) await client.storage.from('musicas').remove([antigo]);
+      aviso = 'Música removida.'; ocupadoTroca = false; await carregaTrocas();
     } catch (e) { diz(erro(e)); } finally { ocupadoTroca = false; }
   }
   async function voltarOriginal(f) {
@@ -179,11 +264,18 @@
         const troca = el('button', '🎵 Trocar música', 'chip track-swap'); troca.type = 'button'; troca.addEventListener('click', () => input.click());
         const nome = el('button', '✏️ Nome', 'chip track-name'); nome.type = 'button'; nome.addEventListener('click', () => renomear(f));
         box.append(troca, nome, input);
-        if (trocas.get(f.id)?.path) { const volta = el('button', '↩ Original', 'chip track-reset'); volta.type = 'button'; volta.addEventListener('click', () => voltarOriginal(f)); box.append(volta); }
+        if (f.extra) { const tira = el('button', '🗑 Remover', 'chip track-remove'); tira.type = 'button'; tira.addEventListener('click', () => removerExtra(f)); box.append(tira); }
+        else if (trocas.get(f.id)?.path) { const volta = el('button', '↩ Original', 'chip track-reset'); volta.type = 'button'; volta.addEventListener('click', () => voltarOriginal(f)); box.append(volta); }
         item.append(box);
       }
       lista.append(item);
     });
+    if (staff) {
+      const mais = el('div', '', 'track-add'), novo = el('input'); novo.type = 'file'; novo.accept = 'audio/*,.mp3,.m4a,.ogg,.wav,.webm,.aac'; novo.hidden = true; novo.id = 'trackNew';
+      novo.addEventListener('change', () => { if (novo.files[0]) adicionar(novo.files[0]); novo.value = ''; });
+      const btn = el('button', '➕ Adicionar música', 'chip'); btn.type = 'button'; btn.id = 'trackAdd'; btn.addEventListener('click', () => novo.click());
+      mais.append(btn, novo, el('small', `${FAIXAS.length - BASE} de ${MAXEXTRA} músicas extras`, 'no-i18n')); lista.after(mais);
+    }
     if (staff) { const st = el('p', aviso, 'track-status'); st.id = 'trackStatus'; st.setAttribute('role', 'status'); lista.after(st); }
   }
   function refaz() {
@@ -196,10 +288,19 @@
     const controls = el('div', '', 'player-controls');
     const anterior = el('button', '⏮', 'chip'); anterior.type = 'button'; anterior.setAttribute('aria-label', 'Faixa anterior'); anterior.addEventListener('click', () => tocar(faixa - 1));
     principal = el('button', '▶ Tocar', 'button button-primary'); principal.type = 'button'; principal.id = 'playerPlay';
-    principal.addEventListener('click', () => { if (manual) { manual = false; atualiza(); } else tocar(faixa); });
+    principal.addEventListener('click', () => { if (manual) { manual = false; atualiza(); } else tocar(faixa, false); });
     const proximaBtn = el('button', '⏭', 'chip'); proximaBtn.type = 'button'; proximaBtn.setAttribute('aria-label', 'Próxima faixa'); proximaBtn.addEventListener('click', () => tocar(faixa + 1));
     volume2 = controle('playerVolume');
-    controls.append(anterior, principal, proximaBtn, volume2);
+    modoBtn = el('button', '', 'chip'); modoBtn.type = 'button'; modoBtn.id = 'playerModo';
+    const mostraModo = () => { modoBtn.textContent = MODOS.find(m => m[0] === modo)[1]; modoBtn.setAttribute('aria-label', 'Modo de repetição'); };
+    modoBtn.addEventListener('click', () => { modo = MODOS[(MODOS.findIndex(m => m[0] === modo) + 1) % MODOS.length][0]; set('mx-modo', modo); mostraModo(); });
+    mostraModo();
+    controls.append(anterior, principal, proximaBtn, modoBtn, volume2);
+    const linha = el('div', '', 'player-seek');
+    seek = el('input'); seek.type = 'range'; seek.min = 0; seek.max = 1000; seek.value = 0; seek.id = 'playerSeek'; seek.setAttribute('aria-label', 'Posição da música');
+    tempo = el('span', '0:00 / --:--', 'player-time no-i18n');
+    seek.addEventListener('input', () => { arrasta = Date.now(); const d = duracao(FAIXAS[faixa]); if (d > 0) vaiPara(seek.value / 1000 * d); });
+    linha.append(seek, tempo);
     lista = el('ul', '', 'player-list'); lista.id = 'trackList';
     desenhaLista();
     // Música do próprio aparelho: toca só para a pessoa, não é enviada para o site.
@@ -208,12 +309,23 @@
     local = el('audio'); local.controls = true; local.loop = true; local.hidden = true; local.id = 'ownPlayer';
     file.addEventListener('change', () => { const chosen = file.files[0]; if (!chosen) return; if (local.src) URL.revokeObjectURL(local.src); manual = false; local.src = URL.createObjectURL(chosen); local.hidden = false; local.play().catch(() => {}); atualiza(); });
     own.append(el('h4', 'Tocar uma música do seu aparelho'), el('p', 'Ela toca só para você e não é enviada para o site.', 'flag-hint'), file, local);
-    player.append(agora, controls, lista, own);
+    player.append(agora, controls, linha, lista, own);
   }
 
+  function mostraPos() {
+    if (!seek) return;
+    const f = FAIXAS[faixa], d = duracao(f), p = posicao(f);
+    tempo.textContent = `${fmt(p)} / ${d > 0 ? fmt(d) : '--:--'}`;
+    seek.disabled = !(d > 0 || retoma);
+    if (Date.now() - arrasta > 800) seek.value = d > 0 ? Math.min(1000, p / d * 1000) : 0;
+  }
   const deveTocar = () => (manual || (ligada && noCatalogo)) && !document.hidden && !document.querySelector('.mx-intro') && !ocupado();
   function atualiza() {
-    const quer = deveTocar(), url = urlDe(FAIXAS[faixa]);
+    if (!FAIXAS[faixa].extra && !urlDe(FAIXAS[faixa]) && timer && passo >= LEN) { // acabou a volta da música gerada
+      if (modo === 'uma') passo -= LEN; else escolher(seguinte());
+    }
+    const quer = deveTocar() && !(FAIXAS[faixa].extra && !urlDe(FAIXAS[faixa])), url = urlDe(FAIXAS[faixa]);
+    arq.loop = false;
     if (url) { // faixa trocada pela equipe: toca o arquivo no lugar da música gerada
       if (arq.dataset.id !== FAIXAS[faixa].id) { arq.dataset.id = FAIXAS[faixa].id; arq.src = url; }
       arq.volume = volume.value / 100;
@@ -233,8 +345,9 @@
       }
       player.classList.toggle('tocando', audible && manual);
     }
+    mostraPos(); if (audible) guardaPos();
     if (!ctx) return;
-    const sintetiza = audible && !url;
+    const sintetiza = audible && !url && !FAIXAS[faixa].extra;
     if (sintetiza && !timer) { proxima = ctx.currentTime + 0.1; agenda(); timer = setInterval(agenda, 120); }
     if (!sintetiza && timer) { clearInterval(timer); timer = null; }
     master.gain.cancelScheduledValues(ctx.currentTime);
@@ -261,14 +374,23 @@
   });
   document.addEventListener('pointerdown', acorda, {capture: true});
   document.addEventListener('keydown', acorda, {capture: true});
-  document.addEventListener('visibilitychange', atualiza);
+  document.addEventListener('visibilitychange', () => { guardaPos(true); atualiza(); });
+  addEventListener('pagehide', () => guardaPos(true));
   setInterval(atualiza, 500);
   new IntersectionObserver(([entry]) => { noCatalogo = entry.isIntersecting; atualiza(); }, {rootMargin: '-40% 0px -40% 0px'}).observe(catalog);
   async function carregaTrocas() {
     if (!client) return;
     const {data, error} = await client.rpc('mx_track_list');
     if (error) return; // musicas.sql ainda não rodado: segue com as músicas originais
-    trocas.clear(); for (const row of data || []) trocas.set(row.track_id, {nome: row.nome, path: row.path});
+    const atual = escolhido ? FAIXAS[faixa].id : retoma?.id || FAIXAS[faixa].id;
+    trocas.clear(); FAIXAS.length = BASE;
+    for (const row of data || []) {
+      trocas.set(row.track_id, {nome: row.nome, path: row.path});
+      if (row.extra) FAIXAS.push({id: row.track_id, nome: row.nome || 'Sem nome', clima: 'Música enviada pela equipe', extra: true});
+    }
+    faixa = Math.max(0, FAIXAS.findIndex(f => f.id === atual));
+    trocasProntas = true; if (retoma && !FAIXAS.some(f => f.id === retoma.id)) retoma = null;
+    arq.dataset.id = ''; // o arquivo de áudio é conferido de novo
     refaz();
   }
   document.addEventListener('mx:profile', event => {

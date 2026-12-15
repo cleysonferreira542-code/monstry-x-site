@@ -223,3 +223,5 @@ body.mx-paginas main>section.mx-ativa:not(.hero){min-height:calc(100vh - 190px);
 .ficha-edit .button{margin:4px 8px 0 0}
 .ficha-card{position:relative;max-height:92vh;overflow:auto;padding:22px;border:1px solid #e33b42;background:linear-gradient(145deg,#161c26,#080b10);box-shadow:0 0 50px #e33b4255}
 .ficha-card .pub-close{position:absolute;top:8px;right:8px;z-index:2}
+.player-seek{display:flex;align-items:center;gap:12px;margin:14px 0 0}.player-seek input[type=range]{flex:1;min-width:0;accent-color:#e33b42}.player-time{font:12px ui-monospace,Consolas,monospace;color:#aab2bc;white-space:nowrap}
+.track-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}.track-add small{color:#8995a2;font-size:12px}
