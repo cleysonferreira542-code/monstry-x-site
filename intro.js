@@ -111,8 +111,7 @@
   function welcome() {
     if (!soundOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
     const speech = new SpeechSynthesisUtterance('Acesso liberado. Bem-vindo ao arquivo Monstry X.');
-    speech.lang = 'pt-BR'; speech.pitch = .85;
-    speech.voice = speechSynthesis.getVoices().find(v => /^pt[-_]br/i.test(v.lang)) || null;
+    if (window.mxAjustaFala) window.mxAjustaFala(speech); else { speech.lang = 'pt-BR'; speech.pitch = .85; speech.voice = speechSynthesis.getVoices().find(v => /^pt[-_]br/i.test(v.lang)) || null; }
     speechSynthesis.cancel(); speechSynthesis.speak(speech);
   }
   function close() {

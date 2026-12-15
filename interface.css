@@ -237,3 +237,11 @@ body.mx-paginas main>section.mx-ativa:not(.hero){min-height:calc(100vh - 190px);
 /* Botão fixo da música */
 .music-float{position:fixed;left:12px;bottom:12px;z-index:60;background:rgba(13,17,24,.92);backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,.5)}
 @media(max-width:600px){.music-float{left:8px;bottom:8px;padding:8px 10px;font-size:.78rem}}
+/* Meu perfil igual ao perfil público */
+.pub-card.pub-inline{width:min(640px,100%);max-height:none;overflow:visible;margin:0 auto 18px}
+.pub-inline .mx-dossie-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mx-velho{display:none!important}
+.account-layout .mx-editando{display:block!important}.mx-editando>:not(#profileForm):not(#profileMessage){display:none!important}
+@media(max-width:520px){.pub-inline .mx-dossie-acoes .button{width:100%}}
+#meuDossie{grid-column:1/-1;width:100%}#meuDossie[hidden]{display:none}.footer,footer{padding-bottom:64px}
+.mx-oculto{opacity:.45}.mx-oculto-tag{position:absolute;top:8px;right:8px;z-index:3;background:#e33b42;color:#fff;font:700 11px/1 monospace;padding:5px 8px;letter-spacing:.12em}.creature-card{position:relative}

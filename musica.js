@@ -63,6 +63,7 @@
 
   let ligada = (get('mx-musica') || (get('mx-som') === 'off' ? 'off' : 'on')) === 'on'; // música no catálogo
   let manual = false; // a pessoa deu play na página de música
+  let pausa = false; // a pessoa pausou na página de música (a música do site volta a tocar se ela ligar de novo)
   // Onde a pessoa parou: guardado no aparelho, para continuar daí quando voltar ao site.
   let retoma = null;
   try { const s = JSON.parse(get('mx-pos') || 'null'); if (s && typeof s.t === 'number' && /^[a-z0-9]{3,16}$/.test(s.id || '')) retoma = {id: s.id, t: Math.max(0, s.t)}; } catch { /* sem posição guardada */ }
@@ -90,12 +91,6 @@
     gain.gain.setValueAtTime(peak, start); gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
     osc.connect(gain); gain.connect(master); osc.start(start); osc.stop(start + length + 0.02);
   }
-  function chiado(start, peak, length, freq) {
-    const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
-    source.buffer = ruido; filter.type = 'highpass'; filter.frequency.value = freq;
-    gain.gain.setValueAtTime(peak, start); gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-    source.connect(filter); filter.connect(gain); gain.connect(master); source.start(start); source.stop(start + length + 0.02);
-  }
   function agenda() {
     const f = FAIXAS[faixa], tempo = 15 / f.bpm; // um passo = semicolcheia
     while (proxima < ctx.currentTime + 0.4) {
@@ -106,8 +101,7 @@
       if (Math.floor(passo / 64) % 4 !== 3) for (const [onde, midi, dura] of f.melodia[compasso]) if (onde === i) voz(midi, proxima, tempo * dura, f.lead === 'sine' || f.lead === 'triangle' ? 0.17 : 0.08, f.lead, 2600);
       if (f.bumbo[i] === 'x') tambor(proxima, 0.6, 130, 42, 0.35);
       if (f.tom[i] === 'x') tambor(proxima, 0.3, 190, 90, 0.22);
-      if (f.caixa[i] === 'x') chiado(proxima, 0.22, 0.14, 1500);
-      if (f.prato[i] === 'x') chiado(proxima, 0.07, 0.05, 6000);
+      if (f.caixa[i] === 'x') tambor(proxima, 0.26, 240, 110, 0.16); // caixa tonal, sem chiado
       proxima += tempo; passo += 1;
     }
   }
@@ -167,7 +161,7 @@
   const seguinte = () => modo === 'aleatorio' ? sorteia() : faixa + 1;
   function tocar(index, inicio = true) {
     local?.pause();
-    escolher(index, inicio); manual = true; caladoAte = 0; acorda(); atualiza();
+    escolher(index, inicio); manual = true; pausa = false; caladoAte = 0; acorda(); atualiza();
   }
   // Posição atual da faixa, em segundos.
   const duracao = f => urlDe(f) || f.extra ? (isFinite(arq.duration) && arq.dataset.id === f.id ? arq.duration : 0) : LEN * 15 / f.bpm;
@@ -291,7 +285,7 @@
     const controls = el('div', '', 'player-controls');
     const anterior = el('button', '⏮', 'chip'); anterior.type = 'button'; anterior.setAttribute('aria-label', 'Faixa anterior'); anterior.addEventListener('click', () => tocar(faixa - 1));
     principal = el('button', '▶ Tocar', 'button button-primary'); principal.type = 'button'; principal.id = 'playerPlay';
-    principal.addEventListener('click', () => { if (manual) { manual = false; atualiza(); } else tocar(faixa, false); });
+    principal.addEventListener('click', () => { const tocando = tocandoAntes !== null && Date.now() - tAntes < 1500 ? tocandoAntes : tocandoDeVerdade(); if (tocando) { manual = false; pausa = true; atualiza(); } else tocar(faixa, false); });
     const proximaBtn = el('button', '⏭', 'chip'); proximaBtn.type = 'button'; proximaBtn.setAttribute('aria-label', 'Próxima faixa'); proximaBtn.addEventListener('click', () => tocar(faixa + 1));
     volume2 = controle('playerVolume');
     modoBtn = el('button', '', 'chip'); modoBtn.type = 'button'; modoBtn.id = 'playerModo';
@@ -322,7 +316,9 @@
     seek.disabled = !(d > 0 || retoma);
     if (Date.now() - arrasta > 800) seek.value = d > 0 ? Math.min(1000, p / d * 1000) : 0;
   }
-  const deveTocar = () => (manual || ligada) && !document.hidden && !document.querySelector('.mx-intro') && !ocupado();
+  let tocandoAntes = null, tAntes = 0;
+  const tocandoDeVerdade = () => deveTocar() && (urlDe(FAIXAS[faixa]) ? !arq.paused : !!ctx && ctx.state === 'running');
+  const deveTocar = () => (manual || (ligada && !pausa)) && !document.hidden && !document.querySelector('.mx-intro') && !ocupado();
   function atualiza() {
     if (!FAIXAS[faixa].extra && !urlDe(FAIXAS[faixa]) && timer && passo >= LEN) { // acabou a volta da música gerada
       if (modo === 'uma') passo -= LEN; else escolher(seguinte());
@@ -341,13 +337,13 @@
     if (flutua) { flutua.setAttribute('aria-pressed', String(ligada)); flutua.querySelector('span').textContent = ligada ? 'Música ligada' : 'Música desligada'; }
     bar.classList.toggle('tocando', audible);
     if (principal) {
-      const label = manual ? '⏸ Pausar' : '▶ Tocar';
+      const label = (manual || (ligada && !pausa)) ? '⏸ Pausar' : '▶ Tocar';
       if (principal.dataset.estado !== label) { principal.dataset.estado = label; principal.textContent = label; }
       if (agora.dataset.atual !== FAIXAS[faixa].id) {
         agora.dataset.atual = FAIXAS[faixa].id; agora.replaceChildren(el('small', 'FAIXA ESCOLHIDA'), el('strong', nomeDe(FAIXAS[faixa]), trocas.get(FAIXAS[faixa].id)?.nome ? 'no-i18n' : ''));
         lista.querySelectorAll('.track').forEach(t => t.classList.toggle('selected', t.dataset.faixa === FAIXAS[faixa].id));
       }
-      player.classList.toggle('tocando', audible && manual);
+      player.classList.toggle('tocando', audible && (manual || (ligada && !pausa)));
     }
     mostraPos(); if (audible) guardaPos();
     if (!ctx) return;
@@ -365,17 +361,18 @@
     if (!ctx) {
       ctx = new Audio(); master = ctx.createGain(); master.gain.value = 0;
       const limite = ctx.createDynamicsCompressor(); master.connect(limite); limite.connect(ctx.destination);
-      ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const data = ruido.getChannelData(0); for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
       ctx.onstatechange = atualiza;
     }
     if (ctx.state === 'suspended') ctx.resume().then(atualiza).catch(() => {});
     atualiza();
   }
-  botao.addEventListener('click', () => { ligada = !ligada; if (!ligada) manual = false; set('mx-musica', ligada ? 'on' : 'off'); if (ligada) acorda(); else atualiza(); });
+  botao.addEventListener('click', () => { ligada = !ligada; pausa = false; if (!ligada) manual = false; set('mx-musica', ligada ? 'on' : 'off'); if (ligada) acorda(); else atualiza(); });
   for (const input of [volume, volume2].filter(Boolean)) input.addEventListener('input', () => {
     set('mx-volume', input.value); volume.value = input.value; if (volume2) volume2.value = input.value; atualiza();
   });
+  // O primeiro toque no site liga a música do site; o botão Tocar/Pausar olha como estava antes desse toque.
+  document.addEventListener('pointerdown', () => { tocandoAntes = tocandoDeVerdade(); tAntes = Date.now(); }, {capture: true});
+  document.addEventListener('keydown', () => { tocandoAntes = tocandoDeVerdade(); tAntes = Date.now(); }, {capture: true});
   document.addEventListener('pointerdown', acorda, {capture: true});
   document.addEventListener('keydown', acorda, {capture: true});
   document.addEventListener('visibilitychange', () => { guardaPos(true); atualiza(); });

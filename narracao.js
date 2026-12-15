@@ -16,8 +16,7 @@
     const escolhida = portuguesa();
     frases.forEach((frase, i) => {
       const fala = new SpeechSynthesisUtterance(frase);
-      fala.lang = 'pt-BR'; if (escolhida) fala.voice = escolhida;
-      fala.rate = 1; fala.pitch = .85;
+      if (window.mxAjustaFala) window.mxAjustaFala(fala); else { fala.lang = 'pt-BR'; if (escolhida) fala.voice = escolhida; fala.rate = 1; fala.pitch = .85; }
       if (i === frases.length - 1) fala.onend = () => { if (vez === atual) fim?.(); };
       voz.speak(fala);
     });

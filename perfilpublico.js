@@ -44,8 +44,7 @@
     draw(data, closer);
   }
 
-  function draw(p, closer) {
-    card.className = 'pub-card profile-card dossie';
+  function build(p, closer) {
     const cor = /^#[0-9a-f]{6}$/i.test(p.cor || '') ? p.cor : '#8b95a1';
     const banner = el('div', '', 'profile-banner'); if (safe(p.banner_url)) banner.style.backgroundImage = `url("${encodeURI(p.banner_url)}")`; else banner.classList.add('sem-banner');
     const avatar = el('div', '', 'profile-avatar pub-avatar'); avatar.style.borderColor = cor;
@@ -54,7 +53,7 @@
     const names = el('div'); names.append(label, el('h3', p.username), el('p', `@${p.username}`));
     const head = el('div', '', 'profile-top'); head.append(avatar, names);
     const stats = el('div', '', 'profile-stats pub-stats');
-    for (const [value, label2] of [[p.cargo, 'CARGO'], [p.contribuicoes, 'CONTRIBUIÇÕES'], [p.seguidores, 'SEGUIDORES'], [p.seguindo, 'SEGUINDO'], [p.amigos, 'AMIGOS']]) {
+    for (const [value, label2] of [[p.cargo, 'CARGO'], [p.cargo === 'Desenvolvedor' ? '∞' : p.contribuicoes, 'CONTRIBUIÇÕES'], [p.seguidores, 'SEGUIDORES'], [p.seguindo, 'SEGUINDO'], [p.amigos, 'AMIGOS']]) {
       const item = el('div'); const strong = el('strong', String(value)); if (label2 === 'CARGO') strong.style.color = cor; item.append(strong, el('span', label2)); stats.append(item);
     }
     const file = el('dl', '', 'dossie-file');
@@ -80,9 +79,15 @@
     parts.push(section('Dublagens', p.dublagens.filter(id => creature(id)).map(id => button(`🎙 ${creature(id).name}`, 'chip', () => openCard(id))), 'Nenhuma dublagem ainda.'));
     const photos = p.fotos.filter(safe).map(url => { const link = el('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener'; const img = el('img'); img.src = url; img.alt = 'Foto publicada na galeria'; img.loading = 'lazy'; link.append(img); return link; });
     if (photos.length) { const box = section('Fotos na galeria', photos, ''); box.classList.add('pub-photos'); parts.push(box); }
-    card.replaceChildren(...parts);
+    return parts;
+  }
+  function draw(p, closer) {
+    card.className = 'pub-card profile-card dossie';
+    card.replaceChildren(...build(p, closer));
     closer.focus();
   }
+  // O mesmo cartão do perfil público, usado dentro da página (meu perfil com abas).
+  window.mxMontarPerfil = p => { const s = el('section', '', 'pub-card profile-card dossie pub-inline'); s.replaceChildren(...build(p, null).filter(Boolean)); return s; };
   window.mxAbrirPerfil = open;
   window.mxAbrirFicha = openCard;
 

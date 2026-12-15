@@ -722,6 +722,13 @@
   ["Análise", "Review", "Análisis"],
   ["Equipe", "Team", "Equipo"],
   ["Seções do perfil", "Profile sections", "Secciones del perfil"],
+  ["Gamera Universo", "Gamera Universe", "Universo Gamera"],
+  ["Equipamentos da Monarch", "Monarch Equipment", "Equipos de Monarch"],
+  ["Quadrinhos de Godzilla", "Godzilla Comics", "Cómics de Godzilla"],
+  ["Administração", "Administration", "Administración"],
+  ["Ocultar este kaiju", "Hide this kaiju", "Ocultar este kaiju"],
+  ["Reexibir este kaiju", "Show this kaiju again", "Mostrar este kaiju otra vez"],
+  ["Tipo da foto (opcional)", "Photo type (optional)", "Tipo de foto (opcional)"],
 ];
   const exact = new Map(), patterns = [], lines = [];
   const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

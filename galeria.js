@@ -55,7 +55,10 @@
   function drawGallery() {
     document.getElementById('mxGallery')?.remove();
     if (!openId) return;
-    const developer = ['ADM','Desenvolvedor'].includes(profile?.role); // equipe
+    const staff = ['ADM','Desenvolvedor'].includes(profile?.role); // equipe
+    const item = Object.values(creatures).flat().find(c => c.id === openId);
+    const owner = Boolean(profile?.username && /^COM-/.test(openId || '') && item?.author === profile.username); // quem criou o kaiju na Comunidade
+    const developer = staff || owner; // pode colocar e tirar fotos
     const list = images.filter(i => i.creature_id === openId && safe(i.image_url));
     if (!list.length && !developer) return;
     const box = el('section', '', 'detail-section'); box.id = 'mxGallery';
@@ -66,7 +69,9 @@
       const link = el('a'); link.href = image.image_url; link.target = '_blank'; link.rel = 'noopener';
       const img = el('img'); img.src = image.image_url; img.alt = image.credit || 'Imagem do kaiju'; img.loading = 'lazy';
       link.append(img); figure.append(link);
-      if (image.credit) figure.append(el('figcaption', image.credit));
+      const nomes = {capa: 'Capa', principal: 'Principal', altura: 'Altura', lado: 'De lado', cima: 'De cima', baixo: 'De baixo', completo: 'Titã completo', autor: 'Foto do autor'};
+      const legenda = [nomes[image.label], image.credit].filter(Boolean).join(' · ');
+      if (legenda) figure.append(el('figcaption', legenda));
       if (developer) {
         const remove = el('button', 'Remover', 'chip'); remove.type = 'button';
         remove.addEventListener('click', async () => {
@@ -87,16 +92,18 @@
     const form = el('form', '', 'gallery-form');
     const file = el('input'); file.type = 'file'; file.accept = 'image/jpeg,image/png,image/webp'; file.required = true; file.id = 'galleryFile'; file.setAttribute('aria-label', 'Imagem');
     const credit = el('input'); credit.placeholder = 'Crédito (opcional)'; credit.maxLength = 200; credit.id = 'galleryCredit';
+    const tipo = el('select'); tipo.id = 'galleryLabel'; tipo.setAttribute('aria-label', 'Tipo da foto (opcional)');
+    for (const [v, t] of [['', 'Tipo da foto (opcional)'], ['capa', 'Capa'], ['principal', 'Principal'], ['altura', 'Mostrando a altura'], ['lado', 'De lado'], ['cima', 'De cima'], ['baixo', 'De baixo'], ['completo', 'Titã completo'], ['autor', 'Foto do autor']]) { const o = el('option', t); o.value = v; tipo.append(o); }
     const label = el('label'); const cover = el('input'); cover.type = 'checkbox'; cover.id = 'galleryCover'; label.append(cover, ' Usar como capa');
     const button = el('button', 'Adicionar imagem', 'button button-primary'); button.type = 'submit';
     const message = el('p', '', 'auth-message');
-    form.append(file, credit, label, button, message);
+    form.append(file, credit, tipo, label, button, message);
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const creature = openId; button.disabled = true; message.textContent = 'Enviando...';
       try {
         const upload = await window.mxUpload(client, user.id, file.files[0], 'galeria');
-        const {error} = await client.rpc('add_gallery_image', {p_creature: creature, p_url: upload.url, p_credit: credit.value, p_cover: cover.checked});
+        const {error} = await client.rpc('add_gallery_image', {p_creature: creature, p_url: upload.url, p_credit: credit.value, p_cover: cover.checked, p_label: tipo.value});
         if (error) { await upload.remove(); throw new Error(`Não deu certo. Motivo: ${error.message} (${error.code || 'sem código'})`); }
         await load();
       } catch (error) {
