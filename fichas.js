@@ -6,7 +6,7 @@
   const PODERES = ["Radiação atômica", "Fogo e calor", "Gelo e frio", "Eletricidade", "Poder mental", "Gravidade", "Veneno e ácido", "Som e vibração", "Sombra e escuridão", "Energia cósmica", "Natureza e plantas", "Água", "Terra e rocha", "Vento e tempestade", "Tecnologia e máquinas", "Regeneração", "Força bruta", "Outro"];
   const CAMPOS = [
     ['name', 'Nome', 'text', 160], ['year', 'Ano de lançamento (só ADM e Desenvolvedor)', 'text', 40], ['type', 'Tipo', 'select', 0], ['power', 'Tipo de poder', 'poder', 0], ['powerHow', 'Como o poder funciona', 'area', 1500], ['description', 'Descrição (texto principal)', 'area', 6000],
-    ['height', 'Altura', 'text', 160], ['weight', 'Peso (ex.: 85000 t, 1,5 ton, 300 kg)', 'text', 160], ['debut', 'Primeira aparição', 'text', 160],
+    ['height', 'Altura (ex.: 120 m, 1,5 km)', 'text', 160], ['weight', 'Peso (ex.: 85000 t, 1,5 ton, 300 kg)', 'text', 160], ['debut', 'Primeira aparição', 'text', 160],
     ['anatomy', 'Anatomia e características físicas', 'area', 6000], ['ecology', 'Biologia, habitat e ecologia', 'area', 6000],
     ['capabilities', 'Capacidades e habilidades em detalhe', 'area', 6000], ['behavior', 'Comportamento e ecologia', 'area', 6000],
     ['abilities', 'Habilidades registradas (uma por linha)', 'lines', 240], ['status', 'Situação conhecida', 'text', 400],
@@ -31,7 +31,10 @@
     },
     power: (i, id, v) => { if (v) i.poder = v; else delete i.poder; }, powerHow: (i, id, v) => { if (v) i.poderComo = v; else delete i.poderComo; },
     description: (i, id, v) => { (dossier[id] = dossier[id] || {}).profile = v; i.description = v; i.overview = v; },
-    height: (i, id, v) => { (dossier[id] = dossier[id] || {}).height = v; }, weight: (i, id, v) => {
+    height: (i, id, v) => {
+      const p = window.mxAltura ? window.mxAltura(v) : {texto: v}; (dossier[id] = dossier[id] || {}).height = p.texto;
+      if (p.metros) ((window.mxScale ||= {})[id] = window.mxScale[id] || {}).altura = p.metros;
+    }, weight: (i, id, v) => {
       const p = window.mxPeso ? window.mxPeso(v) : {texto: v}; (dossier[id] = dossier[id] || {}).weight = p.texto;
       if (p.toneladas) ((window.mxScale ||= {})[id] = window.mxScale[id] || {}).peso = p.toneladas;
     },
@@ -86,7 +89,7 @@
       let input;
       if (tipo === 'select') { input = el('select'); for (const t of TIPOS) input.append(new Option(t, t)); }
       else if (tipo === 'poder') { input = el('select'); input.append(new Option('Nenhum / não informado', '')); for (const t of PODERES) input.append(new Option(t, t)); }
-      else if (tipo === 'text') { input = el('input'); input.type = 'text'; input.maxLength = max; if (key === 'weight') input.placeholder = 'ex.: 85000 t · 1,5 ton · 300 kg'; if (key === 'year') input.placeholder = 'ex.: 1980'; }
+      else if (tipo === 'text') { input = el('input'); input.type = 'text'; input.maxLength = max; if (key === 'weight') input.placeholder = 'ex.: 85000 t · 1,5 ton · 300 kg'; if (key === 'year') input.placeholder = 'ex.: 1980'; if (key === 'height') input.placeholder = 'ex.: 120 m · 1,5 km · 30 cm'; }
       else { input = el('textarea'); input.rows = tipo === 'lines' ? 5 : 6; }
       const valor = atual(item, key);
       input.value = Array.isArray(valor) ? valor.join('\n') : (valor ?? (key === 'abilities' ? (item.traits || []).join('\n') : ''));

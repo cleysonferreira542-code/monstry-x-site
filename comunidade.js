@@ -14,7 +14,7 @@
     ['destino', 'Em qual aba deve aparecer?', 'select', () => [['', 'Comunidade (criação sua)'], ['nao_oficial', 'Não oficiais (de jogo ou desenho, fora dos filmes)']]],
     ['tipo', 'Tipo', 'select', () => [['', 'Não informado'], ...['Terrestre','Voador','Marinho','Misto','Cósmico','Nanotecnológico','Mecha'].map(v => [v, v])]],
     ['cenario', 'Cenário do habitat', 'select', () => [['', 'Automático (pelo tipo)'], ...SCENES.map(id => [id, window.mxArt?.(id)?.title || id])]],
-    ['altura', 'Altura em metros', 'number'], ['peso', 'Peso (ex.: 85000 t, 1,5 ton, 300 kg)', 'text'],
+    ['altura', 'Altura (ex.: 120 m, 1,5 km, 30 cm)', 'text'], ['peso', 'Peso (ex.: 85000 t, 1,5 ton, 300 kg)', 'text'],
     ['poder', 'Tipo de poder', 'select', () => [['', 'Nenhum / não informado'], ...PODERES.map(v => [v, v])]], ['poder_como', 'Como o poder funciona', 'textarea'],
     ['origem', 'Origem', 'textarea'], ['historia', 'História', 'textarea'], ['habitat', 'Onde vive', 'textarea'], ['habilidades', 'Habilidades (uma por linha)', 'textarea'],
     ['aparencia', 'Aparência e biologia', 'textarea'], ['comportamento', 'Comportamento', 'textarea', null, 'criacao_avancada'],
@@ -33,6 +33,7 @@
       if (kind === 'text') input.type = 'text';
       if (kind === 'number') { input.type = 'number'; input.min = '0.01'; input.step = '0.01'; }
       if (name === 'peso') { input.maxLength = 60; input.placeholder = 'ex.: 85000 t · 1,5 ton · 300 kg'; }
+      if (name === 'altura') { input.maxLength = 60; input.placeholder = 'ex.: 120 m · 1,5 km · 30 cm'; }
       if (kind === 'textarea') { input.rows = 3; input.maxLength = 1500; }
       if (options) for (const [value, text] of options()) input.append(new Option(text, value));
       input.name = name; input.value = values[name] || '';
@@ -49,11 +50,12 @@
     const d = row.details || {}, id = `COM-${row.id}`;
     window.mxSetScene?.(id, d.cenario || BY_TYPE[d.tipo] || 'MX-008');
     const number = v => Number(v).toLocaleString('pt-BR');
+    const altura = d.altura ? (window.mxAltura ? window.mxAltura(d.altura) : {texto: d.altura}) : {};
     const peso = d.peso ? (window.mxPeso ? window.mxPeso(d.peso) : {texto: d.peso}) : {};
     const photo = row.image_url?.startsWith(`${url}/storage/v1/object/public/perfis/`) ? row.image_url : undefined;
     dossier[id] = {photo, credit: photo ? `Imagem enviada por ${row.author}.` : undefined, behavior: d.comportamento,
-      height: d.altura ? `${number(d.altura)} m` : undefined, weight: peso.texto || undefined};
-    (window.mxScale ||= {})[id] = {altura: Number(d.altura) || undefined, peso: peso.toneladas || undefined};
+      height: altura.texto || undefined, weight: peso.texto || undefined};
+    (window.mxScale ||= {})[id] = {altura: altura.metros || undefined, peso: peso.toneladas || undefined};
     const abilities = (d.habilidades || '').split('\n').map(v => v.trim()).filter(Boolean);
     encyclopedia[id] = {ecology: d.habitat};
     return {
