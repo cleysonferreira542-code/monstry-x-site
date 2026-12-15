@@ -677,6 +677,8 @@
   ["A música precisa de um nome.","The music needs a name.","La música necesita un nombre."],
   ["Lutou contra","Fought against","Luchó contra"],
   ["Derrotado ou morto por","Defeated or killed by","Derrotado o muerto por"],
+  ["Kaijus de filmes e séries: MonsterVerse, Toho, versões do Godzilla e outras franquias. Use os botões para separar.","Kaiju from films and series: MonsterVerse, Toho, Godzilla versions and other franchises. Use the buttons to separate them.","Kaijus de películas y series: MonsterVerse, Toho, versiones de Godzilla y otras franquicias. Usa los botones para separarlos."],
+  ["Outras franquias","Other franchises","Otras franquicias"],
 ];
   const exact = new Map(), patterns = [], lines = [];
   const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -393,7 +393,7 @@ function renderCatalog() {
   catalogEmpty.hidden = filtered.length !== 0;
   catalogGrid.hidden = filtered.length === 0;
   catalogNotice.textContent = currentCatalog === 'official'
-    ? 'Kaijus de filmes e séries oficiais: MonsterVerse, Toho e versões do Godzilla. Use os botões para separar.'
+    ? 'Kaijus de filmes e séries: MonsterVerse, Toho, versões do Godzilla e outras franquias. Use os botões para separar.'
     : currentCatalog === 'unofficial' ? 'Criaturas de jogos, desenhos e outros registros que não fazem parte do cânone dos filmes.'
     : creatures.community.length ? 'Registros enviados pela comunidade e aprovados pela equipe. Não são oficiais.' : 'Ainda não há Kaijus comunitários publicados. Envie um na Central de usuários.';
   catalogGrid.querySelectorAll('[data-creature]').forEach(button => button.addEventListener('click', () => openCreature(button.dataset.creature)));
