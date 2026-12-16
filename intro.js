@@ -59,7 +59,8 @@
   const enter = el('button', 'Iniciar arquivo ▶', 'button button-primary'); enter.type = 'button';
   const skip = el('button', 'Pular', 'mx-intro-skip'); skip.type = 'button';
   const foot = el('div', '', 'hud-foot'); const sound = el('button', '', 'mx-intro-skip mx-intro-sound'); sound.type = 'button';
-  foot.append(track, status, enter, skip, sound);
+  const falaBtn = el('button', '', 'mx-intro-skip mx-intro-sound'); falaBtn.type = 'button';
+  foot.append(track, status, enter, skip, sound, falaBtn);
   const stage = el('div', '', 'hud-stage'); stage.append(left, core, right);
   screen.append(top, counter, stage, foot, bottom);
   document.body.append(screen); document.body.classList.add('modal-open');
@@ -71,6 +72,9 @@
   // ---------- Som criado pelo próprio navegador (não usa música de filme) ----------
   let soundOn = true;
   try { soundOn = localStorage.getItem('mx-som') !== 'off'; } catch { /* segue ligado */ }
+  let vozOn = true; // voz de boas-vindas ao entrar (escolha da pessoa, guardada neste navegador)
+  try { vozOn = localStorage.getItem('mx-voz') !== 'off'; } catch { /* segue ligada */ }
+  const paintVoz = () => { falaBtn.textContent = vozOn ? '🗣️ Voz de boas-vindas: ligada' : '🤐 Voz de boas-vindas: desligada'; falaBtn.setAttribute('aria-pressed', String(vozOn)); };
   let audio = null, master = null;
   const paintSound = () => { sound.textContent = soundOn ? '🔊 Som ligado' : '🔇 Som desligado'; sound.setAttribute('aria-pressed', String(soundOn)); };
   function note(freq, delay, length, volume = .12, type = 'sine') {
@@ -130,7 +134,7 @@
     speechSynthesis.cancel(); speechSynthesis.speak(speech);
   }
   function welcome() {
-    if (!soundOn) return;
+    if (!soundOn || !vozOn) return;
     try {
       voz = new Audio('boas-vindas.mp3?v=1'); voz.preload = 'auto';
       let caiu = false; const volta = () => { if (!caiu) { caiu = true; voz = null; falaDoNavegador(); } };
@@ -153,5 +157,6 @@
   enter.addEventListener('click', () => { if (!started) { start(); return; } welcome(); close(); });
   skip.addEventListener('click', close);
   sound.addEventListener('click', () => setSound(!soundOn));
-  paintSound(); enter.focus();
+  falaBtn.addEventListener('click', () => { vozOn = !vozOn; paintVoz(); try { localStorage.setItem('mx-voz', vozOn ? 'on' : 'off'); } catch { /* tudo bem */ } });
+  paintSound(); paintVoz(); enter.focus();
 })();
