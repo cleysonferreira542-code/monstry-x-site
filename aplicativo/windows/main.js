@@ -2,6 +2,7 @@
 // então fichas, mods e correções aparecem sozinhos. Se estiver sem internet, mostra uma tela de aviso.
 const { app, BrowserWindow, shell, Menu, session, Tray, nativeImage, ipcMain } = require('electron');
 const path = require('path');
+const { autoUpdater } = require('electron-updater');
 
 const SITE = 'https://cleysonferreira542-code.github.io/monstry-x-site/?app=1';
 const SITE_ORIGEM = new URL(SITE).origin;
@@ -16,6 +17,27 @@ const iniciouOculto = process.argv.includes('--oculto'); // aberto junto com o W
 function mostra() { if (!janela) { criaJanela(); return; } if (janela.isMinimized()) janela.restore(); janela.show(); janela.focus(); }
 app.on('second-instance', mostra);
 ipcMain.on('mx:mostrar', (evento) => { if (janela && evento.sender === janela.webContents) mostra(); });
+
+// Atualização por dentro: o site pede, o aplicativo baixa a versão nova da página Releases, instala sozinho e reabre.
+autoUpdater.autoDownload = false;
+autoUpdater.autoInstallOnAppQuit = false;
+let atualizando = false;
+autoUpdater.on('download-progress', (p) => { if (janela && !janela.isDestroyed()) janela.webContents.send('mx:progresso', Math.round(p.percent || 0)); });
+ipcMain.handle('mx:atualizar', async (evento) => {
+  // só a página do próprio MONSTRY X, dentro da janela principal, pode mandar instalar
+  let origem = ''; try { origem = new URL(evento.senderFrame?.url || '').origin; } catch { /* ignora */ }
+  if (!janela || evento.sender !== janela.webContents || origem !== SITE_ORIGEM) return { ok: false, motivo: 'não permitido' };
+  if (!app.isPackaged) return { ok: false, motivo: 'modo de desenvolvimento' };
+  if (atualizando) return { ok: true };
+  atualizando = true;
+  try {
+    const achou = await autoUpdater.checkForUpdates();
+    if (!achou || !achou.isUpdateAvailable) { atualizando = false; return { ok: false, motivo: 'sem versão nova' }; }
+    await autoUpdater.downloadUpdate();
+    setTimeout(() => { saindo = true; autoUpdater.quitAndInstall(true, true); }, 1500); // instala em silêncio e abre de novo
+    return { ok: true };
+  } catch (erro) { atualizando = false; return { ok: false, motivo: String((erro && erro.message) || erro).slice(0, 120) }; }
+});
 
 function criaBandeja() {
   const imagem = nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png')).resize({ width: 16, height: 16 });
