@@ -7,7 +7,15 @@
   const el = (tag, text, className) => { const n = document.createElement(tag); if (text !== undefined && text !== null && text !== '') n.textContent = text; if (className) n.className = className; return n; };
   const COR = /^#[0-9a-fA-F]{6}$/;
   const CAMPOS = [['fundo', 'Fundo', '--bg'], ['painel', 'Painéis', '--panel'], ['painel2', 'Painéis 2', '--panel2'], ['linha', 'Linhas', '--line'], ['texto', 'Texto', '--text'], ['suave', 'Texto suave', '--muted'], ['destaque', 'Destaque', '--red']];
-  const FONTES = ['Inter', 'Barlow Condensed', 'Arial', 'Georgia', 'Trebuchet MS', 'Courier New'];
+  const FONTES = ['Inter', 'Barlow Condensed', 'Arial', 'Georgia', 'Trebuchet MS', 'Courier New', 'Verdana', 'Tahoma', 'Times New Roman', 'Impact', 'Palatino Linotype', 'Segoe UI', 'Comic Sans MS', 'system-ui'];
+  // Opções de "personalizar tudo": chave, nome, valores permitidos [valor, rótulo]. Tudo é só dado, nenhum código.
+  const OPCOES = [
+    ['fundo_estilo', 'Fundo da página', [['liso', 'Liso'], ['grade', 'Grade'], ['pontos', 'Pontos'], ['listras', 'Listras']]],
+    ['cards', 'Tamanho dos cards do catálogo', [['compacto', 'Pequenos (mais por linha)'], ['normal', 'Normal'], ['grande', 'Grandes (menos por linha)']]],
+    ['intro', 'Tela de início (abertura)', [['normal', 'Mostrar'], ['pular', 'Pular sempre']]],
+    ['animacoes', 'Animações', [['normal', 'Ligadas'], ['desligada', 'Desligadas']]],
+    ['brilho', 'Brilho e sombras', [['normal', 'Normal'], ['sem', 'Sem brilho']]],
+    ['capa', 'Anéis da capa', [['normal', 'Mostrar'], ['sem_aneis', 'Esconder']]]];
   const ESTADO = {pendente: 'EM ANÁLISE', aprovado: 'APROVADO', rejeitado: 'REJEITADO', ajustes: 'PEDIU AJUSTES'};
   let client = null, profile = null, lista = null, aba = 'mod', erro = '';
   const equipe = () => ['ADM', 'Desenvolvedor'].includes(profile?.role);
@@ -20,6 +28,9 @@
     const out = {}; if (!tema || typeof tema !== 'object') return out;
     for (const [k] of CAMPOS) if (COR.test(tema[k] || '')) out[k] = tema[k];
     if (FONTES.includes(tema.fonte)) out.fonte = tema.fonte;
+    if (FONTES.includes(tema.fonte_titulo)) out.fonte_titulo = tema.fonte_titulo;
+    if (/^\d{2,3}$/.test(String(tema.escala ?? '')) && +tema.escala >= 85 && +tema.escala <= 125) out.escala = String(tema.escala);
+    for (const [k, , vals] of OPCOES) if (vals.some(([v]) => v === tema[k])) out[k] = tema[k];
     if (/^\d{1,2}$/.test(String(tema.raio ?? '')) && +tema.raio <= 24) out.raio = String(tema.raio);
     return out;
   }
@@ -28,6 +39,8 @@
     for (const [, , v] of CAMPOS) raiz.style.removeProperty(v);
     raiz.style.removeProperty('--red2'); raiz.style.removeProperty('--mx-fonte'); raiz.style.removeProperty('--mx-raio');
     document.body.classList.remove('mx-mod-fonte', 'mx-mod-raio');
+    raiz.style.removeProperty('--mx-ft'); document.body.style.removeProperty('zoom');
+    for (const a of ['data-mx-ft', 'data-mx-fundo', 'data-mx-cards', 'data-mx-animacoes', 'data-mx-brilho', 'data-mx-capa']) raiz.removeAttribute(a);
   }
   function aplica(tema) {
     tira(); const t = limpa(tema), raiz = document.documentElement;
@@ -35,6 +48,10 @@
     if (t.destaque) raiz.style.setProperty('--red2', escurece(t.destaque));
     if (t.fonte) { raiz.style.setProperty('--mx-fonte', `'${t.fonte}'`); document.body.classList.add('mx-mod-fonte'); }
     if (t.raio) { raiz.style.setProperty('--mx-raio', `${t.raio}px`); document.body.classList.add('mx-mod-raio'); }
+    if (t.fonte_titulo) { raiz.style.setProperty('--mx-ft', `'${t.fonte_titulo}'`); raiz.setAttribute('data-mx-ft', '1'); }
+    if (t.escala && t.escala !== '100') document.body.style.zoom = String(+t.escala / 100);
+    const attr = {fundo_estilo: 'data-mx-fundo', cards: 'data-mx-cards', animacoes: 'data-mx-animacoes', brilho: 'data-mx-brilho', capa: 'data-mx-capa'};
+    for (const [k, a] of Object.entries(attr)) if (t[k]) raiz.setAttribute(a, t[k]);
   }
   function ativa(mod) { aplica(mod.theme); guarda('mx-mod-ativo', JSON.stringify({id: mod.id, name: mod.name, theme: limpa(mod.theme)})); barra(); }
   function normal() { tira(); guarda('mx-mod-ativo', null); barra(); }
@@ -57,6 +74,9 @@
     const t = limpa(tema), box = el('div', '', 'mxmod-cores');
     for (const [k, nome] of CAMPOS) if (t[k]) { const s = el('i'); s.style.background = t[k]; s.title = nome; box.append(s); }
     if (t.fonte) { const f = el('b', 'Aa'); f.style.fontFamily = t.fonte; f.title = 'Fonte ' + t.fonte; box.append(f); }
+    if (t.fonte_titulo) { const f = el('b', 'Tt'); f.style.fontFamily = t.fonte_titulo; f.title = 'Fonte dos títulos ' + t.fonte_titulo; box.append(f); }
+    const extras = ['escala', ...OPCOES.map(o => o[0])].filter(k => t[k] && !(k === 'escala' && t[k] === '100')).length;
+    if (extras) { const e = el('small', `+${extras} ajustes`); e.className = 'mxmod-suave'; box.append(e); }
     return box;
   }
   const estrelas = n => n ? `★ ${Number(n).toFixed(1)}` : '★ —';
@@ -99,6 +119,11 @@
       b.addEventListener('click', () => avisoApp(mod)); t.addEventListener('click', () => { ativa(mod); document.querySelectorAll('.mxmod-fundo').forEach(n => n.remove()); }); linha.append(b, t);
     } else if (mod.link && /^https:\/\//.test(mod.link)) {
       const a = el('a', 'Abrir ferramenta', 'button button-primary'); a.href = mod.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; linha.append(a);
+    }
+    if (equipe() && mod.id) { // a equipe pode tirar do ar ou apagar
+      const tira = Object.assign(el('button', 'Tirar do ar (equipe)', 'button button-ghost'), {type: 'button'});
+      tira.addEventListener('click', async () => { tira.disabled = true; try { await rpc('mx_mod_unpublish', {p_id: mod.id, p_note: 'A equipe tirou do ar para ajustes.'}); document.querySelectorAll('.mxmod-fundo').forEach(n => n.remove()); await carrega(); } catch (x) { tira.disabled = false; tira.textContent = msg(x); } });
+      linha.append(tira);
     }
     caixa.append(linha);
     if (profile && mod.creator !== profile.username) { // avaliar
@@ -148,12 +173,12 @@
     const p = document.createElementNS(NS, 'polyline'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', 1.6);
     p.setAttribute('points', Array.from({length: 40}, (_, i) => `${i * 3},${25 + Math.sin(i * .9) * Math.sin(i * .21) * 20}`).join(' ')); s.append(p); return s;
   }
-  function painelEnvio() {
+  function painelEnvio(edit) {
     envio.textContent = '';
     if (!profile) { envio.append(el('p', 'Entre na sua conta para criar e enviar seus mods.', 'mxmod-suave')); return; }
     const ETAPAS = ['DADOS', 'CORES', 'ESTILO', 'ENVIAR'];
     const hud = el('div', '', 'mxhud'), topo = el('div', '', 'mxhud-topo');
-    topo.append(el('span', 'CRIADOR DE MODS'), el('small', 'MONSTRY X // ETAPA 1 DE 4'));
+    topo.append(el('span', edit ? `EDITANDO: ${edit.name}` : 'CRIADOR DE MODS'), el('small', 'MONSTRY X // ETAPA 1 DE 4'));
     const corpo = el('div', '', 'mxhud-corpo'), abas = el('div', '', 'mxhud-abas'), cen = el('div', '', 'mxhud-centro');
     const f = el('form', '', 'mxhud-form'); f.noValidate = true;
     const panes = ETAPAS.map((n, i) => { const p = el('section', '', 'mxhud-pane'); p.dataset.etapa = String(i); p.hidden = i > 0; return p; });
@@ -163,24 +188,31 @@
     const resumo = campo(panes[0], 'Resumo (uma frase)', Object.assign(el('input'), {type: 'text', maxLength: 160}));
     const desc = campo(panes[0], 'Descrição (opcional)', Object.assign(el('textarea'), {rows: 3, maxLength: 2000}));
     const versao = campo(panes[0], 'Versão', Object.assign(el('input'), {type: 'text', value: '1.0', maxLength: 11}));
-    const modo = el('select'); for (const [v, t] of [['visual', 'Só visual (muda só as cores)'], ['total', 'Personalizar tudo (cores, fonte e cantos)']]) modo.append(Object.assign(el('option', t), {value: v})); campo(panes[0], 'Modo', modo);
+    const modo = el('select'); for (const [v, t] of [['visual', 'Só visual (muda só as cores)'], ['total', 'Personalizar tudo (cores, fontes, telas e mais)']]) modo.append(Object.assign(el('option', t), {value: v})); campo(panes[0], 'Modo', modo);
+    if (edit) { nome.value = edit.name; resumo.value = edit.summary; desc.value = edit.description || ''; versao.value = edit.version; modo.value = edit.mode; }
     let tipo = null, link = null;
     if (equipe()) {
       tipo = el('select'); for (const [v, t] of [['mod', 'Mod'], ['ferramenta', 'Ferramenta para criar mods']]) tipo.append(Object.assign(el('option', t), {value: v})); campo(panes[0], 'Tipo (equipe)', tipo);
       link = campo(panes[0], 'Link da ferramenta (https, só para ferramenta)', Object.assign(el('input'), {type: 'url', maxLength: 500, placeholder: 'https://'}));
+      if (edit) { tipo.value = edit.kind; tipo.disabled = true; link.value = edit.link || ''; }
     }
     // etapa 2: cores
     const cores = {}, grade = el('div', '', 'mxmod-grade'), css = getComputedStyle(document.documentElement);
     for (const [k, rot, v] of CAMPOS) {
-      const l = el('label', rot), i = el('input'); i.type = 'color'; const atual = css.getPropertyValue(v).trim(); i.value = COR.test(atual) ? atual : '#000000'; i.dataset.mexeu = ''; i.addEventListener('input', () => { i.dataset.mexeu = '1'; prev(); }); cores[k] = i; l.append(i); grade.append(l);
+      const l = el('label', rot), i = el('input'); i.type = 'color'; const atual = css.getPropertyValue(v).trim(); i.value = COR.test(atual) ? atual : '#000000'; i.dataset.mexeu = ''; if (edit?.theme?.[k]) { i.value = edit.theme[k]; i.dataset.mexeu = '1'; } i.addEventListener('input', () => { i.dataset.mexeu = '1'; prev(); }); cores[k] = i; l.append(i); grade.append(l);
     }
     panes[1].append(el('p', 'Mexa só nas cores que quiser mudar. As outras ficam como estão.', 'mxmod-suave'), grade);
     // etapa 3: estilo
-    const fonte = el('select'); fonte.append(Object.assign(el('option', 'Fonte do site (padrão)'), {value: ''})); for (const x of FONTES) fonte.append(Object.assign(el('option', x), {value: x}));
+    const lista = (rot, vals) => { const x = el('select'); x.append(Object.assign(el('option', rot), {value: ''})); for (const [v, t] of vals) x.append(Object.assign(el('option', t), {value: v})); return x; };
+    const fonte = lista('Fonte do site (padrão)', FONTES.map(x => [x, x])), fonteT = lista('Fonte dos títulos (padrão)', FONTES.map(x => [x, x]));
     const raio = Object.assign(el('input'), {type: 'range', min: 0, max: 24, value: 8}); raio.dataset.mexeu = ''; raio.addEventListener('input', () => { raio.dataset.mexeu = '1'; prev(); });
-    panes[2].append(el('p', 'Fonte e cantos só valem no modo "Personalizar tudo".', 'mxmod-suave')); campo(panes[2], 'Fonte', fonte); campo(panes[2], 'Arredondamento dos cantos', raio);
+    const escala = Object.assign(el('input'), {type: 'range', min: 85, max: 125, value: 100}); escala.dataset.mexeu = ''; escala.addEventListener('input', () => { escala.dataset.mexeu = '1'; prev(); });
+    panes[2].append(el('p', 'Tudo aqui só vale no modo "Personalizar tudo". O que você não mexer fica como está no site.', 'mxmod-suave'));
+    campo(panes[2], 'Fonte do site', fonte); campo(panes[2], 'Fonte dos títulos', fonteT); campo(panes[2], 'Arredondamento dos cantos', raio); campo(panes[2], 'Tamanho geral da tela (85% a 125%)', escala);
+    const sel = {}; for (const [k, rot, vals] of OPCOES) sel[k] = campo(panes[2], rot, lista(`${rot} (padrão)`, vals));
+    if (edit?.theme) { const t = edit.theme; if (t.fonte) fonte.value = t.fonte; if (t.fonte_titulo) fonteT.value = t.fonte_titulo; if (t.raio) { raio.value = t.raio; raio.dataset.mexeu = '1'; } if (t.escala) { escala.value = t.escala; escala.dataset.mexeu = '1'; } for (const [k] of OPCOES) if (t[k]) sel[k].value = t[k]; }
     // etapa 4: enviar
-    const botoes = el('div', '', 'mxmod-botoes'), test = Object.assign(el('button', 'Testar no site', 'button button-ghost'), {type: 'button'}), enviar = Object.assign(el('button', 'Enviar para análise', 'button button-primary'), {type: 'submit'}); botoes.append(test, enviar);
+    const botoes = el('div', '', 'mxmod-botoes'), test = Object.assign(el('button', 'Testar no site', 'button button-ghost'), {type: 'button'}), enviar = Object.assign(el('button', edit ? 'Salvar alterações' : (equipe() ? 'Publicar' : 'Enviar para análise'), 'button button-primary'), {type: 'submit'}); botoes.append(test, enviar);
     const aviso = el('p', '', 'auth-message'); aviso.setAttribute('role', 'status');
     panes[3].append(el('p', 'Confira a prévia ao lado. Se estiver bom, envie. Mod de membro passa pela análise da equipe; ADM e Desenvolvedor publicam direto.', 'mxmod-suave'), botoes, aviso);
     // navegação entre etapas
@@ -201,9 +233,17 @@
     demo.append(mini, cartao, el('span', 'Texto suave de exemplo para ver a cor e a fonte.')); janela.append(el('small', 'PRÉVIA AO VIVO'), demo);
     const rodape = el('div', '', 'mxhud-rodape'), aneis = el('div', '', 'mxhud-aneis'); aneis.append(anel(1), anel(2), anel(3)); rodape.append(aneis, onda());
     const estado = el('div', '', 'mxhud-estado'), trilho = el('div', '', 'mxhud-trilho'); trilho.append(barra); estado.append(status, trilho); barra.style.width = '25%';
-    const tema = () => { const t = {}; for (const [k] of CAMPOS) if (cores[k].dataset.mexeu) t[k] = cores[k].value; if (modo.value === 'total') { if (fonte.value) t.fonte = fonte.value; if (raio.dataset.mexeu) t.raio = String(raio.value); } return t; };
-    const prev = () => { const t = limpa(tema()); for (const [k, , v] of CAMPOS) demo.style.setProperty(v, t[k] || ''); demo.style.fontFamily = t.fonte || ''; demo.style.setProperty('--mx-r', (t.raio ?? 8) + 'px'); };
-    modo.addEventListener('change', prev); fonte.addEventListener('change', prev);
+    const tema = () => {
+      const t = {}; for (const [k] of CAMPOS) if (cores[k].dataset.mexeu) t[k] = cores[k].value;
+      if (modo.value === 'total') {
+        if (fonte.value) t.fonte = fonte.value; if (fonteT.value) t.fonte_titulo = fonteT.value;
+        if (raio.dataset.mexeu) t.raio = String(raio.value); if (escala.dataset.mexeu) t.escala = String(escala.value);
+        for (const [k] of OPCOES) if (sel[k].value) t[k] = sel[k].value;
+      }
+      return t;
+    };
+    const prev = () => { const t = limpa(tema()); for (const [k, , v] of CAMPOS) demo.style.setProperty(v, t[k] || ''); demo.style.fontFamily = t.fonte || ''; demo.style.setProperty('--mx-r', (t.raio ?? 8) + 'px'); cartao.firstChild.style.fontFamily = t.fonte_titulo || ''; demo.style.fontSize = t.escala ? `${13 * t.escala / 100}px` : ''; };
+    modo.addEventListener('change', prev); for (const x of [fonte, fonteT, ...Object.values(sel)]) x.addEventListener('change', prev);
     f.append(...panes, nav); cen.append(janela, rodape, estado); corpo.append(abas, el('div', '', 'mxhud-lado')); corpo.lastChild.append(cen, f);
     hud.append(topo, corpo); vai(0);
     test.addEventListener('click', () => ativa({id: 0, name: nome.value || 'Teste', theme: tema()}));
@@ -213,20 +253,23 @@
       if (resumo.value.trim().length < 10) { vai(0); status.textContent = 'RESUMO PRECISA DE 10 LETRAS'; resumo.focus(); return; }
       enviar.disabled = true; status.textContent = 'ENVIANDO....'; aviso.textContent = '';
       try {
-        await rpc('mx_mod_submit', {p_kind: tipo?.value || 'mod', p_name: nome.value, p_summary: resumo.value, p_description: desc.value, p_version: versao.value, p_mode: modo.value, p_theme: tema(), p_link: link?.value || null});
-        aviso.textContent = equipe() ? 'Publicado!' : 'Enviado! A equipe vai analisar.'; status.textContent = 'ENVIADO.... OK'; await carrega();
+        const dados = {p_name: nome.value, p_summary: resumo.value, p_description: desc.value, p_version: versao.value, p_mode: modo.value, p_theme: tema(), p_link: link?.value || null};
+        if (edit) await rpc('mx_mod_update', {p_id: edit.id, ...dados}); else await rpc('mx_mod_submit', {p_kind: tipo?.value || 'mod', ...dados});
+        aviso.textContent = edit ? (equipe() ? 'Atualizado e publicado!' : 'Atualizado! Voltou para a análise da equipe.') : (equipe() ? 'Publicado!' : 'Enviado! A equipe vai analisar.'); status.textContent = 'ENVIADO.... OK'; await carrega();
       } catch (x) { aviso.textContent = msg(x); status.textContent = 'ERRO.... TENTE DE NOVO'; } finally { enviar.disabled = false; }
     });
+    if (edit) { const cancela = Object.assign(el('button', 'Cancelar edição', 'button button-ghost'), {type: 'button'}); cancela.addEventListener('click', () => painelEnvio()); botoes.append(cancela); }
     envio.append(hud); prev();
     meus(); if (equipe()) analise();
   }
   async function meus() {
     try {
       const itens = await rpc('mx_mod_mine'); if (!itens?.length) return;
-      const caixa = el('div', '', 'mxmod-sec'); caixa.append(el('h4', 'Seus envios'));
+      const caixa = el('div', '', 'mxmod-sec'); caixa.append(el('h4', 'Meus projetos'));
       for (const m of itens) {
         const l = el('div', '', 'mxmod-linha'); l.append(el('span', `${m.name} (v${m.version})`), el('b', ESTADO[m.status] || m.status));
         if (m.note) l.append(el('small', `Equipe: ${m.note}`));
+        const ed = Object.assign(el('button', 'Editar', 'button button-ghost'), {type: 'button'}); ed.addEventListener('click', () => { painelEnvio(m); envio.scrollIntoView({behavior: 'smooth', block: 'start'}); }); l.append(ed);
         const d = Object.assign(el('button', 'Apagar', 'button button-ghost'), {type: 'button'}); d.addEventListener('click', async () => { try { await rpc('mx_mod_delete', {p_id: m.id}); carrega(); } catch { /* tenta de novo */ } }); l.append(d); caixa.append(l);
       }
       envio.append(caixa);

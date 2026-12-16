@@ -332,3 +332,14 @@ body.mx-mod-raio .button,body.mx-mod-raio .chip,body.mx-mod-raio .creature-card,
 .mxmod-envio .mxmod-sec h4{color:var(--red);letter-spacing:2px}
 @media(max-width:900px){.mxhud-lado{grid-template-columns:1fr}.mxhud-corpo{grid-template-columns:38px 1fr}.mxhud-abas button{min-height:84px;font-size:11px}}
 @media(max-width:480px){.mxhud{padding:10px}.mxhud-corpo{grid-template-columns:1fr}.mxhud-abas{grid-template-columns:repeat(4,1fr)}.mxhud-abas button{writing-mode:horizontal-tb;transform:none;min-height:0;padding:8px 2px;font-size:10px;letter-spacing:1px}}
+
+/* Mods — opções extras de "personalizar tudo" (só mudam aparência) */
+html[data-mx-ft] :is(h1,h2,h3,h4,.brand,.card-body h3,.mxhud-topo span){font-family:var(--mx-ft),Inter,Arial,sans-serif!important}
+html[data-mx-fundo=grade] body{background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:34px 34px}
+html[data-mx-fundo=pontos] body{background-image:radial-gradient(#ffffff1c 1.2px,transparent 1.4px);background-size:22px 22px}
+html[data-mx-fundo=listras] body{background-image:repeating-linear-gradient(-45deg,#ffffff08 0 10px,transparent 10px 24px)}
+html[data-mx-fundo=liso] body{background-image:none}
+@media(min-width:901px){html[data-mx-cards=compacto] .catalog-grid{grid-template-columns:repeat(4,1fr)}html[data-mx-cards=grande] .catalog-grid{grid-template-columns:repeat(2,1fr)}}
+html[data-mx-animacoes=desligada] *,html[data-mx-animacoes=desligada] *:before,html[data-mx-animacoes=desligada] *:after{animation:none!important;transition:none!important}
+html[data-mx-brilho=sem] *{text-shadow:none!important;box-shadow:none!important}html[data-mx-brilho=sem] svg{filter:none!important}
+html[data-mx-capa=sem_aneis] :is(.ui-rings,.ui-scan){display:none!important}

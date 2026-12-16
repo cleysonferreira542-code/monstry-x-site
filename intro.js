@@ -1,6 +1,7 @@
 // MONSTRY X — tela de início, no estilo de um arquivo Monarch sendo aberto. Aparece uma vez por visita.
 (() => {
   try { if (sessionStorage.getItem('mx-intro')) return; } catch { /* sem armazenamento: mostra */ }
+  try { if (JSON.parse(localStorage.getItem('mx-mod-ativo') || 'null')?.theme?.intro === 'pular') return; } catch { /* sem mod */ } // mod com "pular a abertura"
   if (location.hash.includes('access_token') || location.search.includes('code=')) return; // volta do e-mail de confirmação
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
   const many = (count, fn) => Array.from({length: count}, (_, i) => fn(i)).join('');
