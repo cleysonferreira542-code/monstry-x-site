@@ -107,6 +107,7 @@
       creatures.community = items.filter(i => i.place === 'comunidade');
       creatures.absolutos = items.filter(i => i.place === 'absoluto');
       window.mxApplyCovers?.();
+      window.mxAplicaMovidos?.();
       renderCatalog();
     } catch { /* sem conexão: o catálogo oficial continua funcionando */ }
   }
