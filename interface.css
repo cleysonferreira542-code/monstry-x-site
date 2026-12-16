@@ -365,3 +365,6 @@ html[data-mx-capa=sem_aneis] :is(.ui-rings,.ui-scan){display:none!important}
 .mxapp-breve{opacity:.55;pointer-events:none}
 .mxapp-info{font:12px ui-monospace,Consolas,monospace;color:var(--muted);margin:4px 0 0!important;min-height:14px}
 .mxapp-dica{font-size:12px!important;line-height:1.6;color:var(--muted)!important;margin:8px 0 0!important}
+
+/* Dentro do aplicativo instalado, a aba Aplicativos fica escondida */
+.mx-app a[href="#aplicativos"], .mx-app #aplicativos { display: none !important; }

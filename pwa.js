@@ -7,7 +7,13 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* sem motor: o site segue normal */ }));
   }
-  if (instalado() || /MONSTRYXApp/.test(navigator.userAgent)) document.documentElement.classList.add('mx-app');
+  // Dentro do aplicativo (janela do Windows, app do Android ou site instalado) a aba Aplicativos não faz sentido: ela some.
+  let dentroDoApp = instalado() || /MONSTRYXApp/.test(navigator.userAgent);
+  try {
+    if (/[?&]app=1(&|$)/.test(location.search)) localStorage.setItem('mx-dentro-app', '1');
+    if (localStorage.getItem('mx-dentro-app') === '1') dentroDoApp = true;
+  } catch (e) { /* sem armazenamento: vale só a detecção direta */ }
+  if (dentroDoApp) document.documentElement.classList.add('mx-app');
 
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const textoAjuda = () => ios
