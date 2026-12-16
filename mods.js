@@ -24,6 +24,22 @@
 
   // ---------- aplicar tema no site (só neste navegador; dá para voltar ao normal) ----------
   const escurece = hex => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.68).toString(16).padStart(2, '0')).join('');
+  const ABAS = [['official', 'Oficial'], ['unofficial', 'Não oficial'], ['community', 'Comunidade'], ['absolutos', 'Absolutos'], ['armas', 'Armas dos humanos'], ['circulo', 'Círculo de Fogo'], ['gamera', 'Gamera'], ['monarch', 'Monarch'], ['monsterverse', 'Monsterverse'], ['hq', 'Quadrinhos de Godzilla']];
+  const ID_FICHA = /^(MX|NO|COM)-\d{1,6}$/;
+  function limpaFichas(f) { // só passa o que é seguro (o servidor confere de novo)
+    if (!f || typeof f !== 'object') return null;
+    const out = {escopo: f.escopo === 'marcadas' ? 'marcadas' : 'todas', ids: [], abas: [], por: {}};
+    if (Array.isArray(f.ids)) out.ids = [...new Set(f.ids.filter(x => typeof x === 'string' && ID_FICHA.test(x)))].slice(0, 300);
+    if (Array.isArray(f.abas)) out.abas = f.abas.filter(x => ABAS.some(a => a[0] === x));
+    if (f.por && typeof f.por === 'object') for (const [id, o] of Object.entries(f.por).slice(0, 300)) {
+      if (!ID_FICHA.test(id) || !o || typeof o !== 'object') continue;
+      const e = {}; for (const k of ['destaque', 'fundo', 'texto']) if (COR.test(o[k] || '')) e[k] = o[k];
+      if (FONTES.includes(o.fonte)) e.fonte = o.fonte;
+      if (/^\d{1,2}$/.test(String(o.raio ?? '')) && +o.raio <= 24) e.raio = String(o.raio);
+      if (Object.keys(e).length) out.por[id] = e;
+    }
+    return out;
+  }
   function limpa(tema) {
     const out = {}; if (!tema || typeof tema !== 'object') return out;
     for (const [k] of CAMPOS) if (COR.test(tema[k] || '')) out[k] = tema[k];
@@ -31,10 +47,50 @@
     if (FONTES.includes(tema.fonte_titulo)) out.fonte_titulo = tema.fonte_titulo;
     if (/^\d{2,3}$/.test(String(tema.escala ?? '')) && +tema.escala >= 85 && +tema.escala <= 125) out.escala = String(tema.escala);
     for (const [k, , vals] of OPCOES) if (vals.some(([v]) => v === tema[k])) out[k] = tema[k];
+    const fi = limpaFichas(tema.fichas); if (fi && (fi.escopo === 'marcadas' || fi.ids.length || fi.abas.length || Object.keys(fi.por).length)) out.fichas = fi;
     if (/^\d{1,2}$/.test(String(tema.raio ?? '')) && +tema.raio <= 24) out.raio = String(tema.raio);
     return out;
   }
+  // ---------- estilo por ficha (cards do catálogo e ficha aberta) ----------
+  let obsF = [], fichasAtivas = null, baseF = null;
+  function estilizaEl(no, base, por) { // aplica cores/fonte/cantos só neste elemento
+    if (!no.dataset.mxf) no.dataset.mxf = no.getAttribute('style') || '-';
+    const st = no.style, t = {...(base || {}), ...(por || {})};
+    const mapa = {painel: 'background', texto: 'color', linha: 'borderColor'};
+    for (const [k, , v] of CAMPOS) if (t[k]) st.setProperty(v, t[k]);
+    if (t.painel) st.background = t.painel; if (t.texto) st.color = t.texto; if (t.linha) st.borderColor = t.linha;
+    if (por?.fundo) st.background = por.fundo; if (por?.texto) st.color = por.texto;
+    if (t.destaque) { st.setProperty('--red', t.destaque); st.setProperty('--red2', escurece(t.destaque)); st.borderColor = t.destaque; }
+    if (t.fonte) st.fontFamily = `'${t.fonte}', Inter, Arial, sans-serif`;
+    if (t.raio) st.borderRadius = `${t.raio}px`;
+    void mapa;
+  }
+  function soltaEl(no) { if (no.dataset.mxf === undefined) return; const o = no.dataset.mxf; o === '-' ? no.removeAttribute('style') : no.setAttribute('style', o); delete no.dataset.mxf; }
+  function abasDe(id) { try { return Object.keys(creatures).filter(a => creatures[a].some(c => c.id === id)); } catch { return []; } }
+  function pintaFichas() {
+    const f = fichasAtivas; if (!f) return;
+    const trata = (no, id) => {
+      if (!id) return; const marcada = f.ids.includes(id) || abasDe(id).some(a => f.abas.includes(a));
+      const base = f.escopo === 'marcadas' ? (marcada ? baseF : null) : null, por = f.por[id];
+      if (base || por) estilizaEl(no, base, por); else soltaEl(no);
+    };
+    document.querySelectorAll('#catalogGrid .creature-card').forEach(c => trata(c, c.querySelector('[data-creature]')?.dataset.creature));
+    const painel = document.querySelector('#detailModal .detail-panel'), reg = document.getElementById('detailRecord')?.textContent.match(/REGISTRO\s+((?:MX|NO|COM)-\d+)/);
+    if (painel) { if (reg && !document.getElementById('detailModal').hidden) trata(painel, reg[1]); else soltaEl(painel); }
+  }
+  function ligaFichas(f, base) {
+    fichasAtivas = f; baseF = base; pintaFichas();
+    const alvo = (no, op) => { if (!no) return; const o = new MutationObserver(() => pintaFichas()); o.observe(no, op); obsF.push(o); };
+    alvo(document.getElementById('catalogGrid'), {childList: true});
+    alvo(document.getElementById('detailRecord'), {childList: true, characterData: true, subtree: true});
+    alvo(document.getElementById('detailModal'), {attributes: true, attributeFilter: ['hidden']});
+  }
+  function desligaFichas() {
+    obsF.forEach(o => o.disconnect()); obsF = []; fichasAtivas = null; baseF = null;
+    document.querySelectorAll('[data-mxf]').forEach(soltaEl);
+  }
   function tira() {
+    desligaFichas();
     const raiz = document.documentElement;
     for (const [, , v] of CAMPOS) raiz.style.removeProperty(v);
     raiz.style.removeProperty('--red2'); raiz.style.removeProperty('--mx-fonte'); raiz.style.removeProperty('--mx-raio');
@@ -44,11 +100,15 @@
   }
   function aplica(tema) {
     tira(); const t = limpa(tema), raiz = document.documentElement;
-    for (const [k, , v] of CAMPOS) if (t[k]) raiz.style.setProperty(v, t[k]);
-    if (t.destaque) raiz.style.setProperty('--red2', escurece(t.destaque));
-    if (t.fonte) { raiz.style.setProperty('--mx-fonte', `'${t.fonte}'`); document.body.classList.add('mx-mod-fonte'); }
-    if (t.raio) { raiz.style.setProperty('--mx-raio', `${t.raio}px`); document.body.classList.add('mx-mod-raio'); }
-    if (t.fonte_titulo) { raiz.style.setProperty('--mx-ft', `'${t.fonte_titulo}'`); raiz.setAttribute('data-mx-ft', '1'); }
+    const soFichas = t.fichas?.escopo === 'marcadas'; // cores, fontes e cantos valem só nas fichas marcadas
+    if (!soFichas) {
+      for (const [k, , v] of CAMPOS) if (t[k]) raiz.style.setProperty(v, t[k]);
+      if (t.destaque) raiz.style.setProperty('--red2', escurece(t.destaque));
+      if (t.fonte) { raiz.style.setProperty('--mx-fonte', `'${t.fonte}'`); document.body.classList.add('mx-mod-fonte'); }
+      if (t.raio) { raiz.style.setProperty('--mx-raio', `${t.raio}px`); document.body.classList.add('mx-mod-raio'); }
+      if (t.fonte_titulo) { raiz.style.setProperty('--mx-ft', `'${t.fonte_titulo}'`); raiz.setAttribute('data-mx-ft', '1'); }
+    }
+    if (t.fichas) { const b = {}; for (const k of [...CAMPOS.map(c => c[0]), 'fonte', 'raio']) if (t[k]) b[k] = t[k]; ligaFichas(t.fichas, b); }
     if (t.escala && t.escala !== '100') document.body.style.zoom = String(+t.escala / 100);
     const attr = {fundo_estilo: 'data-mx-fundo', cards: 'data-mx-cards', animacoes: 'data-mx-animacoes', brilho: 'data-mx-brilho', capa: 'data-mx-capa'};
     for (const [k, a] of Object.entries(attr)) if (t[k]) raiz.setAttribute(a, t[k]);
@@ -176,9 +236,9 @@
   function painelEnvio(edit) {
     envio.textContent = '';
     if (!profile) { envio.append(el('p', 'Entre na sua conta para criar e enviar seus mods.', 'mxmod-suave')); return; }
-    const ETAPAS = ['DADOS', 'CORES', 'ESTILO', 'ENVIAR'];
+    const ETAPAS = ['DADOS', 'CORES', 'ESTILO', 'FICHAS', 'ENVIAR'], FIM = ETAPAS.length - 1;
     const hud = el('div', '', 'mxhud'), topo = el('div', '', 'mxhud-topo');
-    topo.append(el('span', edit ? `EDITANDO: ${edit.name}` : 'CRIADOR DE MODS'), el('small', 'MONSTRY X // ETAPA 1 DE 4'));
+    topo.append(el('span', edit ? `EDITANDO: ${edit.name}` : 'CRIADOR DE MODS'), el('small', `MONSTRY X // ETAPA 1 DE ${ETAPAS.length}`));
     const corpo = el('div', '', 'mxhud-corpo'), abas = el('div', '', 'mxhud-abas'), cen = el('div', '', 'mxhud-centro');
     const f = el('form', '', 'mxhud-form'); f.noValidate = true;
     const panes = ETAPAS.map((n, i) => { const p = el('section', '', 'mxhud-pane'); p.dataset.etapa = String(i); p.hidden = i > 0; return p; });
@@ -192,9 +252,9 @@
     if (edit) { nome.value = edit.name; resumo.value = edit.summary; desc.value = edit.description || ''; versao.value = edit.version; modo.value = edit.mode; }
     let tipo = null, link = null;
     if (equipe()) {
-      tipo = el('select'); for (const [v, t] of [['mod', 'Mod'], ['ferramenta', 'Ferramenta para criar mods']]) tipo.append(Object.assign(el('option', t), {value: v})); campo(panes[0], 'Tipo (equipe)', tipo);
+      tipo = el('select'); for (const [v, t] of [['mod', 'Mod (um visual que as pessoas baixam e usam)'], ['ferramenta', 'Ferramenta (só um link de programa externo, NÃO é um visual)']]) tipo.append(Object.assign(el('option', t), {value: v})); campo(panes[0], 'Tipo (equipe)', tipo);
       link = campo(panes[0], 'Link da ferramenta (https, só para ferramenta)', Object.assign(el('input'), {type: 'url', maxLength: 500, placeholder: 'https://'}));
-      if (edit) { tipo.value = edit.kind; tipo.disabled = true; link.value = edit.link || ''; }
+      if (edit) { tipo.value = edit.kind; link.value = edit.link || ''; }
     }
     // etapa 2: cores
     const cores = {}, grade = el('div', '', 'mxmod-grade'), css = getComputedStyle(document.documentElement);
@@ -211,18 +271,55 @@
     campo(panes[2], 'Fonte do site', fonte); campo(panes[2], 'Fonte dos títulos', fonteT); campo(panes[2], 'Arredondamento dos cantos', raio); campo(panes[2], 'Tamanho geral da tela (85% a 125%)', escala);
     const sel = {}; for (const [k, rot, vals] of OPCOES) sel[k] = campo(panes[2], rot, lista(`${rot} (padrão)`, vals));
     if (edit?.theme) { const t = edit.theme; if (t.fonte) fonte.value = t.fonte; if (t.fonte_titulo) fonteT.value = t.fonte_titulo; if (t.raio) { raio.value = t.raio; raio.dataset.mexeu = '1'; } if (t.escala) { escala.value = t.escala; escala.dataset.mexeu = '1'; } for (const [k] of OPCOES) if (t[k]) sel[k].value = t[k]; }
-    // etapa 4: enviar
+    // etapa 4: fichas (estilo de cada ficha e onde o mod vale)
+    const fs = {escopo: 'todas', ids: new Set(), abas: new Set(), por: {}};
+    if (edit?.theme?.fichas) { const f = limpaFichas(edit.theme.fichas); if (f) { fs.escopo = f.escopo; f.ids.forEach(x => fs.ids.add(x)); f.abas.forEach(x => fs.abas.add(x)); fs.por = f.por; } }
+    const lista4 = el('div', '', 'mxf-lista'), conta = el('p', '', 'mxmod-suave'), busca = Object.assign(el('input'), {type: 'search', placeholder: 'Buscar ficha pelo nome...', maxLength: 60});
+    const escopoSel = el('select'); for (const [v, t] of [['todas', 'O mod vale em todo o site (e as fichas abaixo podem ter estilo próprio)'], ['marcadas', 'O mod vale só nas fichas e abas que eu marcar (o resto do site fica normal)']]) escopoSel.append(Object.assign(el('option', t), {value: v}));
+    escopoSel.value = fs.escopo; escopoSel.addEventListener('change', () => { fs.escopo = escopoSel.value; conta4(); });
+    const abasBox = el('div', '', 'mxf-abas');
+    for (const [v, nm] of ABAS) { const l = el('label', nm, 'mxf-aba'), c = Object.assign(el('input'), {type: 'checkbox'}); c.checked = fs.abas.has(v); c.addEventListener('change', () => { c.checked ? fs.abas.add(v) : fs.abas.delete(v); conta4(); }); l.prepend(c); abasBox.append(l); }
+    const fichasTodas = () => { const seen = new Set(), out = []; try { for (const [aba, arr] of Object.entries(creatures)) for (const c of arr) if (ID_FICHA.test(c.id) && !seen.has(c.id)) { seen.add(c.id); out.push({id: c.id, nome: c.name, aba}); } } catch { /* ainda carregando */ } return out; };
+    const conta4 = () => { const n = fs.ids.size, a = fs.abas.size, p = Object.keys(fs.por).length; conta.textContent = `${n} ficha(s) marcada(s), ${a} aba(s) inteira(s), ${p} com estilo próprio.` + (fs.escopo === 'marcadas' && !n && !a ? ' Marque pelo menos uma ficha ou aba, senão o mod não aparece em lugar nenhum.' : ''); };
+    function estiloFicha(id, caixa) { // editor de estilo de uma ficha
+      caixa.textContent = ''; const por = fs.por[id] = fs.por[id] || {};
+      const amostra = el('div', '', 'mxf-amostra'); amostra.append(el('strong', 'Nome da ficha'), el('span', 'Texto de exemplo do card.'));
+      const pinta = () => { soltaEl(amostra); const l = limpaFichas({por: {[id]: por}}); if (l?.por[id]) estilizaEl(amostra, null, l.por[id]); conta4(); };
+      for (const [k, rot] of [['destaque', 'Destaque'], ['fundo', 'Fundo'], ['texto', 'Texto']]) { const l = el('label', rot), i = Object.assign(el('input'), {type: 'color', value: por[k] || '#e33b42'}); i.addEventListener('input', () => { por[k] = i.value; pinta(); }); l.append(i); caixa.append(l); }
+      const fnt = el('select'); fnt.append(Object.assign(el('option', 'Fonte (padrão)'), {value: ''})); for (const x of FONTES) fnt.append(Object.assign(el('option', x), {value: x})); fnt.value = por.fonte || ''; fnt.addEventListener('change', () => { fnt.value ? por.fonte = fnt.value : delete por.fonte; pinta(); });
+      const rd = Object.assign(el('input'), {type: 'range', min: 0, max: 24, value: por.raio ?? 8}); rd.addEventListener('input', () => { por.raio = String(rd.value); pinta(); });
+      const lf = el('label', 'Fonte'); lf.append(fnt); const lr = el('label', 'Cantos'); lr.append(rd);
+      const limpar = Object.assign(el('button', 'Limpar estilo', 'button button-ghost'), {type: 'button'}); limpar.addEventListener('click', () => { delete fs.por[id]; caixa.hidden = true; conta4(); });
+      caixa.append(lf, lr, limpar, amostra); pinta();
+    }
+    function desenhaLista() {
+      lista4.textContent = ''; const q = busca.value.trim().toLowerCase(), todas = fichasTodas();
+      if (!todas.length) { lista4.append(el('p', 'As fichas ainda estão carregando. Volte nesta etapa em instantes.', 'mxmod-suave')); return; }
+      for (const f of todas.filter(x => !q || x.nome.toLowerCase().includes(q) || x.id.toLowerCase().includes(q))) {
+        const linha = el('div', '', 'mxf-linha'), l = el('label', `${f.nome}  `), c = Object.assign(el('input'), {type: 'checkbox'}); c.checked = fs.ids.has(f.id);
+        c.addEventListener('change', () => { c.checked ? fs.ids.add(f.id) : fs.ids.delete(f.id); conta4(); }); l.prepend(c); l.append(el('small', f.id, 'mxmod-suave'));
+        const caixa = el('div', '', 'mxf-estilo'); caixa.hidden = true; const b = Object.assign(el('button', fs.por[f.id] ? 'Estilo ✓' : 'Estilo', 'button button-ghost'), {type: 'button'});
+        b.addEventListener('click', () => { if (caixa.hidden) { estiloFicha(f.id, caixa); caixa.hidden = false; b.textContent = 'Estilo ✓'; } else caixa.hidden = true; });
+        linha.append(l, b, caixa); lista4.append(linha);
+      }
+    }
+    busca.addEventListener('input', desenhaLista);
+    panes[3].append(el('p', 'Escolha onde o mod vale e dê um visual próprio a cada ficha (cards do catálogo e ficha aberta). Só vale no modo "Personalizar tudo".', 'mxmod-suave'));
+    campo(panes[3], 'Onde o mod vale', escopoSel); panes[3].append(el('h4', 'Abas inteiras'), abasBox, el('h4', 'Fichas'), busca, conta, lista4); conta4();
+    // etapa 5: enviar
     const botoes = el('div', '', 'mxmod-botoes'), test = Object.assign(el('button', 'Testar no site', 'button button-ghost'), {type: 'button'}), enviar = Object.assign(el('button', edit ? 'Salvar alterações' : (equipe() ? 'Publicar' : 'Enviar para análise'), 'button button-primary'), {type: 'submit'}); botoes.append(test, enviar);
     const aviso = el('p', '', 'auth-message'); aviso.setAttribute('role', 'status');
-    panes[3].append(el('p', 'Confira a prévia ao lado. Se estiver bom, envie. Mod de membro passa pela análise da equipe; ADM e Desenvolvedor publicam direto.', 'mxmod-suave'), botoes, aviso);
+    panes[FIM].append(el('p', 'Confira a prévia ao lado. Se estiver bom, envie. Mod de membro passa pela análise da equipe; ADM e Desenvolvedor publicam direto.', 'mxmod-suave'), botoes, aviso);
     // navegação entre etapas
     const status = el('span', 'STATUS.... OK'), barra = el('i'); let etapa = 0;
     const vai = n => {
-      etapa = Math.max(0, Math.min(3, n));
+      etapa = Math.max(0, Math.min(FIM, n));
       panes.forEach((p, i) => { p.hidden = i !== etapa; }); [...abas.children].forEach((b, i) => { b.setAttribute('aria-selected', String(i === etapa)); });
-      topo.querySelector('small').textContent = `MONSTRY X // ETAPA ${etapa + 1} DE 4`; barra.style.width = `${(etapa + 1) * 25}%`;
-      ant.hidden = etapa === 0; prox.hidden = etapa === 3;
+      topo.querySelector('small').textContent = `MONSTRY X // ETAPA ${etapa + 1} DE ${ETAPAS.length}`; barra.style.width = `${(etapa + 1) * 100 / ETAPAS.length}%`;
+      if (etapa === 3) desenhaLista();
+      ant.hidden = etapa === 0; prox.hidden = etapa === FIM;
     };
+    abas.style.setProperty('--n', ETAPAS.length);
     ETAPAS.forEach((n, i) => { const b = Object.assign(el('button', `ETAPA_${i + 1} · ${n}`), {type: 'button'}); b.setAttribute('role', 'tab'); b.addEventListener('click', () => vai(i)); abas.append(b); });
     const nav = el('div', '', 'mxhud-nav'), ant = Object.assign(el('button', '◀ Voltar', 'button button-ghost'), {type: 'button'}), prox = Object.assign(el('button', 'Avançar ▶', 'button button-primary'), {type: 'button'});
     ant.addEventListener('click', () => vai(etapa - 1)); prox.addEventListener('click', () => vai(etapa + 1)); nav.append(ant, prox);
@@ -232,10 +329,12 @@
     const cartao = el('div', '', 'mxhud-cartao'); cartao.append(el('strong', 'Godzilla'), el('span', 'Titã ancestral da espécie Titanus Gojira.'), Object.assign(el('button', 'Abrir ficha'), {type: 'button'}));
     demo.append(mini, cartao, el('span', 'Texto suave de exemplo para ver a cor e a fonte.')); janela.append(el('small', 'PRÉVIA AO VIVO'), demo);
     const rodape = el('div', '', 'mxhud-rodape'), aneis = el('div', '', 'mxhud-aneis'); aneis.append(anel(1), anel(2), anel(3)); rodape.append(aneis, onda());
-    const estado = el('div', '', 'mxhud-estado'), trilho = el('div', '', 'mxhud-trilho'); trilho.append(barra); estado.append(status, trilho); barra.style.width = '25%';
+    const estado = el('div', '', 'mxhud-estado'), trilho = el('div', '', 'mxhud-trilho'); trilho.append(barra); estado.append(status, trilho); barra.style.width = `${100 / ETAPAS.length}%`;
     const tema = () => {
       const t = {}; for (const [k] of CAMPOS) if (cores[k].dataset.mexeu) t[k] = cores[k].value;
       if (modo.value === 'total') {
+        const fi = limpaFichas({escopo: fs.escopo, ids: [...fs.ids], abas: [...fs.abas], por: fs.por});
+        if (fi && (fi.escopo === 'marcadas' || fi.ids.length || fi.abas.length || Object.keys(fi.por).length)) t.fichas = fi;
         if (fonte.value) t.fonte = fonte.value; if (fonteT.value) t.fonte_titulo = fonteT.value;
         if (raio.dataset.mexeu) t.raio = String(raio.value); if (escala.dataset.mexeu) t.escala = String(escala.value);
         for (const [k] of OPCOES) if (sel[k].value) t[k] = sel[k].value;
@@ -254,7 +353,7 @@
       enviar.disabled = true; status.textContent = 'ENVIANDO....'; aviso.textContent = '';
       try {
         const dados = {p_name: nome.value, p_summary: resumo.value, p_description: desc.value, p_version: versao.value, p_mode: modo.value, p_theme: tema(), p_link: link?.value || null};
-        if (edit) await rpc('mx_mod_update', {p_id: edit.id, ...dados}); else await rpc('mx_mod_submit', {p_kind: tipo?.value || 'mod', ...dados});
+        if (edit) await rpc('mx_mod_update', {p_id: edit.id, ...dados, p_kind: tipo?.value || null}); else await rpc('mx_mod_submit', {p_kind: tipo?.value || 'mod', ...dados});
         aviso.textContent = edit ? (equipe() ? 'Atualizado e publicado!' : 'Atualizado! Voltou para a análise da equipe.') : (equipe() ? 'Publicado!' : 'Enviado! A equipe vai analisar.'); status.textContent = 'ENVIADO.... OK'; await carrega();
       } catch (x) { aviso.textContent = msg(x); status.textContent = 'ERRO.... TENTE DE NOVO'; } finally { enviar.disabled = false; }
     });
