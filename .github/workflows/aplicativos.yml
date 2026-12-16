@@ -56,12 +56,15 @@ jobs:
       - name: Ícone, versão e ajustes
         working-directory: aplicativo/android
         run: |
+          sudo apt-get update -y
+          sudo apt-get install -y imagemagick
+          if command -v magick >/dev/null 2>&1; then IM="magick"; else IM="convert"; fi
           RES=android/app/src/main/res
           rm -rf $RES/mipmap-anydpi-v26
           for p in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $p
-            convert icon.png -resize ${2}x${2} $RES/mipmap-$1/ic_launcher.png
-            convert icon.png -resize ${2}x${2} $RES/mipmap-$1/ic_launcher_round.png
+            $IM icon.png -resize ${2}x${2} $RES/mipmap-$1/ic_launcher.png
+            $IM icon.png -resize ${2}x${2} $RES/mipmap-$1/ic_launcher_round.png
           done
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
           sed -i '/^android {/a\    lintOptions { checkReleaseBuilds false; abortOnError false }' android/app/build.gradle
