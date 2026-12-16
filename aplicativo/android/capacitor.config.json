@@ -10,5 +10,6 @@
     "errorPath": "erro.html",
     "allowNavigation": ["cleysonferreira542-code.github.io", "salyjlyedcfqxxcvpjxn.supabase.co"]
   },
-  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false }
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false, "appendUserAgent": "MONSTRYXApp/0" },
+  "plugins": { "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] } }
 }
