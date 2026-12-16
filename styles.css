@@ -292,3 +292,9 @@ button.button-ghost{background:transparent}
 /* Botão de som da tela de início */
 .mx-hud .mx-intro-sound{text-decoration:none;margin-top:6px}
 .mx-hud .level-track div{transition-timing-function:linear}
+
+/* Descrição em outros idiomas (criação de kaiju da comunidade) */
+.kaiju-traducoes{margin:12px 0;padding:10px 12px;border:1px solid rgba(255,255,255,.18);border-radius:10px}
+.kaiju-traducoes summary{cursor:pointer;font-weight:700}
+.kaiju-traducoes label{display:block;margin-top:10px}
+.kaiju-traducoes textarea{width:100%}

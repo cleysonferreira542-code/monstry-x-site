@@ -14,9 +14,14 @@
     calar();
     const vez = atual, frases = (texto.match(/[^.!?]+[.!?]*/g) || []).map(f => f.trim()).filter(Boolean);
     const escolhida = portuguesa();
+    const idioma = window.MX_LANG && window.MX_LANG !== 'pt' ? window.MX_LANG : null;
+    const codigos = { en: 'en-US', es: 'es-ES', ja: 'ja-JP', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', ko: 'ko-KR', zh: 'zh-CN' };
+    const norm = v => v.lang.toLowerCase().replace('_', '-');
+    const vozIdioma = idioma ? (voz.getVoices().filter(v => norm(v).startsWith(idioma)).sort((a, b) => (norm(b) === codigos[idioma].toLowerCase()) - (norm(a) === codigos[idioma].toLowerCase()))[0] || null) : null;
     frases.forEach((frase, i) => {
       const fala = new SpeechSynthesisUtterance(frase);
-      if (window.mxAjustaFala) window.mxAjustaFala(fala); else { fala.lang = 'pt-BR'; if (escolhida) fala.voice = escolhida; fala.rate = 1; fala.pitch = .85; }
+      if (idioma) { fala.lang = codigos[idioma]; if (vozIdioma) fala.voice = vozIdioma; fala.rate = 1; fala.pitch = 1; }
+      else if (window.mxAjustaFala) window.mxAjustaFala(fala); else { fala.lang = 'pt-BR'; if (escolhida) fala.voice = escolhida; fala.rate = 1; fala.pitch = .85; }
       if (i === frases.length - 1) fala.onend = () => { if (vez === atual) fim?.(); };
       voz.speak(fala);
     });

@@ -35,7 +35,7 @@
 
   const kaiju = window.mxKaijuFields?.();
   if (kaiju) { kaiju.box.hidden = true; $('contribImage').closest('label').before(kaiju.box); }
-  const toggleFields = () => { if (kaiju) kaiju.box.hidden = $('contribKind').value !== 'Novo kaiju'; };
+  const toggleFields = () => { if (kaiju) kaiju.box.hidden = $('contribKind').value !== 'Novo kaiju'; if ($('contribKind').value === 'Novo kaiju') $('contribContent').maxLength = 50000; };
   $('contribKind').addEventListener('change', toggleFields);
 
   // ADM e Desenvolvedor usam o mesmo formulário só para publicar kaijus, sem fila de análise.
@@ -70,7 +70,7 @@
     }
     if (select.selectedOptions[0]?.disabled) select.value = [...select.options].find(o => !o.disabled)?.value || '';
     const full = can('texto_completo');
-    $('contribContent').maxLength = full ? 4000 : 1500;
+    $('contribContent').maxLength = $('contribKind').value === 'Novo kaiju' ? 50000 : (full ? 4000 : 1500);
     $('contribLink').disabled = !full;
     $('contribLink').placeholder = full ? 'https://' : '🔒 Libera no cargo Colaborador';
     kaiju?.lock(); toggleFields();
@@ -88,7 +88,7 @@
       if (c.kind === 'Novo kaiju') return box.append(window.mxKaijuEditor(c, status, done));
       const form = el('form');
       const title = el('input'); title.value = c.title; title.minLength = 3; title.maxLength = 80; title.required = true;
-      const content = el('textarea'); content.value = c.content; content.rows = 5; content.minLength = 20; content.maxLength = 4000; content.required = true;
+      const content = el('textarea'); content.value = c.content; content.rows = 5; content.minLength = 20; content.maxLength = 50000; content.required = true;
       const save = el('button', 'Enviar de novo', 'button button-primary'); save.type = 'submit';
       form.append(title, content, save); box.append(form);
       form.addEventListener('submit', async event => {
@@ -243,11 +243,12 @@
       const file = $('contribImage').files[0];
       if (file) { upload = await window.mxUpload(client, user.id, file, 'envio'); args.p_image = upload.url; }
       ({error} = await client.rpc('submit_contribution', args));
+      if (!error && kaiju && args.p_kind === 'Novo kaiju') await window.mxSalvarTraducoes(client, null, kaiju.readTr());
     } catch (failure) { error = failure; }
     if (error && upload) await upload.remove();
     button.disabled = false;
     if (error) return say('contribMessage', message(error), 'error');
-    $('contribForm').reset(); kaiju?.reset();
+    $('contribForm').reset(); kaiju?.reset(); kaiju?.resetTr();
     say('contribMessage', profile?.role in STAFF ? 'Kaiju publicado na aba Comunidade!' : 'Enviado! Agora aguarda a análise da equipe.', 'success');
     window.mxLoadCommunity?.();
     load();

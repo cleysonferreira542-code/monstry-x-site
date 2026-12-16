@@ -192,6 +192,7 @@ const creatures = {
     }
   ],
   community: [],
+  absolutos: [],
   armas: [],
   circulo: [],
   gamera: [],
@@ -390,19 +391,20 @@ function renderCatalog() {
         <small class="art-type">${escapeHTML(item.type.toUpperCase())}</small>
       </div>
       <div class="card-body">
-        <div class="card-meta"><span>${currentCatalog === 'official' && item.rowId ? 'CRIAÇÃO DA COMUNIDADE' : {official: !item.grupos || item.grupos.includes('monsterverse') ? 'MONSTERVERSE' : item.grupos.includes('godzilla') ? 'VERSÃO DO GODZILLA' : 'TOHO', unofficial:'NÃO OFICIAL', community:'REGISTRO COMUNITÁRIO', armas:'ARMA DOS HUMANOS', circulo:'CÍRCULO DE FOGO', gamera:'UNIVERSO GAMERA', monarch:'EQUIPAMENTO DA MONARCH', hq:'QUADRINHOS DE GODZILLA', monsterverse:'MONSTERVERSE'}[currentCatalog]}</span><span>${escapeHTML(item.id)}</span></div>
+        <div class="card-meta"><span>${currentCatalog === 'official' && item.rowId ? 'CRIAÇÃO DA COMUNIDADE' : {official: !item.grupos || item.grupos.includes('monsterverse') ? 'MONSTERVERSE' : item.grupos.includes('godzilla') ? 'VERSÃO DO GODZILLA' : 'TOHO', unofficial:'NÃO OFICIAL', community:'REGISTRO COMUNITÁRIO', absolutos:'ABSOLUTO', armas:'ARMA DOS HUMANOS', circulo:'CÍRCULO DE FOGO', gamera:'UNIVERSO GAMERA', monarch:'EQUIPAMENTO DA MONARCH', hq:'QUADRINHOS DE GODZILLA', monsterverse:'MONSTERVERSE'}[currentCatalog]}</span><span>${escapeHTML(item.id)}</span></div>
         <h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description.slice(0,132))}${item.description.length > 132 ? '…' : ''}</p>
         <div class="creature-tags"><span>${escapeHTML(item.type)}</span><span>${escapeHTML(item.year)}</span></div>
         <button class="text-link detail-open" type="button" data-creature="${escapeHTML(item.id)}">Consultar ficha completa <span>↗</span></button>
       </div>
     </article>`).join('');
   catalogCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'registro encontrado' : 'registros encontrados'}`;
-  catalogContext.textContent = {official:'ARQUIVO OFICIAL', unofficial:'ARQUIVO NÃO OFICIAL', community:'ARQUIVO DA COMUNIDADE', armas:'ARQUIVO ARMA DOS HUMANOS', circulo:'ARQUIVO CÍRCULO DE FOGO', gamera:'ARQUIVO GAMERA UNIVERSO', monarch:'ARQUIVO EQUIPAMENTOS DA MONARCH', hq:'ARQUIVO QUADRINHOS DE GODZILLA', monsterverse:'ARQUIVO MONSTERVERSE'}[currentCatalog];
+  catalogContext.textContent = {official:'ARQUIVO OFICIAL', unofficial:'ARQUIVO NÃO OFICIAL', community:'ARQUIVO DA COMUNIDADE', absolutos:'ARQUIVO ABSOLUTOS', armas:'ARQUIVO ARMA DOS HUMANOS', circulo:'ARQUIVO CÍRCULO DE FOGO', gamera:'ARQUIVO GAMERA UNIVERSO', monarch:'ARQUIVO EQUIPAMENTOS DA MONARCH', hq:'ARQUIVO QUADRINHOS DE GODZILLA', monsterverse:'ARQUIVO MONSTERVERSE'}[currentCatalog];
   catalogEmpty.hidden = filtered.length !== 0;
   catalogGrid.hidden = filtered.length === 0;
   catalogNotice.textContent = currentCatalog === 'official'
     ? 'Kaijus de filmes e séries: MonsterVerse, Toho, versões do Godzilla e outras franquias. Use os botões para separar.'
     : currentCatalog === 'unofficial' ? 'Criaturas de jogos, desenhos e outros registros que não fazem parte do cânone dos filmes.'
+    : currentCatalog === 'absolutos' ? 'Os kaijus Absolutos: criações oficiais do MONSTRY X.'
     : currentCatalog === 'gamera' ? 'Gamera e todo o universo dele: filmes, séries, quadrinhos e jogos.'
     : currentCatalog === 'monarch' ? 'Equipamentos, veículos e aparelhos da Monarch, dos filmes e dos quadrinhos.'
     : currentCatalog === 'hq' ? 'Só criaturas que são dos quadrinhos Godzilla: Rulers of Earth (IDW). Quadrinhos da Marvel não entram.'
