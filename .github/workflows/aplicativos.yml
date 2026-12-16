@@ -23,7 +23,9 @@ jobs:
           node-version: 20
       - name: Instalar pacotes
         working-directory: aplicativo/windows
-        run: npm install
+        run: |
+          npm install
+          npm version 1.0.${{ github.run_number }} --no-git-tag-version
       - name: Gerar o instalador
         working-directory: aplicativo/windows
         env:
@@ -49,9 +51,21 @@ jobs:
           node-version: 20
       - name: Montar o projeto Android
         working-directory: aplicativo/android
+        env:
+          GOOGLE_SERVICES_B64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
+          # número desta versão: o site compara com o da versão mais nova para mostrar "atualização nova"
+          sed -i "s#MONSTRYXApp/0#MONSTRYXApp/${{ github.run_number }}#" capacitor.config.json
           npm install
+          # Aviso com o aplicativo fechado: só liga se a chave do Firebase foi guardada em Secrets
+          if [ -n "$GOOGLE_SERVICES_B64" ]; then npm install @capacitor/push-notifications@^6.0.0; else echo "Sem chave do Firebase: o aplicativo sai sem aviso com o app fechado."; fi
           npx cap add android
+          if [ -n "$GOOGLE_SERVICES_B64" ]; then
+            echo "$GOOGLE_SERVICES_B64" | base64 -d > android/app/google-services.json
+            if ! grep -q POST_NOTIFICATIONS android/app/src/main/AndroidManifest.xml; then
+              sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+            fi
+          fi
           npx cap sync android
       - name: Ícone, versão e ajustes
         working-directory: aplicativo/android
@@ -111,3 +125,5 @@ jobs:
           ls -la arquivos
           gh release view aplicativos >/dev/null 2>&1 || gh release create aplicativos --title "Aplicativos MONSTRY X" --notes "Instalador do Windows e aplicativo do Android do MONSTRY X. Baixe pela aba Aplicativos do site."
           gh release upload aplicativos arquivos/MONSTRY-X-Setup.exe arquivos/MONSTRY-X.apk --clobber
+          # o site lê este número para avisar os aplicativos antigos de que saiu versão nova
+          gh release edit aplicativos --notes "Instalador do Windows e aplicativo do Android do MONSTRY X. Baixe pela aba Aplicativos do site. build=${{ github.run_number }}"
