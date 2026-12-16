@@ -128,6 +128,8 @@
     try {
       const perm = await P.requestPermissions();
       if (perm.receive !== 'granted') return {ok: false, motivo: 'O celular não deixou o MONSTRY X mandar avisos. Ligue em Configurações do Android > Aplicativos > MONSTRY X > Notificações.'};
+      // canal de alta importância: faz o aviso vibrar, tocar e aparecer em cima da tela
+      try { await P.createChannel({id: 'avisos', name: 'Avisos do chat', description: 'Mensagens diretas, marcações e grupos', importance: 5, visibility: 0, sound: 'default', vibration: true, lights: true, lightColor: '#e0122a'}); } catch (e) { /* canal já existe ou aparelho antigo */ }
       if (!ligarPushCelular.ouvindo) {
         ligarPushCelular.ouvindo = true;
         P.addListener('registration', async t => { guarda('mx-push-token', t.value); try { await client?.rpc('mx_push_registrar', {p_token: t.value, p_plataforma: 'android'}); } catch (e) { /* tenta na próxima vez */ } });
