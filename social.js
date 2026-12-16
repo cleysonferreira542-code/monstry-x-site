@@ -158,18 +158,21 @@
     recording = data; recorder.start();
   }
 
+  document.addEventListener('mx:abrir-sala', e => { if (!user || !e.detail?.sala) return; tab = 'chat'; room = e.detail.sala; draw(); });
+
   function stop() { clearTimeout(timer); timer = null; stopRecording(false); }
 
   function draw() {
-    stop(); say('');
+    stop(); say(''); document.documentElement.dataset.mxSala = '';
     if (!user) { root.replaceChildren(el('p', 'Entre na sua conta para seguir pessoas, criar grupos e conversar.', 'notice')); return; }
     const tabs = el('div', '', 'catalog-tabs');
-    for (const [key, label] of [['chat','Chat'], ['pessoas','Pessoas'], ...(staff() ? [['denuncias','Denúncias']] : [])]) {
+    for (const [key, label] of [['chat','Chat'], ['pessoas','Pessoas'], ['avisos','Avisos'], ...(staff() ? [['denuncias','Denúncias']] : [])]) {
       const item = button(label, `chip${tab === key ? ' selected' : ''}`, () => { tab = key; draw(); }); item.dataset.social = key; tabs.append(item);
     }
     const body = el('div', '', 'social-body');
     root.replaceChildren(tabs, status, body);
-    if (tab === 'pessoas') people(body); else if (tab === 'denuncias' && staff()) reports(body); else chat(body);
+    if (tab === 'pessoas') people(body); else if (tab === 'avisos' && window.mxAvisosPainel) window.mxAvisosPainel(body, client); else if (tab === 'denuncias' && staff()) reports(body); else chat(body);
+    document.documentElement.dataset.mxSala = tab === 'chat' && room ? String(room) : '';
   }
 
   // ---------- Pessoas ----------
@@ -227,6 +230,7 @@
     if (!result.ok || current !== session || !side) return;
     rooms = result.data;
     if (!rooms.some(r => r.id === room)) room = rooms[0]?.id ?? null;
+    document.documentElement.dataset.mxSala = tab === 'chat' && room ? String(room) : '';
     side.replaceChildren();
     for (const [kind, title] of [['publica','SALAS'], ['grupo','GRUPOS'], ['direta','AMIGOS']]) {
       const list = rooms.filter(r => r.kind === kind);
@@ -379,7 +383,7 @@
     ({client, user, profile} = event.detail);
     drawCounts();
     if (same) return; // não apaga o que a pessoa está digitando
-    stopRecording(false); links.clear(); session += 1; room = null; shown = ''; tab = 'chat'; filter = 'todos'; search = '';
+    stopRecording(false); links.clear(); session += 1; room = null; document.documentElement.dataset.mxSala = ''; shown = ''; tab = 'chat'; filter = 'todos'; search = '';
     draw();
   });
   draw();
