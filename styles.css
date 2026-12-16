@@ -298,3 +298,23 @@ button.button-ghost{background:transparent}
 .kaiju-traducoes summary{cursor:pointer;font-weight:700}
 .kaiju-traducoes label{display:block;margin-top:10px}
 .kaiju-traducoes textarea{width:100%}
+
+/* Texto maior nos cartões e nas fichas (pedido do Crazinho: letras pequenas, principalmente nos Quadrinhos de Godzilla) */
+body .card-body p{font-size:14px;line-height:1.65}
+body .card-meta{font-size:10px}
+body .creature-tags span{font-size:11px;padding:5px 8px}
+body .text-link{font-size:12px}
+body #catalogNotice,body .notice{font-size:13px;line-height:1.6;color:#8b96a3}
+body .detail-section p,body .detail-section li{font-size:14.5px;line-height:1.75}
+body .catalog-count,body #catalogCount{font-size:12px}
+
+/* Tela de início: ponteiro girando, varredura e contador de registros */
+.hud-needle{transform-origin:200px 200px;animation:mx-spin 6s linear infinite}
+.hud-sweep{position:absolute;inset:6%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 280deg,#e33b4233 330deg,#e33b4299 360deg);animation:mx-spin 4s linear infinite;-webkit-mask:radial-gradient(circle,transparent 0 28%,#000 29%);mask:radial-gradient(circle,transparent 0 28%,#000 29%);pointer-events:none}
+.hud-rings svg{animation:ui-glow 2.6s ease-in-out infinite alternate}
+.mx-hud .hud-regs{margin:6px 0 0;display:flex;flex-direction:column;align-items:center;font:600 9px ui-monospace,Consolas,monospace;letter-spacing:.24em;color:#e3737a}
+.mx-hud .hud-regs strong{font:700 40px/1 'Barlow Condensed',Impact,sans-serif;color:#fff;letter-spacing:.04em;text-shadow:0 0 14px #e33b42aa}
+.mx-hud .mx-intro-brand{animation:hud-pulse 2.4s ease-in-out infinite alternate}
+.hud-counter{animation:hud-pulse 2s ease-in-out infinite alternate}
+@keyframes hud-pulse{from{text-shadow:0 0 0 #e33b4200}to{text-shadow:0 0 16px #e33b42cc}}
+@media(prefers-reduced-motion:reduce){.hud-needle,.hud-sweep,.hud-rings svg,.mx-hud .mx-intro-brand,.hud-counter{animation:none}}

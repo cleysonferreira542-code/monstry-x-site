@@ -17,10 +17,20 @@
     ${ring(134, 2, '', '#e33b42', '', .8)}${ring(122, 8, '2 10', '#e33b42', 'hud-spin slow')}
     ${ring(106, 3, '210 60 40 60', '#f1f3f5', 'hud-spin fast', .8)}${ring(92, 1, '', '#e33b42', '', .6)}
     <g stroke="#e33b42" stroke-width="2" opacity=".8"><path d="M200 0V22M200 378V400M0 200H22M378 200H400"/></g>
-  </svg>`));
+    <g class="hud-spin slow" opacity=".7">${many(60, i => `<path d="M200 ${i % 5 ? 10 : 6}V${i % 5 ? 16 : 20}" stroke="${i % 5 ? '#f1f3f5' : '#e33b42'}" stroke-width="${i % 5 ? 1 : 2}" transform="rotate(${i * 6} 200 200)"/>`)}</g>
+    <g class="hud-needle"><path d="M200 106L200 40" stroke="#f1f3f5" stroke-width="2.5"/><circle cx="200" cy="40" r="4" fill="#e33b42"/></g>
+  </svg><div class="hud-sweep"></div>`));
   const center = el('div', '', 'hud-center');
   const percent = el('span', '0%', 'mx-intro-percent');
-  center.append(el('p', 'MONSTRY X', 'mx-intro-brand'), el('p', 'ARQUIVO MONARCH', 'eyebrow'), percent);
+  const regs = el('p', '', 'hud-regs'); const regsNum = el('strong', '0'); regs.append(regsNum, el('span', 'REGISTROS'));
+  const totalRegs = () => { try { return typeof creatures === 'object' ? new Set(Object.values(creatures).flat().map(c => c.id)).size : 0; } catch { return 0; } };
+  let alvo = 0, contagem = null;
+  function contar(para) { // número de registros subindo, como um contador de verdade
+    clearInterval(contagem); const ini = Number(regsNum.textContent) || 0;
+    if (fast || !para) { regsNum.textContent = para; return; }
+    let t = 0; contagem = setInterval(() => { t += 1; regsNum.textContent = Math.round(ini + (para - ini) * Math.min(1, t / 20)); if (t >= 20) clearInterval(contagem); }, 40);
+  }
+  center.append(el('p', 'MONSTRY X', 'mx-intro-brand'), el('p', 'ARQUIVO MONARCH', 'eyebrow'), percent, regs);
   core.append(center);
 
   // Painel esquerdo: ícones e barras.
@@ -41,7 +51,7 @@
 
   const top = deco('hud-frame hud-top', '<i></i><b></b><i></i>');
   const bottom = deco('hud-frame hud-bottom', '<i></i><b></b><i></i>');
-  const counter = deco('hud-counter', `<strong>MX</strong><small>SISTEMA 01</small>`);
+  const counter = deco('hud-counter', `<strong>${totalRegs() || 'MX'}</strong><small>REGISTROS</small>`);
 
   const track = el('div', '', 'level-track'); const bar = el('div'); track.append(bar);
   const status = el('p', 'ACESSO RESTRITO', 'mx-intro-status');
@@ -53,7 +63,7 @@
   screen.append(top, counter, stage, foot, bottom);
   document.body.append(screen); document.body.classList.add('modal-open');
 
-  const lines = ['Iniciando o sistema...', 'Conectando ao arquivo...', 'Verificando credenciais...', 'Carregando registros de Titãs...', 'Calibrando sensores sísmicos...', 'Arquivo pronto.'];
+  const lines = ['Iniciando o sistema...', 'Conectando ao arquivo...', 'Verificando credenciais...', 'Carregando os registros...', 'Calibrando sensores sísmicos...', 'Arquivo pronto.'];
   const fast = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pace = 1300; // tempo de cada etapa do carregamento, em milésimos de segundo
 
@@ -97,6 +107,7 @@
 
   let step = 0, timer = null, started = false;
   function next() {
+    alvo = totalRegs(); const cn = screen.querySelector('.hud-counter strong'); if (cn && alvo) cn.textContent = alvo; contar(Math.round(alvo * (step + 1) / lines.length));
     log.append(el('li', `> ${lines[step]}`));
     stepSound(step);
     step += 1; bar.style.width = `${100 * step / lines.length}%`; percent.textContent = `${Math.round(100 * step / lines.length)}%`;
