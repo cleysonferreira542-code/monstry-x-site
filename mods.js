@@ -157,10 +157,10 @@
   function avisoApp(mod) {
     const {caixa, fecha} = janela('Antes de baixar');
     caixa.append(el('p', 'Este mod muda o visual do MONSTRY X. Você pode usar agora mesmo, no site ou no aplicativo instalado, ou baixar o arquivo e usar depois com o botão "Usar mod baixado".'),
-      el('p', 'Ainda não tem o aplicativo? Instale pelo botão abaixo, direto do site.', 'mxmod-suave'));
-    const linha = el('div', '', 'mxmod-botoes'), ok = el('button', 'Baixar o arquivo', 'button button-primary'), teste = el('button', 'Usar agora', 'button button-ghost'), inst = el('button', 'Instalar aplicativo', 'button button-ghost'), nao = el('button', 'Cancelar', 'button button-ghost');
+      el('p', 'Ainda não tem o aplicativo? Veja a aba Aplicativos, direto do site.', 'mxmod-suave'));
+    const linha = el('div', '', 'mxmod-botoes'), ok = el('button', 'Baixar o arquivo', 'button button-primary'), teste = el('button', 'Usar agora', 'button button-ghost'), inst = el('button', 'Ver aplicativos', 'button button-ghost'), nao = el('button', 'Cancelar', 'button button-ghost');
     for (const b of [ok, teste, inst, nao]) b.type = 'button';
-    inst.addEventListener('click', () => { window.mxInstalarApp?.(); });
+    inst.addEventListener('click', () => { document.querySelectorAll('.mxmod-fundo').forEach(n => n.remove()); window.mxInstalarApp?.(); });
     const tudo = () => document.querySelectorAll('.mxmod-fundo').forEach(n => n.remove());
     ok.addEventListener('click', () => { baixa(mod); tudo(); }); teste.addEventListener('click', () => { ativa(mod); tudo(); }); nao.addEventListener('click', fecha);
     linha.append(ok, teste, inst, nao); caixa.append(linha);

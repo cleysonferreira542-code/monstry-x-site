@@ -354,9 +354,14 @@ html[data-mx-capa=sem_aneis] :is(.ui-rings,.ui-scan){display:none!important}
 @media(max-width:480px){.mxhud-abas{grid-template-columns:repeat(var(--n,4),1fr)!important}}
 
 /* Aplicativo instalável */
-.mxapp{margin-top:14px}.mxapp-linha{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+.mxapp-linha{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
 .mxapp-ok{color:#8fe0a4;font-size:13px}.mxapp-ajuda{font-size:12px;color:var(--muted);flex-basis:100%}.mxapp-ajuda[hidden],.mxapp-ok[hidden]{display:none}
-.mxapp-topo{margin:0 8px;padding:6px 10px;white-space:nowrap;background:transparent;color:var(--text);border:1px solid var(--red);font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-.mxapp-topo[hidden]{display:none}
-@media(max-width:760px){.mxapp-topo{display:none}}
-html.mx-app .mxapp-topo{display:none}
+
+
+
+/* Aba Aplicativos */
+.mxapps .download-card{display:flex;flex-direction:column;gap:6px}.mxapps .download-card>p:not(.eyebrow){margin-bottom:8px;font-size:13px}
+.mxapps .mxapp-baixar{align-self:flex-start;text-decoration:none}
+.mxapp-breve{opacity:.55;pointer-events:none}
+.mxapp-info{font:12px ui-monospace,Consolas,monospace;color:var(--muted);margin:4px 0 0!important;min-height:14px}
+.mxapp-dica{font-size:12px!important;line-height:1.6;color:var(--muted)!important;margin:8px 0 0!important}
