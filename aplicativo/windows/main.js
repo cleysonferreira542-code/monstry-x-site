@@ -31,6 +31,13 @@ function criaJanela() {
   janela.webContents.on('will-navigate', (evento, url) => { if (url.startsWith('file:')) return; if (!PERMITIDOS.some(o => url.startsWith(o))) { evento.preventDefault(); fora(url); } });
   janela.webContents.on('did-fail-load', (_e, codigo, _d, url, principal) => { if (principal && codigo !== -3 && url.startsWith('http')) abreOffline(); });
 
+  // F11 liga e desliga a tela cheia (preenche a tela toda). Esc também sai da tela cheia.
+  janela.webContents.on('before-input-event', (evento, tecla) => {
+    if (tecla.type !== 'keyDown') return;
+    if (tecla.key === 'F11') { evento.preventDefault(); janela.setFullScreen(!janela.isFullScreen()); }
+    else if (tecla.key === 'Escape' && janela.isFullScreen()) { evento.preventDefault(); janela.setFullScreen(false); }
+  });
+
   janela.loadURL(SITE);
   janela.on('closed', () => { janela = null; });
 }
