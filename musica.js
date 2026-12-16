@@ -398,6 +398,8 @@
     client = event.detail.client; staff = ['ADM', 'Desenvolvedor'].includes(event.detail.profile?.role);
     refaz(); carregaTrocas();
   });
+  // Nos aplicativos o som pode começar sem toque: tenta acordar ao abrir e quando a conta carrega (se o aparelho barrar, o primeiro toque liga).
+  if (/MONSTRYXApp/.test(navigator.userAgent)) { setTimeout(acorda, 300); setTimeout(acorda, 2500); document.addEventListener('mx:profile', () => setTimeout(acorda, 600)); }
   window.mxSilenciar = segundos => { caladoAte = Date.now() + segundos * 1000; atualiza(); };
   window.mxMusica = () => ({ligada, manual, faixa: FAIXAS[faixa].id, tocando: deveTocar() && (urlDe(FAIXAS[faixa]) ? !arq.paused : !!ctx && ctx.state === 'running')});
   atualiza();

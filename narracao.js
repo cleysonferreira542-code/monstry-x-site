@@ -1,15 +1,45 @@
 // MONSTRY X — ouvir a ficha: voz de IA (do aparelho) ou dublagem gravada pela comunidade.
 (() => {
   const voz = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+  // No aplicativo do Android a voz do navegador costuma ficar muda: lá usamos a voz do próprio Android (plugin nativo).
+  const nativa = () => (window.Capacitor?.isNativePlatform?.() ? window.Capacitor?.Plugins?.TextToSpeech : null) || null;
   let atual = 0, botao = null, player = null;
   const portuguesa = () => { const list = voz.getVoices().filter(v => /^pt([-_]|$)/i.test(v.lang)); return list.find(v => /br/i.test(v.lang)) || list[0] || null; };
   function calar() {
     atual += 1; voz?.cancel();
+    try { nativa()?.stop?.(); window.mxSilenciar?.(0); } catch { /* ignora */ }
     if (player) { player.pause(); player = null; }
     if (botao) { botao.textContent = '▶ Ouvir ficha'; botao.classList.remove('falando'); }
   }
   // Fala frase por frase: alguns navegadores cortam textos compridos.
+  function falarNativo(T, texto, fim) {
+    calar();
+    const vez = atual, idioma = window.MX_LANG && window.MX_LANG !== 'pt' ? window.MX_LANG : null;
+    const codigos = { en: 'en-US', es: 'es-ES', ja: 'ja-JP', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', ko: 'ko-KR', zh: 'zh-CN' };
+    const lang = idioma ? codigos[idioma] : 'pt-BR';
+    // pedaços de até ~300 letras, sempre terminando em frase, para a voz não engasgar
+    const pedacos = []; let corrente = '';
+    for (const f of (texto.match(/[^.!?]+[.!?]*/g) || []).map(x => x.trim()).filter(Boolean)) {
+      if ((corrente + ' ' + f).length > 300 && corrente) { pedacos.push(corrente); corrente = f; } else corrente = corrente ? `${corrente} ${f}` : f;
+    }
+    if (corrente) pedacos.push(corrente);
+    window.mxSilenciar?.(Math.ceil(texto.length / 11) + 5); // a música do site espera a fala terminar
+    (async () => {
+      try {
+        for (const parte of pedacos) { if (vez !== atual) return; await T.speak({ text: parte, lang, rate: 1, pitch: 1, volume: 1, queueStrategy: 0 }); }
+        if (vez === atual) { window.mxSilenciar?.(0); fim?.(); }
+      } catch {
+        if (vez !== atual) return;
+        window.mxSilenciar?.(0); fim?.();
+        const aviso = document.getElementById('voiceMessage');
+        if (aviso) aviso.textContent = 'O Android não tem voz instalada para esse idioma. Em Configurações > Idioma > Saída de texto para voz dá para instalar.';
+      }
+    })();
+    return true;
+  }
   function falar(texto, fim) {
+    const T = nativa();
+    if (T) return falarNativo(T, texto, fim);
     if (!voz) return false;
     calar();
     const vez = atual, frases = (texto.match(/[^.!?]+[.!?]*/g) || []).map(f => f.trim()).filter(Boolean);
@@ -93,7 +123,7 @@
     say('');
     const dub = dubs.find(d => String(d.id) === select.value);
     if (dub) { tocar(dub.path); return; }
-    if (!voz) { say('Esse navegador não tem voz de IA para narrar.'); return; }
+    if (!voz && !nativa()) { say('Esse navegador não tem voz de IA para narrar.'); return; }
     falar(textoDaFicha(), calar);
     botao.textContent = '■ Parar'; botao.classList.add('falando');
   });
