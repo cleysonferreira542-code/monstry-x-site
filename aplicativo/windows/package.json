@@ -13,7 +13,7 @@
     "productName": "MONSTRY X",
     "artifactName": "MONSTRY-X-Setup.${ext}",
     "directories": { "output": "dist" },
-    "files": ["main.js", "offline.html", "package.json"],
+    "files": ["main.js", "preload.js", "offline.html", "package.json", "build/icon.png"],
     "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
     "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "MONSTRY X", "language": "1046" }
   }
