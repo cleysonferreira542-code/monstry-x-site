@@ -182,7 +182,7 @@
     // etapa 4: enviar
     const botoes = el('div', '', 'mxmod-botoes'), test = Object.assign(el('button', 'Testar no site', 'button button-ghost'), {type: 'button'}), enviar = Object.assign(el('button', 'Enviar para análise', 'button button-primary'), {type: 'submit'}); botoes.append(test, enviar);
     const aviso = el('p', '', 'auth-message'); aviso.setAttribute('role', 'status');
-    panes[3].append(el('p', 'Confira a prévia ao lado. Se estiver bom, envie. A equipe vai analisar antes de publicar.', 'mxmod-suave'), botoes, aviso);
+    panes[3].append(el('p', 'Confira a prévia ao lado. Se estiver bom, envie. Mod de membro passa pela análise da equipe; ADM e Desenvolvedor publicam direto.', 'mxmod-suave'), botoes, aviso);
     // navegação entre etapas
     const status = el('span', 'STATUS.... OK'), barra = el('i'); let etapa = 0;
     const vai = n => {
@@ -214,7 +214,7 @@
       enviar.disabled = true; status.textContent = 'ENVIANDO....'; aviso.textContent = '';
       try {
         await rpc('mx_mod_submit', {p_kind: tipo?.value || 'mod', p_name: nome.value, p_summary: resumo.value, p_description: desc.value, p_version: versao.value, p_mode: modo.value, p_theme: tema(), p_link: link?.value || null});
-        aviso.textContent = profile.role === 'Desenvolvedor' ? 'Publicado!' : 'Enviado! A equipe vai analisar.'; status.textContent = 'ENVIADO.... OK'; await carrega();
+        aviso.textContent = equipe() ? 'Publicado!' : 'Enviado! A equipe vai analisar.'; status.textContent = 'ENVIADO.... OK'; await carrega();
       } catch (x) { aviso.textContent = msg(x); status.textContent = 'ERRO.... TENTE DE NOVO'; } finally { enviar.disabled = false; }
     });
     envio.append(hud); prev();
