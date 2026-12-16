@@ -130,49 +130,94 @@
       c.append(el('span', `por ${m.creator}  ·  ${estrelas(m.rating)}  ·  ${m.downloads} ⬇`, 'mxmod-meta'));
       c.addEventListener('click', () => detalhe(m)); topo.append(c);
     }
-    painelEnvio();
+    if (aba === 'ferramenta') painelEnvio(); else envio.textContent = ''; // criar e enviar mods fica na aba de ferramentas; a aba Mods só mostra os mods publicados
   }
 
   // ---------- criar e enviar mod, meus envios e análise ----------
   let envio = null;
+  // ---------- Criador de mods no estilo HUD (4 etapas) ----------
+  const NS = 'http://www.w3.org/2000/svg';
+  function anel(tipo) { // enfeites circulares do painel
+    const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('class', 'mxhud-anel'); s.setAttribute('aria-hidden', 'true');
+    const c = (r, extra) => { const x = document.createElementNS(NS, 'circle'); x.setAttribute('cx', 50); x.setAttribute('cy', 50); x.setAttribute('r', r); x.setAttribute('fill', 'none'); x.setAttribute('stroke', 'currentColor'); for (const [k, v] of Object.entries(extra)) x.setAttribute(k, v); s.append(x); };
+    c(44, {'stroke-width': 2, 'stroke-dasharray': tipo === 1 ? '70 206' : tipo === 2 ? '3 6' : '150 126', transform: 'rotate(-90 50 50)'}); c(30, {'stroke-width': 1.5, opacity: .7}); c(4, {'stroke-width': 2});
+    return s;
+  }
+  function onda() {
+    const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 120 50'); s.setAttribute('class', 'mxhud-onda'); s.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(NS, 'polyline'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', 1.6);
+    p.setAttribute('points', Array.from({length: 40}, (_, i) => `${i * 3},${25 + Math.sin(i * .9) * Math.sin(i * .21) * 20}`).join(' ')); s.append(p); return s;
+  }
   function painelEnvio() {
     envio.textContent = '';
     if (!profile) { envio.append(el('p', 'Entre na sua conta para criar e enviar seus mods.', 'mxmod-suave')); return; }
-    const det = el('details', '', 'mxmod-form'); det.append(el('summary', 'Criar e enviar um mod'));
-    const f = el('form', '', 'account-form'), campo = (rot, no) => { const l = el('label', rot); l.append(no); f.append(l); return no; };
-    const nome = campo('Nome do mod', Object.assign(el('input'), {type: 'text', required: true, minLength: 3, maxLength: 60}));
-    const resumo = campo('Resumo (uma frase)', Object.assign(el('input'), {type: 'text', required: true, minLength: 10, maxLength: 160}));
-    const desc = campo('Descrição (opcional)', Object.assign(el('textarea'), {rows: 3, maxLength: 2000}));
-    const versao = campo('Versão', Object.assign(el('input'), {type: 'text', value: '1.0', maxLength: 11}));
-    const modo = el('select'); for (const [v, t] of [['visual', 'Só visual (muda só as cores)'], ['total', 'Personalizar tudo (cores, fonte e cantos)']]) modo.append(Object.assign(el('option', t), {value: v})); campo('Modo', modo);
+    const ETAPAS = ['DADOS', 'CORES', 'ESTILO', 'ENVIAR'];
+    const hud = el('div', '', 'mxhud'), topo = el('div', '', 'mxhud-topo');
+    topo.append(el('span', 'CRIADOR DE MODS'), el('small', 'MONSTRY X // ETAPA 1 DE 4'));
+    const corpo = el('div', '', 'mxhud-corpo'), abas = el('div', '', 'mxhud-abas'), cen = el('div', '', 'mxhud-centro');
+    const f = el('form', '', 'mxhud-form'); f.noValidate = true;
+    const panes = ETAPAS.map((n, i) => { const p = el('section', '', 'mxhud-pane'); p.dataset.etapa = String(i); p.hidden = i > 0; return p; });
+    const campo = (pane, rot, no) => { const l = el('label', rot); l.append(no); pane.append(l); return no; };
+    // etapa 1: dados
+    const nome = campo(panes[0], 'Nome do mod', Object.assign(el('input'), {type: 'text', maxLength: 60}));
+    const resumo = campo(panes[0], 'Resumo (uma frase)', Object.assign(el('input'), {type: 'text', maxLength: 160}));
+    const desc = campo(panes[0], 'Descrição (opcional)', Object.assign(el('textarea'), {rows: 3, maxLength: 2000}));
+    const versao = campo(panes[0], 'Versão', Object.assign(el('input'), {type: 'text', value: '1.0', maxLength: 11}));
+    const modo = el('select'); for (const [v, t] of [['visual', 'Só visual (muda só as cores)'], ['total', 'Personalizar tudo (cores, fonte e cantos)']]) modo.append(Object.assign(el('option', t), {value: v})); campo(panes[0], 'Modo', modo);
     let tipo = null, link = null;
     if (equipe()) {
-      tipo = el('select'); for (const [v, t] of [['mod', 'Mod'], ['ferramenta', 'Ferramenta para criar mods']]) tipo.append(Object.assign(el('option', t), {value: v})); campo('Tipo (equipe)', tipo);
-      link = campo('Link da ferramenta (https, só para ferramenta)', Object.assign(el('input'), {type: 'url', maxLength: 500, placeholder: 'https://'}));
+      tipo = el('select'); for (const [v, t] of [['mod', 'Mod'], ['ferramenta', 'Ferramenta para criar mods']]) tipo.append(Object.assign(el('option', t), {value: v})); campo(panes[0], 'Tipo (equipe)', tipo);
+      link = campo(panes[0], 'Link da ferramenta (https, só para ferramenta)', Object.assign(el('input'), {type: 'url', maxLength: 500, placeholder: 'https://'}));
     }
+    // etapa 2: cores
     const cores = {}, grade = el('div', '', 'mxmod-grade'), css = getComputedStyle(document.documentElement);
     for (const [k, rot, v] of CAMPOS) {
       const l = el('label', rot), i = el('input'); i.type = 'color'; const atual = css.getPropertyValue(v).trim(); i.value = COR.test(atual) ? atual : '#000000'; i.dataset.mexeu = ''; i.addEventListener('input', () => { i.dataset.mexeu = '1'; prev(); }); cores[k] = i; l.append(i); grade.append(l);
     }
+    panes[1].append(el('p', 'Mexa só nas cores que quiser mudar. As outras ficam como estão.', 'mxmod-suave'), grade);
+    // etapa 3: estilo
     const fonte = el('select'); fonte.append(Object.assign(el('option', 'Fonte do site (padrão)'), {value: ''})); for (const x of FONTES) fonte.append(Object.assign(el('option', x), {value: x}));
     const raio = Object.assign(el('input'), {type: 'range', min: 0, max: 24, value: 8}); raio.dataset.mexeu = ''; raio.addEventListener('input', () => { raio.dataset.mexeu = '1'; prev(); });
-    const lf = el('label', 'Fonte'); lf.append(fonte); const lr = el('label', 'Arredondamento dos cantos'); lr.append(raio);
-    f.append(el('p', 'Cores do tema (só as que você mexer entram no mod):', 'mxmod-suave'), grade, lf, lr);
-    const demo = el('div', '', 'mxmod-demo'); demo.append(el('strong', 'Prévia'), el('span', 'Assim ficam painéis, texto e destaque.'), Object.assign(el('button', 'Botão de destaque'), {type: 'button'})); f.append(demo);
+    panes[2].append(el('p', 'Fonte e cantos só valem no modo "Personalizar tudo".', 'mxmod-suave')); campo(panes[2], 'Fonte', fonte); campo(panes[2], 'Arredondamento dos cantos', raio);
+    // etapa 4: enviar
+    const botoes = el('div', '', 'mxmod-botoes'), test = Object.assign(el('button', 'Testar no site', 'button button-ghost'), {type: 'button'}), enviar = Object.assign(el('button', 'Enviar para análise', 'button button-primary'), {type: 'submit'}); botoes.append(test, enviar);
+    const aviso = el('p', '', 'auth-message'); aviso.setAttribute('role', 'status');
+    panes[3].append(el('p', 'Confira a prévia ao lado. Se estiver bom, envie. A equipe vai analisar antes de publicar.', 'mxmod-suave'), botoes, aviso);
+    // navegação entre etapas
+    const status = el('span', 'STATUS.... OK'), barra = el('i'); let etapa = 0;
+    const vai = n => {
+      etapa = Math.max(0, Math.min(3, n));
+      panes.forEach((p, i) => { p.hidden = i !== etapa; }); [...abas.children].forEach((b, i) => { b.setAttribute('aria-selected', String(i === etapa)); });
+      topo.querySelector('small').textContent = `MONSTRY X // ETAPA ${etapa + 1} DE 4`; barra.style.width = `${(etapa + 1) * 25}%`;
+      ant.hidden = etapa === 0; prox.hidden = etapa === 3;
+    };
+    ETAPAS.forEach((n, i) => { const b = Object.assign(el('button', `ETAPA_${i + 1} · ${n}`), {type: 'button'}); b.setAttribute('role', 'tab'); b.addEventListener('click', () => vai(i)); abas.append(b); });
+    const nav = el('div', '', 'mxhud-nav'), ant = Object.assign(el('button', '◀ Voltar', 'button button-ghost'), {type: 'button'}), prox = Object.assign(el('button', 'Avançar ▶', 'button button-primary'), {type: 'button'});
+    ant.addEventListener('click', () => vai(etapa - 1)); prox.addEventListener('click', () => vai(etapa + 1)); nav.append(ant, prox);
+    // prévia ao vivo (janela central)
+    const janela = el('div', '', 'mxhud-janela'), demo = el('div', '', 'mxmod-demo mxhud-demo');
+    const mini = el('div', '', 'mxhud-mini'); mini.append(el('b', 'MONSTRY X'), el('span', 'Início'), el('span', 'Catálogo'), el('span', 'Mods'));
+    const cartao = el('div', '', 'mxhud-cartao'); cartao.append(el('strong', 'Godzilla'), el('span', 'Titã ancestral da espécie Titanus Gojira.'), Object.assign(el('button', 'Abrir ficha'), {type: 'button'}));
+    demo.append(mini, cartao, el('span', 'Texto suave de exemplo para ver a cor e a fonte.')); janela.append(el('small', 'PRÉVIA AO VIVO'), demo);
+    const rodape = el('div', '', 'mxhud-rodape'), aneis = el('div', '', 'mxhud-aneis'); aneis.append(anel(1), anel(2), anel(3)); rodape.append(aneis, onda());
+    const estado = el('div', '', 'mxhud-estado'), trilho = el('div', '', 'mxhud-trilho'); trilho.append(barra); estado.append(status, trilho); barra.style.width = '25%';
     const tema = () => { const t = {}; for (const [k] of CAMPOS) if (cores[k].dataset.mexeu) t[k] = cores[k].value; if (modo.value === 'total') { if (fonte.value) t.fonte = fonte.value; if (raio.dataset.mexeu) t.raio = String(raio.value); } return t; };
     const prev = () => { const t = limpa(tema()); for (const [k, , v] of CAMPOS) demo.style.setProperty(v, t[k] || ''); demo.style.fontFamily = t.fonte || ''; demo.style.setProperty('--mx-r', (t.raio ?? 8) + 'px'); };
     modo.addEventListener('change', prev); fonte.addEventListener('change', prev);
-    const botoes = el('div', '', 'mxmod-botoes'), test = Object.assign(el('button', 'Testar no site', 'button button-ghost'), {type: 'button'}), enviar = Object.assign(el('button', 'Enviar para análise', 'button button-primary'), {type: 'submit'}); botoes.append(test, enviar); f.append(botoes);
-    const aviso = el('p', '', 'auth-message'); aviso.setAttribute('role', 'status'); f.append(aviso);
+    f.append(...panes, nav); cen.append(janela, rodape, estado); corpo.append(abas, el('div', '', 'mxhud-lado')); corpo.lastChild.append(cen, f);
+    hud.append(topo, corpo); vai(0);
     test.addEventListener('click', () => ativa({id: 0, name: nome.value || 'Teste', theme: tema()}));
     f.addEventListener('submit', async e => {
-      e.preventDefault(); enviar.disabled = true; aviso.textContent = 'Enviando...';
+      e.preventDefault();
+      if (nome.value.trim().length < 3) { vai(0); aviso.textContent = ''; status.textContent = 'FALTA O NOME (3 LETRAS)'; nome.focus(); return; }
+      if (resumo.value.trim().length < 10) { vai(0); status.textContent = 'RESUMO PRECISA DE 10 LETRAS'; resumo.focus(); return; }
+      enviar.disabled = true; status.textContent = 'ENVIANDO....'; aviso.textContent = '';
       try {
         await rpc('mx_mod_submit', {p_kind: tipo?.value || 'mod', p_name: nome.value, p_summary: resumo.value, p_description: desc.value, p_version: versao.value, p_mode: modo.value, p_theme: tema(), p_link: link?.value || null});
-        aviso.textContent = profile.role === 'Desenvolvedor' ? 'Publicado!' : 'Enviado! A equipe vai analisar.'; f.reset(); await carrega();
-      } catch (x) { aviso.textContent = msg(x); } finally { enviar.disabled = false; }
+        aviso.textContent = profile.role === 'Desenvolvedor' ? 'Publicado!' : 'Enviado! A equipe vai analisar.'; status.textContent = 'ENVIADO.... OK'; await carrega();
+      } catch (x) { aviso.textContent = msg(x); status.textContent = 'ERRO.... TENTE DE NOVO'; } finally { enviar.disabled = false; }
     });
-    det.append(f); envio.append(det); prev();
+    envio.append(hud); prev();
     meus(); if (equipe()) analise();
   }
   async function meus() {

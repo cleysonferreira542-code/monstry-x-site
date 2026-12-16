@@ -285,3 +285,47 @@ body.mx-mod-raio .button,body.mx-mod-raio .chip,body.mx-mod-raio .creature-card,
 .mxmod-linha input{width:100%}
 @media(max-width:760px){.mxmod-lista{grid-template-columns:1fr}}
 .mxmod-linha input,.mxmod-form input[type=text],.mxmod-form input[type=url],.mxmod-form textarea,.mxmod-form select{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:9px 10px}
+
+/* Criador de mods — painel HUD */
+.mxhud{--h-ciano:var(--red);--h-ciano2:var(--red2);--h-fundo:var(--bg);--h-painel:var(--panel);color:var(--text);background:var(--h-fundo);border:1px solid var(--h-ciano2);box-shadow:0 0 0 1px var(--line) inset,0 0 28px #e33b4222;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));padding:16px;display:grid;gap:12px;font-family:'Barlow Condensed',Inter,sans-serif}
+.mxhud-topo{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--h-ciano2);padding-bottom:10px;flex-wrap:wrap}
+.mxhud-topo span{font-size:20px;font-weight:800;letter-spacing:3px;color:var(--h-ciano)}
+.mxhud-topo small{font-size:12px;letter-spacing:2px;color:var(--muted)}
+.mxhud-corpo{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:start}
+.mxhud-abas{display:grid;gap:6px}
+.mxhud-abas button{writing-mode:vertical-rl;transform:rotate(180deg);min-height:104px;padding:8px 4px;background:var(--h-painel);color:var(--muted);border:1px solid var(--h-ciano2);cursor:pointer;font:700 12px 'Barlow Condensed',Inter,sans-serif;letter-spacing:2px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.mxhud-abas button[aria-selected=true]{background:var(--h-ciano);color:#fff;border-color:var(--h-ciano)}
+.mxhud-lado{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.mxhud-centro{display:grid;gap:10px}
+.mxhud-janela{position:relative;aspect-ratio:4/3;background:var(--h-painel);border:1px solid var(--h-ciano2);padding:14px;display:grid;align-content:start;gap:8px;overflow:hidden}
+.mxhud-janela::before,.mxhud-janela::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--h-ciano);pointer-events:none}
+.mxhud-janela::before{top:5px;left:5px;border-right:0;border-bottom:0}
+.mxhud-janela::after{bottom:5px;right:5px;border-left:0;border-top:0}
+.mxhud-janela>small{letter-spacing:3px;font-size:11px;color:var(--h-ciano)}
+.mxhud-demo{height:calc(100% - 22px);align-content:start}
+.mxhud-mini{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.mxhud-mini b{color:var(--red)}
+.mxhud-mini span{font-size:12px;color:var(--muted)}
+.mxhud-cartao{display:grid;gap:6px;padding:12px;background:var(--panel2,#171d26);border:1px solid var(--line);border-radius:var(--mx-r,8px)}
+.mxhud-cartao span{font-size:12px;color:var(--muted)}
+.mxhud-cartao button{justify-self:start}
+.mxhud-rodape{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mxhud-aneis{display:flex;gap:10px}
+.mxhud-anel{width:46px;height:46px;color:var(--h-ciano)}
+.mxhud-onda{width:96px;height:42px;color:var(--h-ciano);background:var(--h-painel);border:1px solid var(--h-ciano2);padding:4px}
+.mxhud-estado{display:grid;gap:6px;font-size:12px;letter-spacing:2px;color:var(--muted)}
+.mxhud-trilho{height:6px;background:var(--line);border:1px solid var(--h-ciano2)}
+.mxhud-trilho i{display:block;height:100%;background:var(--h-ciano);transition:width .25s}
+.mxhud-form{display:grid;gap:12px;background:var(--h-painel);border:1px solid var(--h-ciano2);padding:14px;font-family:Inter,sans-serif}
+.mxhud-pane{display:grid;gap:10px}
+.mxhud-pane[hidden]{display:none}
+.mxhud-pane label,.mxhud-form label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.mxhud-form input[type=text],.mxhud-form input[type=url],.mxhud-form textarea,.mxhud-form select{background:var(--bg);color:var(--text);border:1px solid var(--h-ciano2);padding:9px 10px;width:100%}
+.mxhud-form .mxmod-suave{color:var(--muted)}
+.mxhud-form .mxmod-grade input[type=color]{background:var(--bg);border:1px solid var(--h-ciano2)}
+.mxhud-nav{display:flex;justify-content:space-between;gap:8px}
+.mxhud-nav button[hidden]{display:none}
+.mxmod-envio .mxmod-linha{border-color:var(--red2);background:var(--panel);color:var(--text);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.mxmod-envio .mxmod-sec h4{color:var(--red);letter-spacing:2px}
+@media(max-width:900px){.mxhud-lado{grid-template-columns:1fr}.mxhud-corpo{grid-template-columns:38px 1fr}.mxhud-abas button{min-height:84px;font-size:11px}}
+@media(max-width:480px){.mxhud{padding:10px}.mxhud-corpo{grid-template-columns:1fr}.mxhud-abas{grid-template-columns:repeat(4,1fr)}.mxhud-abas button{writing-mode:horizontal-tb;transform:none;min-height:0;padding:8px 2px;font-size:10px;letter-spacing:1px}}
