@@ -371,7 +371,7 @@ html[data-mx-capa=sem_aneis] :is(.ui-rings,.ui-scan){display:none!important}
 
 /* Avisos do chat e telinha de atualização do aplicativo */
 .mx-aviso-pilha { position: fixed; top: 76px; right: 12px; z-index: 99999; display: flex; flex-direction: column; gap: 8px; width: min(340px, calc(100vw - 24px)); pointer-events: none; }
-.mx-aviso-card { pointer-events: auto; text-align: left; cursor: pointer; display: grid; gap: 2px; padding: 10px 14px; background: #0b0e14; color: #eef2f7; border: 1px solid #e23b43; border-left-width: 4px; border-radius: 4px; box-shadow: 0 6px 22px rgba(0,0,0,.55); font: inherit; }
+.mx-aviso-card { pointer-events: auto; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #0b0e14; color: #eef2f7; border: 1px solid #e23b43; border-left-width: 4px; border-radius: 4px; box-shadow: 0 6px 22px rgba(0,0,0,.55); font: inherit; }
 .mx-aviso-card strong { font-size: .95rem; letter-spacing: .02em; }
 .mx-aviso-card span { font-size: .85rem; opacity: .85; overflow-wrap: anywhere; }
 .mx-att-fundo { position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.72); }
@@ -389,3 +389,5 @@ html[data-mx-capa=sem_aneis] :is(.ui-rings,.ui-scan){display:none!important}
 .mx-avisos-opcao { display: flex; gap: 10px; align-items: center; cursor: pointer; }
 .mx-avisos-opcao input { width: 20px; height: 20px; }
 .mx-avisos-dica { opacity: .75; font-size: .9rem; }
+.mx-aviso-foto { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid #e23b43; }
+.mx-aviso-textos { display: grid; gap: 2px; min-width: 0; }

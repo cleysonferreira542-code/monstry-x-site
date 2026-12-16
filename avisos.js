@@ -16,10 +16,14 @@
 
   // ---------- caixinha de aviso dentro do site ----------
   let pilha = null;
-  function caixa(titulo, texto, onClick, longa) {
+  // Só usa foto que está na pasta pública de perfis do próprio Supabase.
+  const fotoValida = url => typeof url === 'string' && url.startsWith(`${window.MONSTRY_SUPABASE_URL}/storage/v1/object/public/perfis/`) ? url : '';
+  function caixa(titulo, texto, onClick, longa, foto) {
     if (!pilha) { pilha = el('div', '', 'mx-aviso-pilha'); pilha.setAttribute('role', 'status'); pilha.setAttribute('aria-live', 'polite'); document.body.append(pilha); }
     const item = el('button', '', 'mx-aviso-card'); item.type = 'button';
-    item.append(el('strong', titulo), el('span', texto));
+    const textos = el('div', '', 'mx-aviso-textos'); textos.append(el('strong', titulo), el('span', texto));
+    if (fotoValida(foto)) { const img = el('img', '', 'mx-aviso-foto'); img.src = foto; img.alt = ''; img.addEventListener('error', () => img.remove()); item.append(img); }
+    item.append(textos);
     const fecha = () => item.remove();
     item.addEventListener('click', () => { fecha(); if (onClick) onClick(); });
     pilha.append(item);
@@ -74,19 +78,19 @@
     if (av.tipo === 'marcacao') return `${av.autor} marcou você${av.sala_nome ? ' em ' + av.sala_nome : ''}`;
     return `${av.sala_nome || 'Grupo'} · ${av.autor}`;
   }
-  function avisar(tit, corpo, sala, id) {
+  function avisar(tit, corpo, sala, id, foto) {
     const aberta = $('socialRoot')?.offsetParent !== null && document.documentElement.dataset.mxSala === String(sala);
     const vendo = document.visibilityState === 'visible' && document.hasFocus();
     if (vendo && aberta) return; // a conversa já está na sua frente
-    if (vendo || nativo()) { caixa(tit, corpo, () => abrirSala(sala)); return; }
+    if (vendo || nativo()) { caixa(tit, corpo, () => abrirSala(sala), false, foto); return; }
     if ('Notification' in window && Notification.permission === 'granted') {
       try {
-        const n = new Notification(tit, {body: corpo, tag: `mx-${id || sala}`, icon: 'icones/icone-192.png'});
+        const n = new Notification(tit, {body: corpo, tag: `mx-${id || sala}`, icon: fotoValida(foto) || 'icones/icone-192.png'});
         n.onclick = () => { try { window.mxApp?.mostrar?.(); window.focus(); } catch (e) { /* segue */ } abrirSala(sala); n.close(); };
         return;
       } catch (e) { /* cai para a caixinha */ }
     }
-    caixa(tit, corpo, () => abrirSala(sala));
+    caixa(tit, corpo, () => abrirSala(sala), false, foto);
   }
 
   async function rodar() {
@@ -109,7 +113,7 @@
         ultimo = Math.max(ultimo, ...data.map(a => Number(a.id))); guarda(chaveUltimo(), String(ultimo));
         // Mensagens antigas (você estava fora): no celular o aviso já chegou pelo sistema; nos outros, um resumo só.
         if (antigas.length && !androidApp()) avisar('MONSTRY X', antigas.length === 1 ? '1 mensagem nova enquanto você estava fora' : `${antigas.length} mensagens novas enquanto você estava fora`, antigas.at(-1).sala, 'resumo');
-        for (const av of recentes) avisar(titulo(av), av.corpo, av.sala, av.id);
+        for (const av of recentes) avisar(titulo(av), av.corpo, av.sala, av.id, av.avatar);
       }
     } catch (e) { /* sem internet agora: tenta de novo no próximo ciclo */ }
     if (meu === ciclo) timer = setTimeout(rodar, 15000);
