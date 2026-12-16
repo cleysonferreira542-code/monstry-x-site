@@ -373,6 +373,41 @@ function habitatSection(id) {
   const art = window.mxArt?.(id);
   return art ? `<section class="detail-section habitat-art"><h3>Habitat</h3><img src="${art.url}" alt="${escapeHTML(art.title)}" width="1200" height="675"><p>${escapeHTML(art.title)}. Arte original do MONSTRY X, ilustrativa; não é imagem de filme.</p></section>` : '';
 }
+
+// Filtro por poder: fichas com "Tipo de poder" preenchido usam esse valor; as demais (a maioria dos oficiais)
+// são classificadas pelos textos da própria ficha (habilidades, descrição, perfil, capacidades).
+const MX_PADROES_PODER = {
+  'Radiação atômica': /radia[cç]|at[oô]mic|nuclear|radioativ/,
+  'Fogo e calor': /\bfogo|chama|calor|lava\b|magma|incandesc|[ií]gne|bola de fogo|\bigne/,
+  'Gelo e frio': /\bgelo|congel|criog|\bfrio|g[eé]lid|\bneve/,
+  'Eletricidade': /eletric|el[eé]tric|rel[aâ]mpago|trov[aã]o|descarga|\bchoque/,
+  'Poder mental': /telepat|telecin|ps[ií]quic|\bmental|controle da mente|ilus[aã]o|hipno/,
+  'Gravidade': /gravidade|gravitac|antigravid/,
+  'Veneno e ácido': /veneno|venenos|[aá]cido|t[oó]xic|toxina|corros/,
+  'Som e vibração': /\bsom\b|\bsons\b|s[oô]nic|sonor|ultrass|vibra[cç]|rugido|ondas? sonora|\bgrito/,
+  'Sombra e escuridão': /sombra|escurid|trevas/,
+  'Energia cósmica': /c[oó]smic|estelar|gal[aá]ctic|\bestrela/,
+  'Natureza e plantas': /\bplanta|vegeta|florest|ra[ií]z|fotoss|esporo|\bfolha|\bflor\b|\bflores\b/,
+  'Água': /[aá]gua|aqu[aá]tic|tsunami|maremoto|hidro|oce[aâ]n|\bmar\b/,
+  'Terra e rocha': /terremoto|s[ií]smic|tremor|\brocha|rochos|\bpedra|\bareia|abalo/,
+  'Vento e tempestade': /\bvento|tempestade|tornado|furac[aã]o|ciclone|atmosf[eé]ric|ventania|\bclima/,
+  'Tecnologia e máquinas': /m[aá]quina|mec[aâ]nic|rob[oô]|ciborg|cibern|tecnolog|m[ií]ssil|\blaser|artificial|biomec/,
+  'Regeneração': /regener|autocura|\bcura\b|recuper/,
+  'Força bruta': /for[cç]a/
+};
+function mxTextoPoder(item) {
+  const d = (typeof dossier !== 'undefined' && dossier[item.id]) || {};
+  const e = (typeof encyclopedia !== 'undefined' && encyclopedia[item.id]) || {};
+  return [item.poderComo, ...(item.abilities || []), item.description, item.overview, item.biology, d.profile, d.behavior, d.capabilities, e.capabilities, e.overview]
+    .filter(Boolean).join(' ').toLocaleLowerCase('pt-BR');
+}
+function mxTemPoder(item, valor) {
+  if (item.poder) return item.poder === valor;
+  const texto = mxTextoPoder(item);
+  if (valor === 'Outro') return !Object.values(MX_PADROES_PODER).some(re => re.test(texto));
+  const re = MX_PADROES_PODER[valor];
+  return !!re && re.test(texto);
+}
 function renderCatalog() {
   const term = catalogSearch.value.trim().toLocaleLowerCase('pt-BR');
   const type = typeFilter.value;
@@ -381,7 +416,7 @@ function renderCatalog() {
   const filtered = creatures[currentCatalog].filter(item => !item.sai?.includes(currentCatalog) && !(window.mxOcultos?.has(item.id) && !window.mxEhEquipe?.())).filter(item =>
     (item.name.toLocaleLowerCase('pt-BR').includes(term) || item.franchise.toLocaleLowerCase('pt-BR').includes(term) || item.description.toLocaleLowerCase('pt-BR').includes(term)) &&
     (type === 'all' || item.type === type) &&
-    (!powerFilter || powerFilter.value === 'all' || item.poder === powerFilter.value) &&
+    (!powerFilter || powerFilter.value === 'all' || mxTemPoder(item, powerFilter.value)) &&
     (currentCatalog !== 'official' || !window.mxGrupo || item.grupos?.includes(window.mxGrupo))
   );
   catalogGrid.innerHTML = filtered.map((item, index) => `

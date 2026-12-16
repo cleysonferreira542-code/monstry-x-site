@@ -169,6 +169,21 @@
         bar.append(move);
       }
     }
+    if (staff()) {
+      const dataBox = el('div', '', 'manage-bar');
+      const dataLabel = el('label', 'Data de publicação'); const dataInput = el('input'); dataInput.type = 'date'; dataInput.max = new Date().toISOString().slice(0, 10);
+      dataInput.value = new Date(row.sent_at).toLocaleDateString('sv-SE', {timeZone: 'America/Fortaleza'}); dataLabel.append(dataInput);
+      const dataSave = el('button', 'Salvar data', 'button button-ghost'); dataSave.type = 'button';
+      dataSave.addEventListener('click', async () => {
+        if (!dataInput.value) { status.textContent = 'Escolha uma data.'; return; }
+        dataSave.disabled = true;
+        const {error} = await client.rpc('definir_data_publicacao', {p_id: row.id, p_data: dataInput.value});
+        dataSave.disabled = false;
+        if (error) { status.textContent = error.message?.startsWith('MX: ') ? message(error) : `Não deu certo. Motivo: ${error.message}`; return; }
+        status.textContent = 'Data salva!'; await load(); document.dispatchEvent(new CustomEvent('mx:reload'));
+      });
+      dataBox.append(dataLabel, dataSave); box.append(dataBox);
+    }
     document.getElementById('detailExtra').prepend(box);
   }
 
