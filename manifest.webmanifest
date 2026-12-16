@@ -1,0 +1,24 @@
+{
+  "name": "MONSTRY X",
+  "short_name": "MONSTRY X",
+  "description": "Arquivo de kaijus e criaturas gigantes: catálogo, fichas, música e mods.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090b0f",
+  "theme_color": "#090b0f",
+  "categories": ["entertainment", "games"],
+  "icons": [
+    {"src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Catálogo", "url": "./?app=1#catalogo", "icons": [{"src": "icones/icone-192.png", "sizes": "192x192"}]},
+    {"name": "Mods", "url": "./?app=1#mods-site", "icons": [{"src": "icones/icone-192.png", "sizes": "192x192"}]},
+    {"name": "Música", "url": "./?app=1#musica", "icons": [{"src": "icones/icone-192.png", "sizes": "192x192"}]}
+  ]
+}

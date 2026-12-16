@@ -156,13 +156,14 @@
   }
   function avisoApp(mod) {
     const {caixa, fecha} = janela('Antes de baixar');
-    caixa.append(el('p', 'Para usar este mod você precisa ter o aplicativo MONSTRY X instalado, na versão certa (1.0 ou mais nova). O mod só funciona dentro do aplicativo.'),
-      el('p', 'O aplicativo ainda está em desenvolvimento. Se quiser, já pode guardar o arquivo do mod para quando ele sair, ou testar o visual direto aqui no site.', 'mxmod-suave'));
-    const linha = el('div', '', 'mxmod-botoes'), ok = el('button', 'Baixar mesmo assim', 'button button-primary'), teste = el('button', 'Só testar no site', 'button button-ghost'), nao = el('button', 'Cancelar', 'button button-ghost');
-    for (const b of [ok, teste, nao]) b.type = 'button';
+    caixa.append(el('p', 'Este mod muda o visual do MONSTRY X. Você pode usar agora mesmo, no site ou no aplicativo instalado, ou baixar o arquivo e usar depois com o botão "Usar mod baixado".'),
+      el('p', 'Ainda não tem o aplicativo? Instale pelo botão abaixo, direto do site.', 'mxmod-suave'));
+    const linha = el('div', '', 'mxmod-botoes'), ok = el('button', 'Baixar o arquivo', 'button button-primary'), teste = el('button', 'Usar agora', 'button button-ghost'), inst = el('button', 'Instalar aplicativo', 'button button-ghost'), nao = el('button', 'Cancelar', 'button button-ghost');
+    for (const b of [ok, teste, inst, nao]) b.type = 'button';
+    inst.addEventListener('click', () => { window.mxInstalarApp?.(); });
     const tudo = () => document.querySelectorAll('.mxmod-fundo').forEach(n => n.remove());
     ok.addEventListener('click', () => { baixa(mod); tudo(); }); teste.addEventListener('click', () => { ativa(mod); tudo(); }); nao.addEventListener('click', fecha);
-    linha.append(ok, teste, nao); caixa.append(linha);
+    linha.append(ok, teste, inst, nao); caixa.append(linha);
   }
   function detalhe(mod) {
     const {caixa} = janela(mod.name);
@@ -401,6 +402,14 @@
       const b = Object.assign(el('button', t, 'chip'), {type: 'button'}); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(v === aba)); b.addEventListener('click', () => { aba = v; for (const x of abas.children) x.setAttribute('aria-selected', String(x === b)); desenha(); }); abas.append(b);
     }
     ativo = el('div', '', 'download-notice mxmod-ativo'); ativo.hidden = true; envio = el('div', '', 'mxmod-envio');
+    const imp = Object.assign(el('input'), {type: 'file', accept: '.mxmod,application/json'}); imp.hidden = true; const impB = Object.assign(el('button', 'Usar mod baixado', 'chip'), {type: 'button'}); const impMsg = el('span', '', 'mxmod-suave');
+    impB.addEventListener('click', () => imp.click());
+    imp.addEventListener('change', async () => { // o arquivo é só um tema: passa pelo mesmo filtro de segurança
+      const f = imp.files?.[0]; imp.value = ''; if (!f) return;
+      try { if (f.size > 20000) throw new Error('grande'); const d = JSON.parse(await f.text()); const t = limpa(d?.tema); if (d?.mxmod !== 1 || !Object.keys(t).length) throw new Error('vazio'); ativa({id: 0, name: String(d.nome || 'Mod').slice(0, 60), theme: t}); impMsg.textContent = 'Mod aplicado!'; }
+      catch { impMsg.textContent = 'Esse arquivo não é um mod válido.'; }
+    });
+    abas.append(impB, imp, impMsg);
     raiz.append(abas, ativo, el('div', '', 'mxmod-lista'), envio);
     if (antigo) antigo.replaceWith(raiz); else secao.append(raiz); lista0?.remove(); barra();
   }
