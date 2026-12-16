@@ -93,7 +93,8 @@
   }
   function agenda() {
     const f = FAIXAS[faixa], tempo = 15 / f.bpm; // um passo = semicolcheia
-    while (proxima < ctx.currentTime + 0.4) {
+    const adiante = document.hidden ? 2.5 : 0.4;
+    while (proxima < ctx.currentTime + adiante) {
       const compasso = Math.floor(passo / 16) % f.acordes.length, i = passo % 16, acorde = f.acordes[compasso];
       if (i === 0) for (const midi of acorde) voz(midi, proxima, tempo * 16, 0.055, f.pad, 900);
       if (f.baixo[i] === 'x') voz(acorde[0] - 12, proxima, tempo * 1.8, 0.26, 'triangle');
@@ -278,7 +279,7 @@
   function refaz() {
     document.getElementById('trackStatus')?.remove(); desenhaLista();
     if (agora) { agora.dataset.atual = ''; }
-    arq.dataset.id = ''; atualiza();
+    atualiza();
   }
   if (player) {
     agora = el('p', '', 'player-now'); agora.id = 'playerNow';
@@ -318,7 +319,7 @@
   }
   let tocandoAntes = null, tAntes = 0;
   const tocandoDeVerdade = () => deveTocar() && (urlDe(FAIXAS[faixa]) ? !arq.paused : !!ctx && ctx.state === 'running');
-  const deveTocar = () => (manual || (ligada && !pausa)) && !document.hidden && !document.querySelector('.mx-intro') && !ocupado();
+  const deveTocar = () => (manual || (ligada && !pausa)) && !document.querySelector('.mx-intro') && !ocupado();
   function atualiza() {
     if (!FAIXAS[faixa].extra && !urlDe(FAIXAS[faixa]) && timer && passo >= LEN) { // acabou a volta da música gerada
       if (modo === 'uma') passo -= LEN; else escolher(seguinte());
@@ -326,11 +327,11 @@
     const quer = deveTocar() && !(FAIXAS[faixa].extra && !urlDe(FAIXAS[faixa])), url = urlDe(FAIXAS[faixa]);
     arq.loop = false;
     if (url) { // faixa trocada pela equipe: toca o arquivo no lugar da música gerada
-      if (arq.dataset.id !== FAIXAS[faixa].id) { arq.dataset.id = FAIXAS[faixa].id; arq.src = url; }
+      if (arq.dataset.id !== FAIXAS[faixa].id || arq.dataset.url !== url) { arq.dataset.id = FAIXAS[faixa].id; arq.dataset.url = url; arq.src = url; } // só recarrega se a faixa ou o arquivo mudou
       arq.volume = volume.value / 100;
       if (quer && arq.paused) play.call(arq).catch(() => {}); // play original: não conta como "outro som tocando"
       if (!quer && !arq.paused) arq.pause();
-    } else if (!arq.paused) { arq.pause(); arq.dataset.id = ''; }
+    } else if (!arq.paused) { arq.pause(); arq.dataset.id = ''; arq.dataset.url = ''; }
     const audible = quer && (url ? !arq.paused : !!ctx && ctx.state === 'running');
     botao.querySelector('span').textContent = ligada ? 'Música ligada' : 'Música desligada';
     botao.setAttribute('aria-pressed', String(ligada));
@@ -391,7 +392,6 @@
     }
     faixa = Math.max(0, FAIXAS.findIndex(f => f.id === atual));
     trocasProntas = true; if (retoma && !FAIXAS.some(f => f.id === retoma.id)) retoma = null;
-    arq.dataset.id = ''; // o arquivo de áudio é conferido de novo
     refaz();
   }
   document.addEventListener('mx:profile', event => {
