@@ -391,3 +391,7 @@ html[data-mx-capa=sem_aneis] :is(.ui-rings,.ui-scan){display:none!important}
 .mx-avisos-dica { opacity: .75; font-size: .9rem; }
 .mx-aviso-foto { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid #e23b43; }
 .mx-aviso-textos { display: grid; gap: 2px; min-width: 0; }
+.mx-att-prog { height: 8px; margin: 4px 0 6px; background: #1a1f29; border: 1px solid #2a3140; border-radius: 4px; overflow: hidden; }
+.mx-att-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e23b43, #ff6a70); transition: width .25s; }
+.mx-att-num { font-size: .85rem; opacity: .8; }
+.mx-att-dica { font-size: .85rem; opacity: .75; }

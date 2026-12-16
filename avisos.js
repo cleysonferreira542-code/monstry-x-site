@@ -46,19 +46,72 @@
     if (versaoAdiada === nova && Date.now() - adiado < 6 * 3600 * 1000) return;
     telaAtualizacao(nova, arquivo.browser_download_url);
   }
+  // Instala sozinho quando o aplicativo sabe fazer isso: Windows (atualizador do aplicativo) ou Android (baixa e abre o instalador).
+  const plugin = nome => window.Capacitor?.Plugins?.[nome];
+  const sabeInstalarSozinho = () => plataforma() === 'android'
+    ? Boolean(plugin('Filesystem') && plugin('FileOpener'))
+    : Boolean(window.mxApp?.atualizar);
+  const urlDoRepositorio = url => typeof url === 'string' && url.startsWith(`https://github.com/${REPO}/releases/download/`);
+
+  async function instalarNoAndroid(url, progresso) {
+    const F = plugin('Filesystem'), O = plugin('FileOpener');
+    if (!urlDoRepositorio(url)) throw new Error('endereço inválido');
+    let ouvinte = null;
+    try { ouvinte = await F.addListener('progress', p => { if (p?.contentLength > 0) progresso(Math.min(100, Math.round(p.bytes * 100 / p.contentLength))); }); } catch (e) { /* sem barra */ }
+    try {
+      try { await F.deleteFile({path: 'MONSTRY-X.apk', directory: 'CACHE'}); } catch (e) { /* ainda não existia */ }
+      await F.downloadFile({url, path: 'MONSTRY-X.apk', directory: 'CACHE', progress: true});
+      const {uri} = await F.getUri({path: 'MONSTRY-X.apk', directory: 'CACHE'});
+      await O.open({filePath: uri, contentType: 'application/vnd.android.package-archive', openWithDefault: true});
+    } finally { try { ouvinte?.remove(); } catch (e) { /* ignora */ } }
+  }
+  async function instalarNoWindows(progresso) {
+    try { window.mxApp.aoProgresso?.(progresso); } catch (e) { /* sem barra */ }
+    const r = await window.mxApp.atualizar();
+    if (!r?.ok) throw new Error(r?.motivo || 'falhou');
+  }
+
   function telaAtualizacao(nova, url) {
     if ($('mxAtualizacao')) return;
+    const sozinho = sabeInstalarSozinho();
     const fundo = el('div', '', 'mx-att-fundo'); fundo.id = 'mxAtualizacao';
     const tela = el('div', '', 'mx-att'); tela.setAttribute('role', 'dialog'); tela.setAttribute('aria-modal', 'true'); tela.setAttribute('aria-labelledby', 'mxAttTitulo');
     const titulo = el('h2', 'Atualização nova no aplicativo'); titulo.id = 'mxAttTitulo';
-    const texto = el('p', plataforma() === 'android'
-      ? 'Saiu uma versão nova do aplicativo MONSTRY X. Baixe e instale por cima da atual para receber as novidades.'
+    const texto = el('p', sozinho
+      ? 'Saiu uma versão nova do aplicativo MONSTRY X. Escolha Instalar agora para atualizar.'
       : 'Saiu uma versão nova do aplicativo MONSTRY X. Baixe e instale por cima da atual para receber as novidades.');
     const linha = el('div', '', 'mx-att-botoes');
-    const baixar = el('button', 'Baixar agora', 'mx-att-baixar'); baixar.type = 'button';
-    baixar.addEventListener('click', () => { window.open(url, '_blank'); fundo.remove(); });
+    const baixar = el('button', sozinho ? 'Instalar agora' : 'Baixar agora', 'mx-att-baixar'); baixar.type = 'button';
     const depois = el('button', 'Depois', 'mx-att-depois'); depois.type = 'button';
     depois.addEventListener('click', () => { guarda('mx-av-att-adiado', String(Date.now())); guarda('mx-av-att-versao', String(nova)); fundo.remove(); });
+    if (!sozinho) baixar.addEventListener('click', () => { window.open(url, '_blank'); fundo.remove(); });
+    else baixar.addEventListener('click', async () => {
+      // troca os botões por uma barrinha de progresso (elementos novos para a tradução pegar cada texto)
+      const estado = el('p', 'Baixando a atualização…');
+      const barra = el('div', '', 'mx-att-prog'), enche = el('i'); barra.append(enche);
+      const numero = el('span', '', 'mx-att-num');
+      const progresso = n => { enche.style.width = `${n}%`; numero.textContent = `${n}%`; };
+      linha.remove(); texto.remove(); tela.append(estado, barra, numero);
+      try {
+        if (plataforma() === 'android') {
+          await instalarNoAndroid(url, progresso);
+          estado.remove(); barra.remove(); numero.remove();
+          const fim = el('p', 'Quase lá! Toque em Instalar na tela do Android.'), dica = el('p', 'Se o Android perguntar, permita instalar apps desta fonte e volte ao MONSTRY X.', 'mx-att-dica');
+          const ok = el('button', 'Fechar', 'mx-att-depois'); ok.type = 'button'; ok.addEventListener('click', () => fundo.remove());
+          tela.append(fim, dica, ok);
+        } else {
+          await instalarNoWindows(n => { if (typeof n === 'number') progresso(n); });
+          progresso(100); estado.replaceWith(el('p', 'Instalando… o aplicativo vai reabrir sozinho.'));
+        }
+      } catch (e) {
+        estado.remove(); barra.remove(); numero.remove();
+        const erro = el('p', 'Não deu para atualizar sozinho. Tente baixar pelo site.');
+        const site = el('button', 'Baixar pelo site', 'mx-att-baixar'); site.type = 'button';
+        site.addEventListener('click', () => { window.open(url, '_blank'); fundo.remove(); });
+        const ok = el('button', 'Fechar', 'mx-att-depois'); ok.type = 'button'; ok.addEventListener('click', () => fundo.remove());
+        const l2 = el('div', '', 'mx-att-botoes'); l2.append(site, ok); tela.append(erro, l2);
+      }
+    });
     linha.append(baixar, depois); tela.append(titulo, texto, linha); fundo.append(tela); document.body.append(fundo);
     baixar.focus();
   }
