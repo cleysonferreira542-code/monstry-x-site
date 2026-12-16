@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cleysonferreira542-code.github.io/monstry-x-site/sitemap.xml
