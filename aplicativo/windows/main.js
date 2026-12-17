@@ -1,6 +1,6 @@
 // MONSTRY X — aplicativo para Windows. É uma janela própria que abre o site oficial direto da internet,
 // então fichas, mods e correções aparecem sozinhos. Se estiver sem internet, mostra uma tela de aviso.
-const { app, BrowserWindow, shell, Menu, session, Tray, nativeImage, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, Menu, session, Tray, nativeImage, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
@@ -33,6 +33,21 @@ function abreArquivoMod(caminho) {
   } catch { /* arquivo sumiu ou não abre: ignora */ }
 }
 const SEGURO = /^[A-Za-z0-9._~\-=&%:+\/]{0,2000}$/;
+// Botão "Baixar mod" do site: o site manda o mod por monstryx://mod?d=... e o aplicativo guarda na pasta dos mods.
+function guardaModDoSite(d) {
+  try {
+    if (!/^[A-Za-z0-9_-]{10,25000}$/.test(d)) return;
+    const texto = Buffer.from(d.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+    if (texto.length > 20000) return;
+    const obj = JSON.parse(texto); if (obj?.mxmod !== 1 || typeof obj.tema !== 'object' || !obj.tema) return;
+    const arq = String(obj.nome || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'mod';
+    fs.mkdirSync(caminhoMods(), { recursive: true });
+    fs.writeFileSync(path.join(caminhoMods(), `${arq}.mxmod`), texto, 'utf8');
+    mostra();
+    if (janela && !janela.isDestroyed()) janela.webContents.send('mx:mods-mudou');
+    dialog.showMessageBox(janela || undefined, { type: 'info', title: 'MONSTRY X', message: 'Pronto, mod baixado!', detail: 'Abra a aba Mods do aplicativo e ative o mod.', buttons: ['Ok'] });
+  } catch { /* mod inválido: ignora */ }
+}
 function abreLink(link) {
   try {
     const u = new URL(link); if (u.protocol !== 'monstryx:') return;
@@ -42,6 +57,7 @@ function abreLink(link) {
       const x = u.searchParams.get('x') || '';
       if (SEGURO.test(x)) { const [qs, ...resto] = x.split('#'); const h = resto.join('#'); destino = BASE_SITE + (qs.startsWith('?') && qs.length > 1 ? `${qs}&app=1` : '?app=1') + (h ? `#${h}` : ''); }
     }
+    if (u.hostname === 'mod') { guardaModDoSite(u.searchParams.get('d') || ''); return; }
     if (!destino) return;
     mostra(); if (janela) janela.loadURL(destino);
   } catch { /* link inválido: ignora */ }
@@ -84,6 +100,20 @@ ipcMain.handle('mx:guardar-mod', (evento, nome, texto) => {
     const destino = path.join(caminhoMods(), `${arq}.mxmod`);
     fs.writeFileSync(destino, texto, 'utf8');
     return { ok: true, caminho: destino };
+  } catch { return { ok: false }; }
+});
+ipcMain.handle('mx:salvar-mod', async (evento, nome, texto) => {
+  if (!donoOk(evento)) return { ok: false };
+  try {
+    if (typeof texto !== 'string' || texto.length > 20000) return { ok: false };
+    const d = JSON.parse(texto); if (d?.mxmod !== 1) return { ok: false };
+    const arq = String(nome || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'mod';
+    fs.mkdirSync(caminhoMods(), { recursive: true });
+    const r = await dialog.showSaveDialog(janela, { title: 'Salvar mod do MONSTRY X', defaultPath: path.join(caminhoMods(), `${arq}.mxmod`), filters: [{ name: 'Mod do MONSTRY X', extensions: ['mxmod'] }] });
+    if (r.canceled || !r.filePath) return { ok: false, cancelado: true };
+    const destino = r.filePath.toLowerCase().endsWith('.mxmod') ? r.filePath : `${r.filePath}.mxmod`;
+    fs.writeFileSync(destino, texto, 'utf8');
+    return { ok: true };
   } catch { return { ok: false }; }
 });
 ipcMain.handle('mx:listar-mods', (evento) => {
