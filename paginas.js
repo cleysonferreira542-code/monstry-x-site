@@ -16,6 +16,7 @@
     for (const section of sections) section.classList.toggle('mx-ativa', section.dataset.pagina === page);
     document.querySelectorAll('.nav-link').forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${page}`));
     document.body.dataset.pagina = page;
+    document.dispatchEvent(new CustomEvent('mx:pagina', {detail: {page}}));
     if (!mudou) return;
     // O chat não consegue rolar até o fim enquanto está escondido.
     if (page === 'social') document.querySelectorAll('#chatMessages').forEach(list => { list.scrollTop = list.scrollHeight; });

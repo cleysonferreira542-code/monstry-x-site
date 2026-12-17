@@ -361,7 +361,7 @@ function detailSection(title, content) {
   const body = Array.isArray(content)
     ? `<ul>${content.map(entry => `<li>${escapeHTML(entry)}</li>`).join('')}</ul>`
     : `<p>${escapeHTML(content)}</p>`;
-  return `<section class="detail-section"><h3>${escapeHTML(title)}</h3>${body}</section>`;
+  return `<section class="detail-section" data-sec="${escapeHTML(title)}"><h3>${escapeHTML(title)}</h3>${body}</section>`;
 }
 // Foto da ficha por cima; a arte de habitat aparece se não houver foto ou se o link da foto falhar.
 function cardBackground(id) {
@@ -371,7 +371,7 @@ function cardBackground(id) {
 }
 function habitatSection(id) {
   const art = window.mxArt?.(id);
-  return art ? `<section class="detail-section habitat-art"><h3>Habitat</h3><img src="${art.url}" alt="${escapeHTML(art.title)}" width="1200" height="675"><p>${escapeHTML(art.title)}. Arte original do MONSTRY X, ilustrativa; não é imagem de filme.</p></section>` : '';
+  return art ? `<section class="detail-section habitat-art" data-sec="Habitat"><h3>Habitat</h3><img src="${art.url}" alt="${escapeHTML(art.title)}" width="1200" height="675"><p>${escapeHTML(art.title)}. Arte original do MONSTRY X, ilustrativa; não é imagem de filme.</p></section>` : '';
 }
 
 // Filtro por poder: fichas com "Tipo de poder" preenchido usam esse valor; as demais (a maioria dos oficiais)
@@ -458,7 +458,7 @@ function openCreature(id) {
   document.getElementById('detailOrigin').textContent = `${item.type} • Estreia: ${extra.debut || item.year}`;
   document.getElementById('detailDescription').textContent = extra.profile || item.overview || item.description;
   const facts = document.getElementById('detailFacts');
-  facts.innerHTML = [ ['ALTURA', extra.height], ['PESO', extra.weight], ['PRIMEIRA APARIÇÃO', extra.debut] ].filter(pair => pair[1]).map(pair => `<span><b>${escapeHTML(pair[0])}</b><br>${escapeHTML(pair[1])}</span>`).join('');
+  facts.innerHTML = [ ['ALTURA', extra.height, 'altura'], ['PESO', extra.weight, 'peso'], ['PRIMEIRA APARIÇÃO', extra.debut, 'estreia'] ].filter(pair => pair[1]).map(pair => `<span data-fato="${pair[2]}"><b>${escapeHTML(pair[0])}</b><br>${escapeHTML(pair[1])}</span>`).join('');
   const sections = [
     extra.photo ? `<section class="detail-section image-credit"><img src="${escapeHTML(extra.photo)}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.textContent='Imagem indisponível neste momento. O endereço externo pode ter sido removido ou bloquear carregamento.'"><p>${escapeHTML(extra.photoNote || '')} ${escapeHTML(extra.credit || '')}${extra.creditUrl ? ` <a href="${escapeHTML(extra.creditUrl)}" target="_blank" rel="noopener">Ver autor e licença</a>` : ''}</p></section>` : '',
     habitatSection(item.id),

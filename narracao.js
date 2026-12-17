@@ -48,6 +48,13 @@
     const codigos = { en: 'en-US', es: 'es-ES', ja: 'ja-JP', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', ko: 'ko-KR', zh: 'zh-CN' };
     const norm = v => v.lang.toLowerCase().replace('_', '-');
     const vozIdioma = idioma ? (voz.getVoices().filter(v => norm(v).startsWith(idioma)).sort((a, b) => (norm(b) === codigos[idioma].toLowerCase()) - (norm(a) === codigos[idioma].toLowerCase()))[0] || null) : null;
+    const avisoVoz = document.getElementById('voiceMessage');
+    if (avisoVoz) avisoVoz.textContent = '';
+    if (idioma && !vozIdioma && voz.getVoices().length) {
+      // Sem voz desse idioma o aparelho lê com a voz errada e sai embolado: avisa em vez de falar.
+      if (avisoVoz) avisoVoz.textContent = 'Seu aparelho não tem voz instalada para esse idioma. Instale uma voz nas configurações do sistema ou troque o idioma do site.';
+      fim?.(); return true;
+    }
     frases.forEach((frase, i) => {
       const fala = new SpeechSynthesisUtterance(frase);
       if (idioma) { fala.lang = codigos[idioma]; if (vozIdioma) fala.voice = vozIdioma; fala.rate = 1; fala.pitch = 1; }

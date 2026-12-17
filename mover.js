@@ -26,6 +26,7 @@
     }
   }
   window.mxAplicaMovidos = aplica;
+  window.mxRecarregaOrdem = () => carrega();
 
   async function carregaOrdem() {
     try {

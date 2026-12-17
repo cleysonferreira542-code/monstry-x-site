@@ -481,3 +481,61 @@ html[data-mx-ui-barra=compacta] .topbar{height:52px!important}html[data-mx-ui-ba
   #social .chat-head h3{font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){#social .message,#social .room.selected::before,#social .chat-head h3::before{animation:none}#social .room{transition:none}}
+
+/* Aviso de recarga automática quando o site recebe versão nova */
+#mxRecarrega{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;padding:12px 22px;border:1px solid #e33b42;background:linear-gradient(135deg,#1b0c10,#0a0d12);color:#fff;font:700 13px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.2em;text-transform:uppercase;box-shadow:0 0 26px #e33b4266;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);animation:mxEntra .25s ease-out both}
+#mxRecarrega::before{content:"";display:inline-block;width:9px;height:9px;margin-right:10px;background:#ff3b44;box-shadow:0 0 10px #ff3b44;animation:mxPulso .8s ease-in-out infinite}
+
+/* ===== Ficha em arquivo da Monarch ===== */
+.ficha-topo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin:16px 0 14px;padding:16px;border:1px solid #e33b4255;background:linear-gradient(135deg,#e33b4216,transparent 65%),repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 4px),#070a0e;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.ficha-topo:not(:has(.ficha-classe)){grid-template-columns:1fr}
+.ficha-classe{display:grid;place-items:center;align-content:center;width:86px;height:86px;border:2px solid #e33b42;background:#e33b4214;box-shadow:0 0 18px #e33b4244,inset 0 0 14px #e33b4222;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.ficha-classe small{font:700 10px ui-monospace,Consolas,monospace;letter-spacing:.3em;color:#ff8a8f}
+.ficha-classe strong{font:900 38px 'Barlow Condensed',Impact,sans-serif;line-height:1;color:#fff;letter-spacing:.04em}
+.ficha-medidores{display:grid;gap:12px}
+.ficha-medidor-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#ff8a8f;text-transform:uppercase}
+.ficha-medidor-top b{color:#e9eef3;letter-spacing:.04em;text-transform:none}
+.ficha-barra{height:9px;border:1px solid #e33b4255;background:#05080c;padding:1px}
+.ficha-barra i{display:block;height:100%;background:repeating-linear-gradient(90deg,#e33b42 0 6px,#a82a31 6px 8px);box-shadow:0 0 10px #e33b4288;transform-origin:left;animation:fichaEnche .7s ease-out both}
+@keyframes fichaEnche{from{transform:scaleX(0)}to{transform:none}}
+.ficha-abas{position:sticky;top:-1px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:10px 0;border-bottom:1px solid #e33b4244;background:linear-gradient(#0b0f15,#0b0f15f2)}
+.ficha-aba,.ficha-modo{padding:9px 14px;border:1px solid #e33b4244;background:#e33b420d;color:#d9aeb1;font:700 13px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:background .15s,color .15s}
+.ficha-aba:hover,.ficha-modo:hover{background:#e33b4233;color:#fff}
+.ficha-aba.selected{background:linear-gradient(#e33b42,#b32a31);border-color:#e33b42;color:#fff}
+.ficha-modo{margin-left:auto;border-style:dashed;color:#8f9aa7}
+.detail-panel[data-modo="abas"][data-aba="resumo"] [data-aba]:not([data-aba="resumo"]),
+.detail-panel[data-modo="abas"][data-aba="habilidades"] [data-aba]:not([data-aba="habilidades"]),
+.detail-panel[data-modo="abas"][data-aba="biologia"] [data-aba]:not([data-aba="biologia"]),
+.detail-panel[data-modo="abas"][data-aba="historico"] [data-aba]:not([data-aba="historico"]),
+.detail-panel[data-modo="abas"][data-aba="arquivo"] [data-aba]:not([data-aba="arquivo"]){display:none}
+.detail-panel[data-modo="pagina"] .ficha-aba{display:none}
+.detail-panel .detail-section{margin:14px 0;padding:14px 16px 8px;border:1px solid #ffffff14;border-top:1px solid #e33b4244;background:linear-gradient(160deg,#10151d,#0a0e14);animation:mxEntra .25s ease-out both}
+.detail-panel .detail-section.image-credit,.detail-panel .detail-section.habitat-art{padding:0;border:0;background:none}
+.detail-panel .detail-section[data-sec="Lutou contra"] ul,.detail-panel .detail-section[data-sec="Derrotado ou morto por"] ul{list-style:none;padding:0}
+.detail-panel .detail-section[data-sec="Lutou contra"] li,.detail-panel .detail-section[data-sec="Derrotado ou morto por"] li{position:relative;margin:8px 0;padding:8px 12px 8px 34px;border-left:3px solid #e33b42;background:#e33b420d}
+.detail-panel .detail-section[data-sec="Lutou contra"] li::before,.detail-panel .detail-section[data-sec="Derrotado ou morto por"] li::before{position:absolute;left:11px;top:50%;transform:translateY(-50%);font:700 13px ui-monospace,Consolas,monospace;color:#ff6f75}
+.detail-panel .detail-section[data-sec="Lutou contra"] li::before{content:"▸"}
+.detail-panel .detail-section[data-sec="Derrotado ou morto por"] li{border-left-color:#8a95a2;background:#ffffff08}
+.detail-panel .detail-section[data-sec="Derrotado ou morto por"] li::before{content:"✕";color:#8a95a2}
+.ficha-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 8px}
+.ficha-links small{width:100%;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.18em;color:#7d8896;text-transform:uppercase}
+.ficha-chip{padding:7px 12px;border:1px solid #e33b4266;background:#e33b4214;color:#ffd4d6;font:700 14px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.ficha-chip:hover{background:#e33b4244;color:#fff}
+@media(max-width:600px){.ficha-topo{grid-template-columns:1fr;justify-items:start}.ficha-aba,.ficha-modo{padding:8px 10px;font-size:12px;letter-spacing:.1em}.ficha-modo{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.ficha-barra i,.detail-panel .detail-section{animation:none}}
+
+/* Aba Absolutos: botão de adicionar e janela do formulário */
+.mx-abs-add{display:flex;justify-content:center;margin:26px 0 6px}
+.mx-abs-fundo{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:16px;background:#000c;overflow:auto}
+.mx-abs-tela{width:min(640px,100%);max-height:92vh;overflow:auto;display:grid;gap:12px;padding:22px;border:1px solid #e33b42;background:linear-gradient(160deg,#141a24,#07090d);box-shadow:0 0 50px #e33b4244;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.mx-abs-tela h3{margin:0;font:800 28px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.mx-abs-tela label{display:grid;gap:6px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#ff8a8f;text-transform:uppercase}
+.mx-abs-tela input,.mx-abs-tela textarea,.mx-abs-tela select{padding:11px;border:1px solid #e33b4244;background:#05080c;color:#e9eef3;font:15px ui-monospace,Consolas,monospace;text-transform:none;letter-spacing:0}
+.mx-abs-tela .mx-note{font-weight:400;text-transform:none;letter-spacing:0;color:#7d8896}
+.mx-abs-botoes{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ligação com o aplicativo */
+.mx-abrir-app{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:#12161c;border:1px solid var(--red,#c0392b);color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.5);max-width:calc(100vw - 24px)}
+.mx-abrir-fecha{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:0 4px}
+.mxmod-pasta{margin:12px 0;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:10px}
+.mxmod-pasta h4{margin:0 0 8px}

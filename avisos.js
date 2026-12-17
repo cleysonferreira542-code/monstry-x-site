@@ -106,10 +106,11 @@
       } catch (e) {
         estado.remove(); barra.remove(); numero.remove();
         const erro = el('p', 'Não deu para atualizar sozinho. Tente baixar pelo site.');
+        const motivo = String(e?.message || '').replace(/\s+/g, ' ').trim().slice(0, 140);
         const site = el('button', 'Baixar pelo site', 'mx-att-baixar'); site.type = 'button';
         site.addEventListener('click', () => { window.open(url, '_blank'); fundo.remove(); });
         const ok = el('button', 'Fechar', 'mx-att-depois'); ok.type = 'button'; ok.addEventListener('click', () => fundo.remove());
-        const l2 = el('div', '', 'mx-att-botoes'); l2.append(site, ok); tela.append(erro, l2);
+        const l2 = el('div', '', 'mx-att-botoes'); l2.append(site, ok); tela.append(erro); if (motivo) { const det = el('p', '', 'mx-att-dica'); det.append(el('span', 'Detalhe técnico:'), document.createTextNode(' '), el('code', motivo, 'no-i18n')); tela.append(det); } tela.append(l2);
       }
     });
     linha.append(baixar, depois); tela.append(titulo, texto, linha); fundo.append(tela); document.body.append(fundo);

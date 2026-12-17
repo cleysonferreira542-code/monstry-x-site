@@ -12,6 +12,7 @@
   const PODERES = ["Radiação atômica", "Fogo e calor", "Gelo e frio", "Eletricidade", "Poder mental", "Gravidade", "Veneno e ácido", "Som e vibração", "Sombra e escuridão", "Energia cósmica", "Natureza e plantas", "Água", "Terra e rocha", "Vento e tempestade", "Tecnologia e máquinas", "Regeneração", "Força bruta", "Outro"];
   const FIELDS = [
     ['destino', 'Em qual aba deve aparecer?', 'select', () => [['', 'Comunidade (criação sua)'], ['nao_oficial', 'Não oficiais (de jogo ou desenho, fora dos filmes)']]],
+    ['layout', 'Como a ficha aparece', 'select', () => [['', 'Em abas (padrão)'], ['abas', 'Em abas'], ['pagina', 'Página longa']]],
     ['tipo', 'Tipo', 'select', () => [['', 'Não informado'], ...['Terrestre','Voador','Marinho','Misto','Cósmico','Nanotecnológico','Mecha'].map(v => [v, v])]],
     ['cenario', 'Cenário do habitat', 'select', () => [['', 'Automático (pelo tipo)'], ...(window.mxSceneIds ? window.mxSceneIds().filter(id => /^(MX|NO|CID|HAB)-/.test(id)) : SCENES).map(id => [id, window.mxSceneTitle?.(id) || window.mxArt?.(id)?.title || id])]],
     ['altura', 'Altura (ex.: 120 m, 1,5 km, 30 cm)', 'text'], ['peso', 'Peso (ex.: 85000 t, 1,5 ton, 300 kg)', 'text'],
@@ -82,7 +83,7 @@
     return {
       id, rowId: row.id, name: row.title, description: textoTr || row.content, overview: textoTr || row.content,
       type: d.tipo || 'Não informado', franchise: 'Comunidade', year: String(new Date(row.sent_at).getFullYear()),
-      author: row.author, biology: d.aparencia, poder: d.poder, poderComo: d.poder_como, abilities: abilities.length ? abilities : undefined,
+      author: row.author, layout: d.layout, biology: d.aparencia, poder: d.poder, poderComo: d.poder_como, abilities: abilities.length ? abilities : undefined,
       extraSections: [['Origem', d.origem], ['História', d.historia], ['Formas', d.formas], ['Evoluções', d.evolucoes], ['Fraquezas', d.fraquezas], ['Relações com outros kaijus', d.relacoes]],
       status: `Enviado por ${row.author}.${row.link ? ` Referência: ${row.link}` : ''}`,
       note: 'Registro enviado por um membro da comunidade; não é oficial.'

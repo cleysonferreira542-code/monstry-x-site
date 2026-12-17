@@ -57,6 +57,9 @@
 
   // ---------- Menu ----------
   function drawMenu() {
+    try { drawMenuBase(); } catch (e) { const box = $('flagBox'); box?.replaceChildren(el('p', 'Não foi possível abrir o painel de denúncias agora. Feche e abra o MONSTRY X de novo.', 'social-empty')); console.error(e); }
+  }
+  function drawMenuBase() {
     const box = $('flagBox'); box.replaceChildren();
     if (!user) { box.append(el('p', 'Entre na sua conta para denunciar.', 'social-empty')); return; }
     const form = el('form', '', 'help-form');
@@ -145,4 +148,6 @@
     drawMenu();
   });
   drawMenu();
+  // Se o painel ficar vazio por qualquer motivo (aparelhos mais lentos), desenha de novo ao abrir a aba.
+  document.addEventListener('mx:pagina', e => { if (e.detail?.page === 'denuncia' && !$('flagBox')?.children.length) drawMenu(); });
 })();

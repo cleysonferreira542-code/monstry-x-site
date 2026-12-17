@@ -395,7 +395,8 @@
       } else return;
     } catch (e) { error = e; }
     if (error) { if (tentativasLista++ < 4) setTimeout(carregaTrocas, 2500 * tentativasLista); return; } // musicas.sql ainda não rodado: segue com as músicas originais
-    const atual = escolhido ? FAIXAS[faixa].id : retoma?.id || FAIXAS[faixa].id;
+    // Só na primeira carga vale voltar para a faixa salva; depois disso, adicionar música ou trocar nome nunca muda nem reinicia a que está tocando.
+    const atual = !trocasProntas && !escolhido ? retoma?.id || FAIXAS[faixa].id : FAIXAS[faixa].id;
     trocas.clear(); FAIXAS.length = BASE;
     for (const row of data || []) {
       trocas.set(row.track_id, {nome: row.nome, path: row.path});

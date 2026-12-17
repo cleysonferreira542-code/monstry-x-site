@@ -160,7 +160,8 @@
   }
   function baixa(mod) {
     const arq = {mxmod: 1, id: mod.id, nome: mod.name, criador: mod.creator, versao: mod.version, modo: mod.mode, tema: limpa(mod.theme)};
-    const blob = new Blob([JSON.stringify(arq, null, 2)], {type: 'application/json'});
+    const texto = JSON.stringify(arq, null, 2); const blob = new Blob([texto], {type: 'application/json'});
+    if (window.mxApp?.guardarMod) { window.mxApp.guardarMod(mod.name, texto).then(r => { if (r?.ok) aviso('Mod guardado na pasta Documentos > MONSTRY X > Mods.'); }).catch(() => {}); }
     const a = el('a'); a.href = URL.createObjectURL(blob); a.download = (mod.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mod') + '.mxmod';
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     (client ? client.rpc('mx_mod_download', {p_id: mod.id}) : fetch(`${url}/rest/v1/rpc/mx_mod_download`, {method: 'POST', headers: {apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'}, body: JSON.stringify({p_id: mod.id})})).then(() => carrega()).catch(() => {});
@@ -458,6 +459,27 @@
     raiz.append(abas, ativo, el('div', '', 'mxmod-lista'), envio);
     if (antigo) antigo.replaceWith(raiz); else secao.append(raiz); lista0?.remove(); barra();
   }
-  monta(); carrega();
+  function aviso(t) { const {caixa, fecha} = janela('MONSTRY X'); caixa.append(el('p', t)); const b = el('button', 'Ok', 'button button-primary'); b.type = 'button'; b.addEventListener('click', fecha); caixa.append(b); }
+  // No aplicativo: abrir um arquivo .mxmod (dois cliques) pergunta se quer ativar. Nada roda: é só um tema, e passa pelo mesmo filtro.
+  function modDeTexto(texto) { try { if (texto.length > 20000) return null; const d = JSON.parse(texto); const t = limpa(d?.tema); if (d?.mxmod !== 1 || !Object.keys(t).length) return null; return {id: 0, name: String(d.nome || 'Mod').slice(0, 60), theme: t}; } catch { return null; } }
+  function perguntaAtivar(mod) {
+    document.querySelectorAll('.mxmod-fundo').forEach(n => n.remove());
+    const {caixa, fecha} = janela('Ativar este mod?');
+    const nm = el('p', mod.name, 'no-i18n'); nm.style.fontWeight = '700'; caixa.append(el('p', 'Você abriu um mod. Ele só muda cores, fonte e cantos do MONSTRY X, não tem código. Quer ativar agora?'), nm);
+    const linha = el('div', '', 'mxmod-botoes'), sim = el('button', 'Ativar', 'button button-primary'), nao = el('button', 'Agora não', 'button button-ghost'); sim.type = nao.type = 'button';
+    sim.addEventListener('click', () => { ativa(mod); fecha(); }); nao.addEventListener('click', fecha); linha.append(sim, nao); caixa.append(linha);
+  }
+  if (window.mxApp?.aoModArquivo) window.mxApp.aoModArquivo(t => { const m = modDeTexto(t); if (m) perguntaAtivar(m); else aviso('Esse arquivo não é um mod válido.'); });
+  // No aplicativo: lista os mods guardados na pasta, só para ativar ou desligar.
+  async function listaPasta() {
+    if (!window.mxApp?.listarMods) return;
+    const itens = (await window.mxApp.listarMods().catch(() => [])).map(i => modDeTexto(i.texto)).filter(Boolean);
+    const caixa = el('div', '', 'mxmod-pasta'); caixa.append(el('h4', 'Mods guardados neste computador'));
+    if (!itens.length) caixa.append(el('p', 'Nenhum mod guardado ainda. Baixe um mod e ele aparece aqui.', 'mxmod-suave'));
+    for (const m of itens) { const l = el('div', '', 'mxmod-botoes'); const b = el('button', '', 'chip'); b.type = 'button'; b.append(el('span', 'Ativar'), document.createTextNode(' '), el('span', m.name, 'no-i18n')); b.addEventListener('click', () => ativa(m)); l.append(b); caixa.append(l); }
+    const ab = el('button', 'Abrir a pasta dos mods', 'chip'); ab.type = 'button'; ab.addEventListener('click', () => window.mxApp.abrirPastaMods()); caixa.append(ab);
+    raiz?.querySelector('.mxmod-pasta')?.remove(); ativo.after(caixa);
+  }
+  monta(); carrega(); listaPasta();
   document.addEventListener('mx:profile', e => { ({client, profile} = e.detail); carrega(); });
 })();
