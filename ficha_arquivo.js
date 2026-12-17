@@ -86,18 +86,52 @@
       const b = el('button', nome, 'ficha-aba'); b.type = 'button'; b.dataset.alvo = chave; b.setAttribute('role', 'tab');
       b.addEventListener('click', () => escolhe(chave)); caixa.append(b);
     }
-    const alterna = el('button', painel.dataset.modo === 'pagina' ? 'Em abas' : 'Página longa', 'ficha-modo'); alterna.type = 'button'; alterna.id = 'fichaModo';
+    const alterna = el('button', painel.dataset.modo === 'pagina' ? 'Em páginas' : 'Página longa', 'ficha-modo'); alterna.type = 'button'; alterna.id = 'fichaModo';
     alterna.addEventListener('click', () => {
       const novo = painel.dataset.modo === 'pagina' ? 'abas' : 'pagina';
-      painel.dataset.modo = novo; set('mx-ficha-modo', novo); alterna.textContent = novo === 'pagina' ? 'Em abas' : 'Página longa';
+      painel.dataset.modo = novo; set('mx-ficha-modo', novo); botaoProximo(); alterna.textContent = novo === 'pagina' ? 'Em páginas' : 'Página longa'; navPaginas();
     });
     caixa.append(alterna);
     const base = $('fichaTopo') || painel.querySelector('.detail-divider');
     base?.after(caixa);
     escolhe(painel.dataset.aba && usadas.has(painel.dataset.aba) ? painel.dataset.aba : 'resumo');
   }
+  function grupos() { // primeiro bloco de cada seção, na ordem em que aparecem na página
+    const vistos = new Set(), lista = [];
+    for (const n of document.querySelectorAll('#detailDescription[data-aba], #detailFacts[data-aba], #detailExtra > [data-aba]')) { if (vistos.has(n.dataset.aba) || !n.offsetParent) continue; vistos.add(n.dataset.aba); lista.push(n); }
+    return lista;
+  }
+  function rotula() {
+    document.querySelectorAll('[data-pag]').forEach(n => n.removeAttribute('data-pag'));
+    for (const n of grupos()) { const nome = (ABAS.find(a => a[0] === n.dataset.aba) || [])[1]; if (nome) n.dataset.pag = nome.toUpperCase(); }
+  }
+  const topoDe = n => n.getBoundingClientRect().top - painel.getBoundingClientRect().top + painel.scrollTop;
+  function proximo() {
+    const g = grupos(); const ref = painel.scrollTop + 60; const alvo = g.find(n => topoDe(n) > ref + 20);
+    if (alvo) painel.scrollTo({top: Math.max(0, topoDe(alvo) - 12), behavior: 'smooth'}); else painel.scrollTo({top: 0, behavior: 'smooth'});
+  }
+  function botaoProximo() {
+    let b = $('fichaProxima'); if (!b) { b = el('button', '', 'ficha-proxima'); b.id = 'fichaProxima'; b.type = 'button'; b.addEventListener('click', proximo); painel.append(b); }
+    const g = grupos(), ref = painel.scrollTop + 60, tem = g.some(n => topoDe(n) > ref + 20);
+    b.textContent = tem ? 'Ir para a próxima página ↓' : 'Voltar ao topo ↑';
+    b.hidden = painel.dataset.modo !== 'pagina' || g.length < 2;
+  }
+  painel.addEventListener('scroll', () => { if (painel.dataset.modo === 'pagina') botaoProximo(); }, {passive: true});
+  function ordem() { const u = new Set(['resumo']); for (const n of document.querySelectorAll('#detailExtra > [data-aba]')) u.add(n.dataset.aba); return ABAS.map(a => a[0]).filter(k => u.has(k)); }
+  function navPaginas() {
+    let nav = $('fichaNav'); if (!nav) { nav = el('div', '', 'ficha-nav'); nav.id = 'fichaNav'; painel.append(nav); }
+    const o = ordem(), i = Math.max(0, o.indexOf(painel.dataset.aba || 'resumo'));
+    nav.textContent = '';
+    nav.hidden = painel.dataset.modo !== 'abas' || o.length < 2;
+    const ant = el('button', '← Página anterior', 'ficha-nav-b'), cont = el('span', `${i + 1}/${o.length}`, 'ficha-nav-n no-i18n'), prox = el('button', i + 1 < o.length ? 'Próxima página →' : 'Voltar à primeira página', 'ficha-nav-b ficha-nav-prox');
+    ant.type = prox.type = 'button'; ant.disabled = i === 0;
+    ant.addEventListener('click', () => { escolhe(o[Math.max(0, i - 1)]); painel.scrollTo({top: 0, behavior: 'smooth'}); });
+    prox.addEventListener('click', () => { escolhe(o[i + 1 < o.length ? i + 1 : 0]); painel.scrollTo({top: 0, behavior: 'smooth'}); });
+    nav.append(ant, cont, prox);
+  }
   function escolhe(chave) {
-    painel.dataset.aba = chave;
+    if (painel.dataset.modo === 'pagina') { const alvo = grupos().find(n => n.dataset.aba === chave); if (alvo && chave !== 'resumo') painel.scrollTo({top: Math.max(0, topoDe(alvo) - 12), behavior: 'smooth'}); else if (chave === 'resumo') painel.scrollTo({top: 0, behavior: 'smooth'}); }
+    painel.dataset.aba = chave; navPaginas();
     document.querySelectorAll('#fichaAbas .ficha-aba').forEach(b => { const on = b.dataset.alvo === chave; b.classList.toggle('selected', on); b.setAttribute('aria-selected', String(on)); });
   }
 
@@ -122,6 +156,7 @@
     const abas = $('fichaAbas');
     const mudou = nova || !abas || [...document.querySelectorAll('#detailExtra > [data-aba]')].some(n => !abas.querySelector(`[data-alvo="${n.dataset.aba}"]`));
     if (mudou) barra();
+    rotula(); botaoProximo();
   }
   const agendar = () => { if (agenda) return; agenda = requestAnimationFrame(() => { agenda = 0; if (!modal.hidden) monta(); }); };
   new MutationObserver(agendar).observe(registro, {childList: true, characterData: true, subtree: true});
