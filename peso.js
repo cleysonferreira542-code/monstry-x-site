@@ -6,6 +6,15 @@
     [/^(g|grama|gramas)$/, 'grama', 'gramas', 0.000001],
     [/^(lb|lbs|libra|libras)$/, 'libra', 'libras', 0.000453592]
   ];
+  // Números gigantes (Absolutos) viram palavras: 1,5 quadrilhão, 2 trilhões... para não estourar a tela.
+  const ESCALAS = [[1e33, 'decilhão', 'decilhões'], [1e30, 'nonilhão', 'nonilhões'], [1e27, 'octilhão', 'octilhões'], [1e24, 'septilhão', 'septilhões'], [1e21, 'sextilhão', 'sextilhões'], [1e18, 'quintilhão', 'quintilhões'], [1e15, 'quadrilhão', 'quadrilhões'], [1e12, 'trilhão', 'trilhões'], [1e9, 'bilhão', 'bilhões']];
+  window.mxGrande = valor => {
+    if (!(valor >= 1e9)) return null;
+    const e = ESCALAS.find(x => valor >= x[0]);
+    if (!e) { const exp = Math.floor(Math.log10(valor)); return `${(valor / 10 ** exp).toLocaleString('pt-BR', {maximumFractionDigits: 2})} × 10^${exp}`; }
+    const q = Math.round(valor / e[0] * 100) / 100;
+    return `${q.toLocaleString('pt-BR', {maximumFractionDigits: 2})} ${q === 1 ? e[1] : e[2]}`;
+  };
   const numero = bruto => {
     let s = bruto.replace(/\s/g, '');
     if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return NaN;
@@ -29,9 +38,10 @@
     const palavra = m[2].toLowerCase();
     const unidade = palavra ? unidades.find(u => u[0].test(palavra)) : unidades[0];
     if (!unidade) return {texto, [chave]: undefined};
-    const bonito = valor.toLocaleString('pt-BR', {maximumFractionDigits: 2});
+    const grande = window.mxGrande(valor);
+    const bonito = grande || valor.toLocaleString('pt-BR', {maximumFractionDigits: 2});
     const resto = m[3].trim();
-    return {texto: `${bonito} ${valor === 1 ? unidade[1] : unidade[2]}${resto ? ` ${/^[(\[]/.test(resto) ? resto : `(${resto})`}` : ''}`, [chave]: valor * unidade[3]};
+    return {texto: `${bonito}${grande ? ' de' : ''} ${valor === 1 ? unidade[1] : unidade[2]}${resto ? ` ${/^[(\[]/.test(resto) ? resto : `(${resto})`}` : ''}`, [chave]: valor * unidade[3]};
   };
   window.mxPeso = entrada => { const r = converte(entrada, UNIDADES, 'toneladas'); return r; };
   window.mxAltura = entrada => converte(entrada, ALTURAS, 'metros');

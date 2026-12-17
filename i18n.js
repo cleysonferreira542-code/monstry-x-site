@@ -17,5 +17,5 @@
   if (document.querySelector('.topbar .login-link')) mount(); else document.addEventListener('DOMContentLoaded', mount, {once: true});
   if (lang === 'pt') return;
   // Carrega as traduções antes dos outros scripts da página (document.write bloqueia o carregamento até terminar).
-  document.write(`<script src="idioma/fonte.js?v=17"><\/script><script src="idioma/${lang}.js?v=17"><\/script><script src="idioma/motor.js?v=12"><\/script>`);
+  document.write(`<script src="idioma/fonte.js?v=19"><\/script><script src="idioma/${lang}.js?v=19"><\/script><script src="idioma/motor.js?v=12"><\/script>`);
 })();

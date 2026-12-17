@@ -35,18 +35,21 @@
 
   function topo() {
     $('fichaTopo')?.remove();
-    const {altura, peso, metros, toneladas} = medidas();
+    const id = registro.textContent.match(/REGISTRO\s+(\S+)/)?.[1];
+    const c = window.mxClassificacao?.(id);
+    if (!c) return;
     const caixa = el('div', '', 'ficha-topo'); caixa.id = 'fichaTopo'; caixa.dataset.aba = 'resumo';
-    if (metros) {
-      const classe = el('div', '', 'ficha-classe');
-      classe.append(el('small', 'CLASSE'), el('strong', ROMANO[classeDe(metros)], 'no-i18n'));
-      caixa.append(classe);
+    const classe = el('div', '', 'ficha-classe');
+    classe.append(el('small', 'CLASSIFICAÇÃO'), el('strong', c.titulo));
+    if (c.especie || c.papel) {
+      const sub = el('div', '', 'ficha-classe-sub');
+      if (c.especie) sub.append(el('span', c.especie, 'no-i18n'));
+      if (c.especie && c.papel) sub.append(document.createTextNode(' · '));
+      if (c.papel) sub.append(el('span', c.papel));
+      classe.append(sub);
     }
-    const col = el('div', '', 'ficha-medidores');
-    if (metros) col.append(medidor('ALTURA', altura, Math.log10(Math.max(metros, 1)) / 3 * 100));
-    if (toneladas) col.append(medidor('PESO', peso, (Math.log10(toneladas) + 3) / 9 * 100));
-    if (col.children.length) caixa.append(col);
-    if (caixa.children.length) { const alvo = painel.querySelector('.detail-divider'); alvo ? alvo.after(caixa) : $('detailDescription').before(caixa); }
+    caixa.append(classe);
+    const alvo = painel.querySelector('.detail-divider'); alvo ? alvo.after(caixa) : $('detailDescription').before(caixa);
   }
 
   function modoPadrao(id) {

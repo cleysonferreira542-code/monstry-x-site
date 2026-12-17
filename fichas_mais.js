@@ -113,6 +113,10 @@
     'MX-087': { origem: 'Monstro nascido de um ovo trazido da Nova Guiné, em Gamera vs. Barugon (1966).', poderes: ['Língua que congela alvos.', 'Raio arco-íris.'] },
     'MX-088': { origem: 'Alienígena insetoide que chega à Terra em Gamera 2: Attack of Legion (1996).', poderes: ['Raio de energia disparado do corno.', 'Exército de insetos e novas formas.'] },
     // Quadrinhos Godzilla: Rulers of Earth (IDW): só o que a ficha já conta
+    'MX-167': { origem: 'Mutação de três Dorats irradiados, em Godzilla vs. King Ghidorah (1991).', aliados: ['Futurianos, que o controlam.'], poderes: ['Raios de gravidade pelas três bocas.', 'Voo e asas enormes.'] },
+    'MX-168': { origem: 'Monstro guardião do Japão em Godzilla, Mothra e King Ghidorah: Ataque Total dos Monstros (2001).', aliados: ['Baragon e Mothra, os outros monstros guardiões.'], local: 'Dorme na região do monte Fuji, no Japão.', poderes: ['Raios de gravidade.', 'Transformação em King Ghidorah ao receber a energia de Mothra e Baragon.'] },
+    'MX-169': { origem: 'Monstro espacial de O Renascimento de Mothra 3 (1998).', poderes: ['Raios de gravidade.', 'Duas formas: Cretáceo e moderna.'] },
+    'MX-170': { origem: 'Ser de energia de outra dimensão, na trilogia animada de GODZILLA.' },
     'MX-161': { origem: 'Criados pelos Cryogs como a arma definitiva, a partir da edição 19 de Godzilla: Rulers of Earth.', aliados: ['Cryogs: criadores e comandantes dos Trilopods.', 'Magita: a rainha dos Trilopods.'] },
     'MX-162': { origem: 'Rainha dos Trilopods, solta pelo Imperador Karkaro na edição 25 de Godzilla: Rulers of Earth.', aliados: ['Imperador Karkaro, que a solta.', 'Trilopods, a quem ela comanda.'] },
     'MX-163': { origem: 'Híbrido criado quando os Trilopods absorveram os poderes do SpaceGodzilla, na edição 20 de Godzilla: Rulers of Earth.', aliados: ['Trilopods, que o criaram.'] },

@@ -13,7 +13,8 @@
   };
   window.mxScale = Object.assign(data, window.mxScale);
   const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
-  const number = value => value.toLocaleString('pt-BR', {maximumFractionDigits: 1});
+  const qtd = (value, nome) => `${number(value)}${value >= 1e9 ? ' de' : ''} ${nome}`;
+  const number = value => window.mxGrande?.(value) || value.toLocaleString('pt-BR', {maximumFractionDigits: 1});
 
   // Escolhe a unidade que faz sentido: centímetro, metro ou quilômetro; quilo ou tonelada.
   const medida = (v, tipo) => {
@@ -46,17 +47,17 @@
       if (id !== 'MX-002') rows.push(['Kong', 102]);
       rows.push(['Estátua da Liberdade (com base)', 93], ['Cristo Redentor (com base)', 38], ['Pessoa', 1.8]);
       box.append(chart('Altura', rows.sort((a, b) => b[1] - a[1]), 'm'));
-      box.append(el('p', 'mx-fact', info.altura < 3 ? `${name} tem ${medida(info.altura, 'm')} de altura, ${info.altura < 1.8 ? 'menos' : 'mais'} que uma pessoa adulta.` : `${name} tem a altura de um prédio de uns ${Math.round(info.altura / 3)} andares, ou de ${number(Math.round(info.altura / 1.8 * 10) / 10)} pessoas uma em cima da outra.`));
+      box.append(el('p', 'mx-fact', info.altura < 3 ? `${name} tem ${medida(info.altura, 'm')} de altura, ${info.altura < 1.8 ? 'menos' : 'mais'} que uma pessoa adulta.` : `${name} tem a altura de um prédio de uns ${qtd(Math.round(info.altura / 3), 'andares')}, ou de ${qtd(Math.round(info.altura / 1.8 * 10) / 10, 'pessoas')} uma em cima da outra.`));
     }
     if (info.outra) {
       const [kind, value] = info.outra;
       box.append(chart(kind, [[name, value, true], ['Campo de futebol', 105], ['Avião Boeing 747', 70.7]], 'm'));
-      box.append(el('p', 'mx-fact', `De ponta a ponta, ${name} mede o mesmo que uns ${number(Math.round(value / 105 * 10) / 10)} campos de futebol.`));
+      box.append(el('p', 'mx-fact', `De ponta a ponta, ${name} mede o mesmo que uns ${qtd(Math.round(value / 105 * 10) / 10, 'campos de futebol')}.`));
     }
     if (info.peso) {
       box.append(chart('Peso', [[name, info.peso, true], ['Boeing 747 carregado', 400], ['Baleia-azul', 150]], 't'));
       const whales = Math.round(info.peso / 150);
-      box.append(el('p', 'mx-fact', info.peso < 75 ? `${name} pesa ${medida(info.peso, 'kg')}, bem menos que uma baleia-azul.` : `Isso dá o peso de ${whales <= 1 ? 'mais ou menos uma baleia-azul' : `umas ${number(whales)} baleias-azuis`}.`));
+      box.append(el('p', 'mx-fact', info.peso < 75 ? `${name} pesa ${medida(info.peso, 'kg')}, bem menos que uma baleia-azul.` : `Isso dá o peso de ${whales <= 1 ? 'mais ou menos uma baleia-azul' : `cerca de ${qtd(whales, 'baleias-azuis')}`}.`));
     }
     const notes = [info.aviso, info.avisoPeso, 'Valores de referência. Comparações aproximadas.'].filter(Boolean).join(' ');
     box.append(el('p', 'mx-note', notes));

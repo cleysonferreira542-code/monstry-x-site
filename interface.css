@@ -560,3 +560,14 @@ html[data-mx-ui-barra=compacta] .topbar{height:52px!important}html[data-mx-ui-ba
 
 /* ficha: padrão é descer lendo (sem botões de página) */
 .detail-panel[data-modo="pagina"] .ficha-aba,.ficha-proxima{display:none!important}
+
+/* Números enormes (Absolutos) não podem sair da tela */
+.mx-row{grid-template-columns:130px 1fr minmax(92px,max-content)}.mx-row span,.mx-row b{min-width:0;overflow-wrap:anywhere}.mx-fact,.mx-note{overflow-wrap:anywhere}
+.detail-facts span{overflow-wrap:anywhere;min-width:0}.ficha-medidor-top b{overflow-wrap:anywhere;text-align:right}
+@media(max-width:600px){.mx-row{grid-template-columns:1fr auto}}
+/* Classificação no topo da ficha (termos dos filmes) */
+.ficha-topo{grid-template-columns:1fr!important;justify-items:start}
+.ficha-classe{width:auto;height:auto;min-width:200px;max-width:100%;padding:12px 26px;gap:4px;justify-items:start;place-items:start}
+.ficha-classe strong{font-size:32px}
+.ficha-classe-sub{font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.06em;color:#e7c5c8;overflow-wrap:anywhere}
+@media(max-width:600px){.ficha-classe strong{font-size:26px}}
