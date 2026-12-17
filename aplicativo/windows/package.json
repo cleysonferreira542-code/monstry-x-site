@@ -53,6 +53,22 @@
         "provider": "generic",
         "url": "https://github.com/cleysonferreira542-code/monstry-x-site/releases/download/aplicativos"
       }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "mxmod",
+        "name": "Mod do MONSTRY X",
+        "description": "Mod de aparência do MONSTRY X",
+        "role": "Editor"
+      }
+    ],
+    "protocols": [
+      {
+        "name": "MONSTRY X",
+        "schemes": [
+          "monstryx"
+        ]
+      }
     ]
   },
   "dependencies": {
