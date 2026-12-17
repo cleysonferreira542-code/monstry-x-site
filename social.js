@@ -127,7 +127,7 @@
   }
 
   // ---------- Gravação de áudio (até 1 minuto) ----------
-  let recording = null;
+  let recording = null, aoGravar = null;
   function stopRecording(send) {
     if (!recording) return;
     recording.send = send; clearInterval(recording.clock);
@@ -144,18 +144,19 @@
     const recorder = new MediaRecorder(stream, type ? {mimeType: type, audioBitsPerSecond: 48000} : undefined);
     const parts = [], data = {recorder, send: false, clock: null};
     const time = el('span', 'Gravando 0s', 'rec-time');
-    bar.replaceChildren(time, button('Cancelar', 'chip', () => stopRecording(false)), button('Enviar áudio', 'button button-primary', () => stopRecording(true)));
+    bar.replaceChildren(time, button('Cancelar', 'chip', () => stopRecording(false)));
     bar.hidden = false;
     recorder.ondataavailable = event => { if (event.data.size) parts.push(event.data); };
     recorder.onstop = async () => {
       stream.getTracks().forEach(t => t.stop()); recording = null; bar.hidden = true; bar.replaceChildren();
+      aoGravar?.();
       if (!data.send || !parts.length) return;
       const path = await upload(new Blob(parts, {type: recorder.mimeType || type || 'audio/webm'}), 'm');
       if (path) await sendMedia(roomId, 'audio', path);
     };
     let seconds = 0;
     data.clock = setInterval(() => { seconds += 1; time.textContent = `Gravando ${seconds}s`; if (seconds >= 60 || !bar.isConnected) stopRecording(seconds >= 60 && bar.isConnected); }, 1000);
-    recording = data; recorder.start();
+    recording = data; recorder.start(); aoGravar?.();
   }
 
   document.addEventListener('mx:abrir-sala', e => { if (!user || !e.detail?.sala) return; tab = 'chat'; room = e.detail.sala; draw(); });
@@ -282,9 +283,15 @@
     }
     const messages = el('ul', '', 'chat-messages'); messages.id = 'chatMessages'; messages.setAttribute('aria-live', 'polite');
     const form = el('form', '', 'chat-form');
-    const input = el('input'); input.id = 'chatInput'; input.maxLength = 1000; input.placeholder = 'Escreva sua mensagem'; input.required = true; input.autocomplete = 'off'; input.setAttribute('aria-label', 'Mensagem');
-    const send = el('button', 'Enviar', 'button button-primary'); send.type = 'submit';
-    form.append(input, send);
+    const input = el('input'); input.id = 'chatInput'; input.maxLength = 1000; input.placeholder = 'Escreva sua mensagem'; input.autocomplete = 'off'; input.setAttribute('aria-label', 'Mensagem');
+    // Ícones da barra (estilo WhatsApp): figurinha à esquerda; vídeo e microfone/enviar à direita.
+    const ICONES = {
+      figurinha: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/><circle cx="9" cy="12" r="1" fill="currentColor"/><path d="M8 16c2 2 6 2 8 0"/></svg>',
+      video: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12"/><path d="M15 10l6-3v10l-6-3z"/></svg>',
+      audio: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+      enviar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12L21 4l-6 16-3-7z" fill="currentColor"/></svg>'
+    };
+    const icone = (rotulo, key, action, tipo) => { const b = el('button', '', `chat-icone chat-icone-${key}`); b.type = 'button'; b.innerHTML = ICONES[tipo || key]; b.setAttribute('aria-label', rotulo); b.title = rotulo; b.dataset.extra = key; if (action) b.addEventListener('click', action); return b; };
     const stickers = stickerPanel(info.id);
     const recBar = el('div', '', 'rec-bar'); recBar.hidden = true;
     const video = el('input'); video.type = 'file'; video.accept = 'video/mp4,video/webm,video/quicktime'; video.hidden = true; video.id = 'videoFile';
@@ -294,19 +301,38 @@
       const path = await upload(chosen, 'm');
       if (path) sendMedia(info.id, 'video', path);
     });
-    const extras = el('div', '', 'chat-extras');
-    for (const [label, key, action] of [['Figurinhas', 'figurinha', stickers.open], ['Áudio', 'audio', () => startRecording(info.id, recBar)], ['Vídeo', 'video', () => video.click()]]) {
-      const item = button(label, 'chip', action); item.dataset.extra = key; extras.append(item);
-    }
-    form.addEventListener('submit', async event => {
-      event.preventDefault(); if (!input.value.trim()) return;
-      send.disabled = true; say('');
+    const botaoFigurinha = icone('Figurinhas', 'figurinha', stickers.open);
+    const botaoVideo = icone('Vídeo', 'video', () => video.click());
+    // Um botão só: microfone quando a caixa está vazia; enviar quando tem texto ou quando está gravando.
+    const acao = icone('Áudio', 'audio', null); acao.id = 'chatAcao';
+    const pinta = () => {
+      const gravando = !!recording, texto = input.value.trim().length > 0;
+      const modo = gravando ? 'gravando' : texto ? 'texto' : 'mic';
+      acao.dataset.modo = modo;
+      acao.innerHTML = ICONES[modo === 'mic' ? 'audio' : 'enviar'];
+      const rotulo = modo === 'gravando' ? 'Enviar áudio' : modo === 'texto' ? 'Enviar' : 'Áudio';
+      acao.setAttribute('aria-label', rotulo); acao.title = rotulo;
+      input.disabled = gravando; botaoFigurinha.disabled = botaoVideo.disabled = gravando;
+    };
+    aoGravar = pinta;
+    const enviaTexto = async () => {
+      if (!input.value.trim()) return;
+      acao.disabled = true; say('');
       const result = await call('mx_send', {p_room: info.id, p_body: input.value});
-      send.disabled = false;
-      if (result.ok) { input.value = ''; refresh(info.id, true); }
+      acao.disabled = false;
+      if (result.ok) { input.value = ''; pinta(); refresh(info.id, true); }
       input.focus();
+    };
+    acao.addEventListener('click', () => {
+      if (recording) { stopRecording(true); return; }
+      if (input.value.trim()) { enviaTexto(); return; }
+      startRecording(info.id, recBar);
     });
-    view.append(messages, stickers.panel, recBar, extras, video, form);
+    input.addEventListener('input', pinta);
+    form.addEventListener('submit', event => { event.preventDefault(); if (!recording) enviaTexto(); });
+    form.append(botaoFigurinha, input, botaoVideo, acao);
+    pinta();
+    view.append(messages, stickers.panel, recBar, video, form);
     refresh(info.id, true);
   }
 
