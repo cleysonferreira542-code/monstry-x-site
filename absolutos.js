@@ -1,4 +1,4 @@
-// MONSTRY X — aba Absolutos: só Desenvolvedor e ADMs veem; lá embaixo fica o botão para adicionar um novo kaiju Absoluto na posição escolhida.
+// MONSTRY X — aba Absolutos: todos veem, como as outras abas; só Desenvolvedor e ADMs mexem; lá embaixo fica o botão para adicionar um novo kaiju Absoluto na posição escolhida.
 (() => {
   const $ = id => document.getElementById(id);
   const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -8,8 +8,7 @@
   const equipe = () => !!user && ['ADM', 'Desenvolvedor'].includes(profile?.role);
 
   function ajusta() {
-    aba.hidden = !equipe();
-    if (!equipe() && aba.classList.contains('selected')) document.querySelector('[data-catalog="official"]')?.click();
+    aba.hidden = false; // visível para todos; o botão de adicionar e as edições são só da equipe
     botao();
   }
 

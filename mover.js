@@ -2,7 +2,7 @@
 (() => {
   const url = window.MONSTRY_SUPABASE_URL, key = window.MONSTRY_SUPABASE_ANON_KEY;
   const el = (tag, text, className) => { const n = document.createElement(tag); if (text) n.textContent = text; if (className) n.className = className; return n; };
-  const ABAS = [['official', 'Kaijus oficiais'], ['unofficial', 'Não oficiais'], ['community', 'Comunidade'], ['absolutos', 'Absolutos'], ['armas', 'Arma dos Humanos'], ['circulo', 'Kaijus de Círculo de Fogo'], ['gamera', 'Gamera Universo'], ['monarch', 'Equipamentos da Monarch'], ['monsterverse', 'MonsterVerse'], ['hq', 'Quadrinhos de Godzilla']];
+  const ABAS = [['official', 'Kaijus oficiais'], ['unofficial', 'Não oficiais'], ['community', 'Comunidade'], ['absolutos', 'Absolutos'], ['armas', 'Arma dos Humanos'], ['circulo', 'Kaijus de Círculo de Fogo'], ['gamera', 'Gamera Universo'], ['monarch', 'Equipamentos da Monarch'], ['monsterverse', 'MonsterVerse']];
   let client = null, profile = null, movidos = new Map(), guardados = new Map(), aberto = null, ordens = new Map();
   const equipe = () => ['ADM', 'Desenvolvedor'].includes(profile?.role);
   const fixa = id => /^(MX|NO)-\d+$/.test(id || '');

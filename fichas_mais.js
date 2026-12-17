@@ -51,6 +51,67 @@
       local: 'Mundo Oco, em regiões congeladas, e depois a superfície.',
       poderes: ['Sopro congelante que cria gelo e geada.', 'Força de Titã e resistência ao frio extremo.']
     },
+    'MX-006': {
+      origem: 'Criaturas subterrâneas da Ilha da Caveira, vindas do mundo oco. Elas aparecem em Kong: Skull Island (2017).',
+      local: 'Subsolo da Ilha da Caveira, de onde saem para caçar na superfície.',
+      aliados: ['Atuam em grupo, mas o Kong e a Monarch os tratam como inimigos.'],
+      poderes: ['Mordida forte e ataque rápido.', 'Predador do subsolo que caça outras criaturas da ilha.']
+    },
+    'MX-015': {
+      origem: 'Máquina de guerra criada pela empresa Apex Cybernetics em Godzilla vs. Kong (2021), usando a cabeça do King Ghidorah.',
+      aliados: ['Apex Cybernetics, que a construiu.', 'Walter Simmons, dono da empresa.', 'Ren Serizawa, que ajuda no controle.'],
+      local: 'Construída em instalações da Apex e ativada em Hong Kong durante a luta de 2021.',
+      poderes: ['Armadura de alta resistência.', 'Armas de energia e raios disparados do corpo.', 'Controlada por ligação neural com a cabeça do Ghidorah.']
+    },
+    'MX-093': {
+      origem: 'Kaiju da Categoria III, criado pelos Precursores e enviado à Terra pela Fenda no fundo do Pacífico. Ele ataca em Pacific Rim (2013).',
+      local: 'Chega pela Fenda, no fundo do oceano Pacífico, e ataca Hong Kong.',
+      aliados: ['Precursores, os criadores dos kaijus.'],
+      poderes: ['Cabeça em forma de lâmina, usada como arma.', 'Força e resistência de kaiju da Categoria III.']
+    },
+    'MX-094': {
+      origem: 'Kaiju da Categoria IV, criado pelos Precursores e enviado pela Fenda. Ele aparece em Pacific Rim (2013).',
+      local: 'Sai da Fenda no Pacífico e luta em Hong Kong.',
+      aliados: ['Precursores, os criadores dos kaijus.'],
+      poderes: ['Asas membranosas que permitem voar.', 'Cuspe ácido que corrói metal.']
+    },
+    'MX-095': {
+      origem: 'Kaiju da Categoria IV, criado pelos Precursores e enviado pela Fenda. Ele aparece em Pacific Rim (2013).',
+      local: 'Sai da Fenda no Pacífico e ataca Hong Kong.',
+      aliados: ['Precursores, os criadores dos kaijus.'],
+      poderes: ['Pulso eletromagnético que desliga máquinas.', 'Força e resistência de kaiju da Categoria IV.']
+    },
+    'MX-096': {
+      origem: 'Kaiju da Categoria V, o primeiro dessa classe, criado pelos Precursores e enviado pela Fenda em Pacific Rim (2013).',
+      local: 'Sai da Fenda no Pacífico e ataca Hong Kong.',
+      aliados: ['Precursores, os criadores dos kaijus.'],
+      poderes: ['Tamanho e força acima dos kaijus anteriores.', 'Resistência extrema aos ataques dos Jaegers.']
+    },
+    // Toho e Gamera: só aliados, origem e poderes já mostrados nos filmes
+    'MX-019': { origem: 'Réptil pré-histórico gigante despertado e mutado pelos testes de bomba de hidrogênio no Pacífico, em Godzilla (1954).', poderes: ['Sopro radioativo.', 'Resistência extrema a armas comuns.', 'Força e tamanho colossais.'] },
+    'MX-020': { origem: 'O Godzilla da era Showa, que volta em vários filmes a partir de 1955, passando de ameaça a defensor do Japão.', aliados: ['Minilla, o filho dele.', 'Anguirus, Rodan e Mothra, em vários filmes.', 'Jet Jaguar, em Godzilla vs. Megalon.'], poderes: ['Sopro atômico.', 'Resistência e força enormes.'] },
+    'MX-021': { origem: 'Godzilla de O Retorno de Godzilla (1984), que reaparece décadas depois do primeiro ataque.', poderes: ['Sopro radioativo.', 'Alimenta-se de energia nuclear, como a dos reatores.'] },
+    'MX-022': { origem: 'Godzillasaurus pré-histórico que sofre mutação por radiação, na era Heisei (Godzilla vs. King Ghidorah, 1991).', aliados: ['Godzilla Junior, tratado como filho dele.'], poderes: ['Sopro atômico.', 'Regeneração e resistência altas.'] },
+    'MX-023': { origem: 'Forma do Godzilla Heisei em fusão nuclear, em Godzilla vs. Destoroyah (1995).', poderes: ['Sopro térmico muito mais forte.', 'Corpo em superaquecimento e brilho vermelho.'] },
+    'MX-028': { origem: 'Criatura marinha mutada por rejeitos radioativos, que evolui por fases, em Shin Godzilla (2016).', poderes: ['Raio atômico pela boca e pelo dorso.', 'Evolução rápida de forma.', 'Regeneração e resistência a armas.'] },
+    'MX-031': { origem: 'Sobrevivente de uma criatura na ilha de Odo, ampliada pela radiação do teste nuclear de Bikini, em Godzilla Minus One (2023).', poderes: ['Sopro atômico muito destrutivo.', 'Regeneração rápida.'] },
+    'MX-033': { origem: 'Anquilossauro pré-histórico gigante, que aparece em Godzilla Raids Again (1955).', aliados: ['Godzilla, em vários filmes da era Showa.'], poderes: ['Espinhos pelo corpo que servem de armadura.', 'Mordida forte.'] },
+    'MX-034': { origem: 'Pteranodonte gigante despertado por escavações em minas, em Rodan (1956).', aliados: ['Godzilla e Mothra, em filmes da era Showa.'], poderes: ['Voo supersônico com ondas de choque.', 'Bico e garras fortes.'] },
+    'MX-037': { origem: 'Guardiã da Ilha Infant, ligada ao povo da ilha, em Mothra (1961).', aliados: ['Shobijin, as fadas gêmeas que falam com ela.', 'Godzilla, em vários filmes.'], poderes: ['Voo e ventos fortes das asas.', 'Seda e casulo na fase de larva.'] },
+    'MX-041': { origem: 'Monstro de três cabeças vindo do espaço, em Ghidorah, o Monstro de Três Cabeças (1964).', poderes: ['Raios de gravidade pelas três bocas.', 'Voo e asas enormes.'] },
+    'MX-050': { origem: 'Filho do Godzilla, que nasce de um ovo em O Filho de Godzilla (1967).', aliados: ['Godzilla, que o protege.'], poderes: ['Anéis de fumaça radioativa, em vez de sopro atômico completo.'] },
+    'MX-057': { origem: 'Monstro nascido de um girino alienígena que cresce se alimentando da poluição, em Godzilla vs. Hedorah (1971).', poderes: ['Lama tóxica e ácido.', 'Voo na forma final.', 'Muda de forma ao crescer.'] },
+    'MX-058': { origem: 'Ciborgue alienígena vindo da Nebulosa M, em Godzilla vs. Gigan (1972).', aliados: ['King Ghidorah, em Godzilla vs. Gigan.', 'Os alienígenas invasores que o controlam.'], poderes: ['Foice nas mãos e serra no corpo.', 'Raio no olho e voo.'] },
+    'MX-060': { origem: 'Robô gigante criado por um inventor e que ganha consciência própria, em Godzilla vs. Megalon (1973).', aliados: ['Godzilla, com quem ele luta contra Megalon e Gigan.'], poderes: ['Cresce de tamanho.', 'Voo e luta corpo a corpo.'] },
+    'MX-061': { origem: 'Robô criado por alienígenas e disfarçado de Godzilla, em Godzilla vs. Mechagodzilla (1974).', aliados: ['Os alienígenas invasores, que o controlam.'], poderes: ['Mísseis nos dedos e nos pés.', 'Raios dos olhos e escudo de energia.'] },
+    'MX-068': { origem: 'Máquina de guerra construída por humanos a partir de peças do Mecha-King Ghidorah, em Godzilla vs. Mechagodzilla II (1993).', aliados: ['Os humanos da equipe G-Force.'], poderes: ['Mísseis e canhões.', 'Granada de plasma e voo com o Garuda.'] },
+    'MX-070': { origem: 'Filho adotivo do Godzilla Heisei, nascido de um ovo de Godzillasaurus, em Godzilla vs. Mechagodzilla II (1993).', aliados: ['Godzilla, que o cuida.'], poderes: ['Sopro atômico fraco, que cresce com o tempo.'] },
+    'MX-072': { origem: 'Criatura formada a partir do Oxygen Destroyer, a arma de 1954, em Godzilla vs. Destoroyah (1995).', poderes: ['Raio Micro-oxigênio.', 'Várias formas, inclusive uma com asas.', 'Voo e garras fortes.'] },
+    'MX-078': { origem: 'Mechagodzilla construído sobre o esqueleto do Godzilla de 1954, em Godzilla Against Mechagodzilla (2002).', aliados: ['Os humanos da equipe da JSDF.'], poderes: ['Canhão que congela alvos.', 'Mísseis e armas pesadas.'] },
+    'MX-085': { origem: 'Tartaruga gigante pré-histórica despertada por um ataque aéreo, em Gamera (1965).', aliados: ['As crianças, a quem ele protege.'], poderes: ['Voo girando dentro do casco.', 'Sopra bolas de fogo.', 'Come fogo e energia.'] },
+    'MX-086': { origem: 'Monstros voadores despertados no Japão, em Gamera vs. Gyaos (1967).', poderes: ['Raio supersônico.', 'Voo rápido.'] },
+    'MX-087': { origem: 'Monstro nascido de um ovo trazido da Nova Guiné, em Gamera vs. Barugon (1966).', poderes: ['Língua que congela alvos.', 'Raio arco-íris.'] },
+    'MX-088': { origem: 'Alienígena insetoide que chega à Terra em Gamera 2: Attack of Legion (1996).', poderes: ['Raio de energia disparado do corno.', 'Exército de insetos e novas formas.'] },
     // Quadrinhos Godzilla: Rulers of Earth (IDW): só o que a ficha já conta
     'MX-161': { origem: 'Criados pelos Cryogs como a arma definitiva, a partir da edição 19 de Godzilla: Rulers of Earth.', aliados: ['Cryogs: criadores e comandantes dos Trilopods.', 'Magita: a rainha dos Trilopods.'] },
     'MX-162': { origem: 'Rainha dos Trilopods, solta pelo Imperador Karkaro na edição 25 de Godzilla: Rulers of Earth.', aliados: ['Imperador Karkaro, que a solta.', 'Trilopods, a quem ela comanda.'] },

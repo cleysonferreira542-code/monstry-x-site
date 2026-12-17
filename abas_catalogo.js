@@ -42,8 +42,8 @@
     dossier[id] = {height: 'Sem registro confirmado', debut: `${ano} — ${HQ}`, profile: `${perfil}\n\nO MONSTRY X guarda aqui só o que é confirmado. Os outros detalhes ainda não foram completados, e a equipe pode preencher pelo ✏️ Editar ficha.`, behavior: SEM};
     encyclopedia[id] = {anatomy: 'Aparência não detalhada nesta ficha.', ecology: SEM, capabilities: hab.join('; ')};
     const item = {id, name: nome, type: tipo, franchise: 'Godzilla (quadrinhos IDW)', year: ano, description: desc, abilities: hab, appearances: [HQ], timeline: ['Aparece em ' + HQ], status: 'Situação detalhada nos quadrinhos.', note: 'Criatura ou versão dos quadrinhos; não faz parte do cânone dos filmes.', extraSections: [['Lutou contra', ['Godzilla']], ['Derrotado ou morto por', [id === 'MX-162' || id === 'MX-163' || id === 'MX-164' ? 'Godzilla (quadrinhos)' : SEM]]]};
-    creatures.hq.push(item);
-    if (!['MX-165', 'MX-166'].includes(id)) creatures.unofficial.push(item); // criaturas e versões entram também nos Não oficiais
+    // Quadrinhos do Godzilla tirados do site a pedido do Desenvolvedor. Os dados ficam guardados aqui, escondidos, para voltar se for preciso.
+    (creatures.hqEscondido = creatures.hqEscondido || []).push(item);
   }
   // ---------- MonsterVerse: só os Titãs e criaturas do MonsterVerse (mesma ficha dos Oficiais, sem outros universos) ----------
   for (const item of creatures.official) if (item.franchise === 'MonsterVerse' && !creatures.monsterverse.includes(item)) creatures.monsterverse.push(item);

@@ -28,7 +28,7 @@
 
   // ---------- aplicar tema no site (só neste navegador; dá para voltar ao normal) ----------
   const escurece = hex => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.68).toString(16).padStart(2, '0')).join('');
-  const ABAS = [['official', 'Oficial'], ['unofficial', 'Não oficial'], ['community', 'Comunidade'], ['absolutos', 'Absolutos'], ['armas', 'Armas dos humanos'], ['circulo', 'Círculo de Fogo'], ['gamera', 'Gamera'], ['monarch', 'Monarch'], ['monsterverse', 'Monsterverse'], ['hq', 'Quadrinhos de Godzilla']];
+  const ABAS = [['official', 'Oficial'], ['unofficial', 'Não oficial'], ['community', 'Comunidade'], ['absolutos', 'Absolutos'], ['armas', 'Armas dos humanos'], ['circulo', 'Círculo de Fogo'], ['gamera', 'Gamera'], ['monarch', 'Monarch'], ['monsterverse', 'Monsterverse']];
   const ID_FICHA = /^(MX|NO|COM)-\d{1,6}$/;
   function limpaFichas(f) { // só passa o que é seguro (o servidor confere de novo)
     if (!f || typeof f !== 'object') return null;
