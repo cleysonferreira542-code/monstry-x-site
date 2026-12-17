@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const dentro = () => !!(typeof window.mxApp?.atualizar === 'function' || window.Capacitor?.isNativePlatform?.() || /MONSTRYXApp/i.test(navigator.userAgent));
-  const FUNCAO = (window.MONSTRY_SUPABASE_URL || 'https://salyjlyedcfqxxcvpjxn.supabase.co').replace(/\/$/, '') + '/functions/v1/entrar-app';
+  const FUNCAO = (window.MONSTRY_SUPABASE_URL || 'https://salyjlyedcfqxxcvpjxn.supabase.co').replace(/\/$/, '') + '/functions/v1/hyper-handler';
   let client = null, session = null;
   const el = (t, txt, cls) => { const e = document.createElement(t); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
   const TOKEN = /^[A-Za-z0-9_-]{10,200}$/;
