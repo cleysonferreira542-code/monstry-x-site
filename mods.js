@@ -158,24 +158,29 @@
     x.addEventListener('click', fecha); fundo.addEventListener('click', e => { if (e.target === fundo) fecha(); }); document.addEventListener('keydown', tecla);
     caixa.append(x, el('h3', titulo)); fundo.append(caixa); document.body.append(fundo); return {caixa, fecha};
   }
+  const noApp = () => typeof window.mxApp?.atualizar === 'function' || /MONSTRYXApp/.test(navigator.userAgent) || !!window.Capacitor?.isNativePlatform?.();
   function baixa(mod) {
     const arq = {mxmod: 1, id: mod.id, nome: mod.name, criador: mod.creator, versao: mod.version, modo: mod.mode, tema: limpa(mod.theme)};
-    const texto = JSON.stringify(arq, null, 2); const blob = new Blob([texto], {type: 'application/json'});
-    if (window.mxApp?.guardarMod) { window.mxApp.guardarMod(mod.name, texto).then(r => { if (r?.ok) aviso('Mod guardado na pasta Documentos > MONSTRY X > Mods.'); }).catch(() => {}); }
+    const texto = JSON.stringify(arq, null, 2);
+    const conta = () => (client ? client.rpc('mx_mod_download', {p_id: mod.id}) : fetch(`${url}/rest/v1/rpc/mx_mod_download`, {method: 'POST', headers: {apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'}, body: JSON.stringify({p_id: mod.id})})).then?.(() => {}, () => {});
+    if (window.mxApp?.salvarMod) { // aplicativo do PC: abre a pasta dos mods para salvar
+      window.mxApp.salvarMod(mod.name, texto).then(r => { if (r?.ok) { conta(); listaPasta(); } }).catch(() => {});
+      return;
+    }
+    const blob = new Blob([texto], {type: 'application/json'}); // celular: baixa o arquivo normal e usa o botão "Usar mod baixado"
     const a = el('a'); a.href = URL.createObjectURL(blob); a.download = (mod.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mod') + '.mxmod';
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    (client ? client.rpc('mx_mod_download', {p_id: mod.id}) : fetch(`${url}/rest/v1/rpc/mx_mod_download`, {method: 'POST', headers: {apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'}, body: JSON.stringify({p_id: mod.id})})).then(() => carrega()).catch(() => {});
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); conta();
   }
-  function avisoApp(mod) {
-    const {caixa, fecha} = janela('Antes de baixar');
-    caixa.append(el('p', 'Este mod muda o visual do MONSTRY X. Você pode usar agora mesmo, no site ou no aplicativo instalado, ou baixar o arquivo e usar depois com o botão "Usar mod baixado".'),
-      el('p', 'Ainda não tem o aplicativo? Veja a aba Aplicativos, direto do site.', 'mxmod-suave'));
-    const linha = el('div', '', 'mxmod-botoes'), ok = el('button', 'Baixar o arquivo', 'button button-primary'), teste = el('button', 'Usar agora', 'button button-ghost'), inst = el('button', 'Ver aplicativos', 'button button-ghost'), nao = el('button', 'Cancelar', 'button button-ghost');
-    for (const b of [ok, teste, inst, nao]) b.type = 'button';
-    inst.addEventListener('click', () => { document.querySelectorAll('.mxmod-fundo').forEach(n => n.remove()); window.mxInstalarApp?.(); });
-    const tudo = () => document.querySelectorAll('.mxmod-fundo').forEach(n => n.remove());
-    ok.addEventListener('click', () => { baixa(mod); tudo(); }); teste.addEventListener('click', () => { ativa(mod); tudo(); }); nao.addEventListener('click', fecha);
-    linha.append(ok, teste, inst, nao); caixa.append(linha);
+  function avisoSite(mod) { // no site: manda o mod para o aplicativo, que guarda na pasta dos mods
+    const arq = {mxmod: 1, id: mod.id, nome: mod.name, criador: mod.creator, versao: mod.version, modo: mod.mode, tema: limpa(mod.theme)};
+    const bytes = new TextEncoder().encode(JSON.stringify(arq)); let bin = ''; for (const x of bytes) bin += String.fromCharCode(x);
+    const d = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    (client ? client.rpc('mx_mod_download', {p_id: mod.id}) : fetch(`${url}/rest/v1/rpc/mx_mod_download`, {method: 'POST', headers: {apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'}, body: JSON.stringify({p_id: mod.id})})).then?.(() => {}, () => {});
+    if (d.length < 20000) location.href = `monstryx://mod?d=${d}`;
+    const {caixa, fecha} = janela('MONSTRY X');
+    caixa.append(el('p', 'Pronto, mod baixado! Abra o aplicativo e ative o mod.', 'mxmod-grande'),
+      el('p', 'Se o aplicativo não abriu, ele ainda não está instalado neste computador. Veja a aba Aplicativos.', 'mxmod-suave'));
+    const ok = el('button', 'Ok', 'button button-primary'); ok.type = 'button'; ok.addEventListener('click', fecha); caixa.append(ok);
   }
   function detalhe(mod) {
     const {caixa} = janela(mod.name);
@@ -188,8 +193,8 @@
     caixa.append(el('p', `${estrelas(mod.rating)}  (${mod.votes} ${Number(mod.votes) === 1 ? 'avaliação' : 'avaliações'})  ·  ${mod.downloads} downloads`, 'mxmod-meta'));
     const linha = el('div', '', 'mxmod-botoes');
     if (mod.kind === 'mod') {
-      const b = el('button', 'Baixar mod', 'button button-primary'), t = el('button', 'Testar no site', 'button button-ghost'); b.type = t.type = 'button';
-      b.addEventListener('click', () => avisoApp(mod)); t.addEventListener('click', () => { ativa(mod); document.querySelectorAll('.mxmod-fundo').forEach(n => n.remove()); }); linha.append(b, t);
+      const bx = Object.assign(el('button', 'Baixar mod', 'button button-primary'), {type: 'button'});
+      bx.addEventListener('click', () => { if (noApp()) { baixa(mod); document.querySelectorAll('.mxmod-fundo').forEach(n => n.remove()); } else avisoSite(mod); }); linha.append(bx);
     } else if (mod.link && /^https:\/\//.test(mod.link)) {
       const a = el('a', 'Abrir ferramenta', 'button button-primary'); a.href = mod.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; linha.append(a);
     }
@@ -442,7 +447,7 @@
 
   function monta() {
     const antigo = secao.querySelector('.download-notice'), lista0 = secao.querySelector('.mod-list');
-    const cab = secao.querySelector('.section-heading > p'); if (cab) cab.textContent = 'Os mods são só temas: cores, fonte e cantos. Eles são baixados aqui no site e rodam no aplicativo MONSTRY X. Nenhum mod tem código.';
+    const cab = secao.querySelector('.section-heading > p'); if (cab) cab.textContent = 'Os mods são só temas: cores, fonte e cantos. Eles só funcionam no aplicativo MONSTRY X, onde você aplica com um toque. Nenhum mod tem código.';
     raiz = el('div', '', 'mxmod'); const abas = el('div', '', 'mxmod-abas');
     for (const [v, t] of [['mod', 'Mods'], ['ferramenta', 'Ferramentas para criar mods']]) {
       const b = Object.assign(el('button', t, 'chip'), {type: 'button'}); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(v === aba)); b.addEventListener('click', () => { aba = v; for (const x of abas.children) x.setAttribute('aria-selected', String(x === b)); desenha(); }); abas.append(b);
@@ -455,7 +460,7 @@
       try { if (f.size > 20000) throw new Error('grande'); const d = JSON.parse(await f.text()); const t = limpa(d?.tema); if (d?.mxmod !== 1 || !Object.keys(t).length) throw new Error('vazio'); ativa({id: 0, name: String(d.nome || 'Mod').slice(0, 60), theme: t}); impMsg.textContent = 'Mod aplicado!'; }
       catch { impMsg.textContent = 'Esse arquivo não é um mod válido.'; }
     });
-    abas.append(impB, imp, impMsg);
+    if (noApp() && !window.mxApp?.listarMods) abas.append(impB, imp, impMsg);
     raiz.append(abas, ativo, el('div', '', 'mxmod-lista'), envio);
     if (antigo) antigo.replaceWith(raiz); else secao.append(raiz); lista0?.remove(); barra();
   }
@@ -476,10 +481,11 @@
     const itens = (await window.mxApp.listarMods().catch(() => [])).map(i => modDeTexto(i.texto)).filter(Boolean);
     const caixa = el('div', '', 'mxmod-pasta'); caixa.append(el('h4', 'Mods guardados neste computador'));
     if (!itens.length) caixa.append(el('p', 'Nenhum mod guardado ainda. Baixe um mod e ele aparece aqui.', 'mxmod-suave'));
-    for (const m of itens) { const l = el('div', '', 'mxmod-botoes'); const b = el('button', '', 'chip'); b.type = 'button'; b.append(el('span', 'Ativar'), document.createTextNode(' '), el('span', m.name, 'no-i18n')); b.addEventListener('click', () => ativa(m)); l.append(b); caixa.append(l); }
+    for (const m of itens) { const l = el('div', '', 'mxmod-botoes'); const b = el('button', '', 'chip'); b.type = 'button'; b.append(el('span', 'Usar'), document.createTextNode(' '), el('span', m.name, 'no-i18n')); b.addEventListener('click', () => ativa(m)); l.append(b); caixa.append(l); }
     const ab = el('button', 'Abrir a pasta dos mods', 'chip'); ab.type = 'button'; ab.addEventListener('click', () => window.mxApp.abrirPastaMods()); caixa.append(ab);
-    raiz?.querySelector('.mxmod-pasta')?.remove(); ativo.after(caixa);
+    if (!raiz || !ativo) return; raiz.querySelector('.mxmod-pasta')?.remove(); ativo.after(caixa);
   }
   monta(); carrega(); listaPasta();
+  window.mxApp?.aoModsMudou?.(() => listaPasta());
   document.addEventListener('mx:profile', e => { ({client, profile} = e.detail); carrega(); });
 })();
