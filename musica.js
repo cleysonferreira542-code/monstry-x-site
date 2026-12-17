@@ -138,7 +138,7 @@
   let client = null, staff = false, ocupadoTroca = false;
   const trocas = new Map(); // id -> {nome, path}
   const nomeDe = f => trocas.get(f.id)?.nome || f.nome;
-  const urlDe = f => { const path = trocas.get(f.id)?.path; return path && client ? client.storage.from('musicas').getPublicUrl(path).data.publicUrl : null; };
+  const urlDe = f => { const path = trocas.get(f.id)?.path; if (!path) return null; if (client) return client.storage.from('musicas').getPublicUrl(path).data.publicUrl; return window.MONSTRY_SUPABASE_URL ? `${window.MONSTRY_SUPABASE_URL}/storage/v1/object/public/musicas/${path}` : null; };
   const arq = new Audio(); arq.loop = false; arq.preload = 'none';
   let aviso = '';
 
@@ -383,10 +383,18 @@
   addEventListener('pagehide', () => guardaPos(true));
   setInterval(atualiza, 500);
   new IntersectionObserver(([entry]) => { noCatalogo = entry.isIntersecting; atualiza(); }, {rootMargin: '-40% 0px -40% 0px'}).observe(catalog);
+  let tentativasLista = 0;
   async function carregaTrocas() {
-    if (!client) return;
-    const {data, error} = await client.rpc('mx_track_list');
-    if (error) return; // musicas.sql ainda não rodado: segue com as músicas originais
+    // Visitante também ouve as músicas da equipe: pede a lista mesmo sem conta (e tenta de novo se falhar).
+    let data = null, error = null;
+    try {
+      if (client) ({data, error} = await client.rpc('mx_track_list'));
+      else if (window.MONSTRY_SUPABASE_URL && window.MONSTRY_SUPABASE_ANON_KEY) {
+        const r = await fetch(`${window.MONSTRY_SUPABASE_URL}/rest/v1/rpc/mx_track_list`, {method: 'POST', headers: {apikey: window.MONSTRY_SUPABASE_ANON_KEY, Authorization: `Bearer ${window.MONSTRY_SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json'}, body: '{}'});
+        if (r.ok) data = await r.json(); else error = {message: 'http ' + r.status};
+      } else return;
+    } catch (e) { error = e; }
+    if (error) { if (tentativasLista++ < 4) setTimeout(carregaTrocas, 2500 * tentativasLista); return; } // musicas.sql ainda não rodado: segue com as músicas originais
     const atual = escolhido ? FAIXAS[faixa].id : retoma?.id || FAIXAS[faixa].id;
     trocas.clear(); FAIXAS.length = BASE;
     for (const row of data || []) {
@@ -403,6 +411,7 @@
   });
   // Nos aplicativos o som pode começar sem toque: tenta acordar ao abrir e quando a conta carrega (se o aparelho barrar, o primeiro toque liga).
   if (/MONSTRYXApp/.test(navigator.userAgent)) { setTimeout(acorda, 300); setTimeout(acorda, 2500); document.addEventListener('mx:profile', () => setTimeout(acorda, 600)); }
+  setTimeout(() => { if (!trocasProntas) carregaTrocas(); }, 1200); // visitante: não espera conta
   window.mxFaixasBase = () => FAIXAS.slice(0, BASE).map(f => [f.id, f.nome]); // lista para o criador de mods
   window.mxSilenciar = segundos => { caladoAte = Date.now() + segundos * 1000; atualiza(); };
   window.mxMusica = () => ({ligada, manual, faixa: FAIXAS[faixa].id, tocando: deveTocar() && (urlDe(FAIXAS[faixa]) ? !arq.paused : !!ctx && ctx.state === 'running')});
