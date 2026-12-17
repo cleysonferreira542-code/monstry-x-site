@@ -334,7 +334,7 @@ body.mx-mod-raio .button,body.mx-mod-raio .chip,body.mx-mod-raio .creature-card,
 @media(max-width:480px){.mxhud{padding:10px}.mxhud-corpo{grid-template-columns:1fr}.mxhud-abas{grid-template-columns:repeat(4,1fr)}.mxhud-abas button{writing-mode:horizontal-tb;transform:none;min-height:0;padding:8px 2px;font-size:10px;letter-spacing:1px}}
 
 /* Mods — opções extras de "personalizar tudo" (só mudam aparência) */
-html[data-mx-ft] :is(h1,h2,h3,h4,.brand,.card-body h3,.mxhud-topo span){font-family:var(--mx-ft),Inter,Arial,sans-serif!important}
+html[data-mx-ft] :is(h1,h2,h3,h4,.brand,.card-body h3,.mxhud-topo span):not(:is(#publicProfile,#meuDossie,.pub-overlay,.profile-card) *){font-family:var(--mx-ft),Inter,Arial,sans-serif!important}
 html[data-mx-fundo=grade] body{background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:34px 34px}
 html[data-mx-fundo=pontos] body{background-image:radial-gradient(#ffffff1c 1.2px,transparent 1.4px);background-size:22px 22px}
 html[data-mx-fundo=listras] body{background-image:repeating-linear-gradient(-45deg,#ffffff08 0 10px,transparent 10px 24px)}
@@ -395,3 +395,14 @@ html[data-mx-capa=sem_aneis] :is(.ui-rings,.ui-scan){display:none!important}
 .mx-att-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e23b43, #ff6a70); transition: width .25s; }
 .mx-att-num { font-size: .85rem; opacity: .8; }
 .mx-att-dica { font-size: .85rem; opacity: .75; }
+
+/* Mods: os perfis (próprio e público) nunca são mudados por mods — voltam às cores, fonte, cantos e tamanho de fábrica. */
+#publicProfile,#meuDossie,.pub-overlay,.profile-card{--bg:#090b0f;--panel:#11151c;--panel2:#171d26;--line:#28313d;--text:#f1f3f5;--muted:#9aa5b2;--red:#e33b42;--red2:#a91f2b;--mx-fonte:'Inter';--mx-ft:'Barlow Condensed';--mx-raio:0px;font-family:Inter,Arial,sans-serif;zoom:calc(1 / var(--mx-escala,1))}
+/* Mods: etapa Interface (nada disto mexe nos perfis) */
+html[data-mx-ui-botoes=redondos] :is(.button,.chip,.login-link,.mx-intro-skip):not(:is(#publicProfile,#meuDossie,.pub-overlay,.profile-card) *){border-radius:999px;clip-path:none}
+html[data-mx-ui-botoes=quadrados] :is(.button,.chip,.login-link,.mx-intro-skip):not(:is(#publicProfile,#meuDossie,.pub-overlay,.profile-card) *){border-radius:0;clip-path:none}
+html[data-mx-ui-bordas=grossas] :is(.creature-card,.mod-card,.download-card,.button,.chip,.login-link,.search-box,.filter-box select):not(:is(#publicProfile,#meuDossie,.pub-overlay,.profile-card) *){border-width:2px;border-style:solid}
+html[data-mx-ui-bordas=finas] :is(.creature-card,.mod-card,.download-card,.button,.chip,.login-link,.search-box,.filter-box select):not(:is(#publicProfile,#meuDossie,.pub-overlay,.profile-card) *){border-color:color-mix(in srgb,var(--line) 45%,transparent)}
+html[data-mx-ui-espaco=compacto] :is(.section,.download-section){padding-top:48px;padding-bottom:48px}html[data-mx-ui-espaco=compacto] .catalog-grid{gap:9px}
+html[data-mx-ui-espaco=amplo] :is(.section,.download-section){padding-top:120px;padding-bottom:120px}html[data-mx-ui-espaco=amplo] .catalog-grid{gap:28px}
+html[data-mx-ui-barra=compacta] .topbar{height:52px!important}html[data-mx-ui-barra=compacta] .brand{font-size:21px}html[data-mx-ui-barra=compacta] nav{gap:20px}html[data-mx-ui-barra=compacta] .login-link{padding:7px 12px}

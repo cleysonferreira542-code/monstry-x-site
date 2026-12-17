@@ -16,6 +16,10 @@
     ['animacoes', 'Animações', [['normal', 'Ligadas'], ['desligada', 'Desligadas']]],
     ['brilho', 'Brilho e sombras', [['normal', 'Normal'], ['sem', 'Sem brilho']]],
     ['capa', 'Anéis da capa', [['normal', 'Mostrar'], ['sem_aneis', 'Esconder']]]];
+  // Etapas Tela inicial, Música e Interface: também só dados (textos curtos sem símbolos de código, cores, e opções de uma lista).
+  const SEL_EXTRA = {inicio_ritmo: ['normal', 'rapido'], musica_ligada: ['sim', 'nao'], musica_modo: ['lista', 'uma', 'aleatorio'], ui_botoes: ['normal', 'redondos', 'quadrados'], ui_bordas: ['finas', 'normal', 'grossas'], ui_espaco: ['compacto', 'normal', 'amplo'], ui_barra: ['normal', 'compacta']};
+  const UI_ATTR = {ui_botoes: 'data-mx-ui-botoes', ui_bordas: 'data-mx-ui-bordas', ui_espaco: 'data-mx-ui-espaco', ui_barra: 'data-mx-ui-barra'};
+  const TEXTO_OK = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= max && !/[<>&"`\\{}$\u0000-\u001f]/.test(v);
   const ESTADO = {pendente: 'EM ANÁLISE', aprovado: 'APROVADO', rejeitado: 'REJEITADO', ajustes: 'PEDIU AJUSTES'};
   let client = null, profile = null, lista = null, aba = 'mod', erro = '';
   const equipe = () => ['ADM', 'Desenvolvedor'].includes(profile?.role);
@@ -49,6 +53,12 @@
     for (const [k, , vals] of OPCOES) if (vals.some(([v]) => v === tema[k])) out[k] = tema[k];
     const fi = limpaFichas(tema.fichas); if (fi && (fi.escopo === 'marcadas' || fi.ids.length || fi.abas.length || Object.keys(fi.por).length)) out.fichas = fi;
     if (/^\d{1,2}$/.test(String(tema.raio ?? '')) && +tema.raio <= 24) out.raio = String(tema.raio);
+    for (const [k, vals] of Object.entries(SEL_EXTRA)) if (vals.includes(tema[k])) out[k] = tema[k];
+    if (TEXTO_OK(tema.inicio_titulo, 24)) out.inicio_titulo = tema.inicio_titulo.trim();
+    if (TEXTO_OK(tema.inicio_botao, 20)) out.inicio_botao = tema.inicio_botao.trim();
+    if (COR.test(tema.inicio_cor || '')) out.inicio_cor = tema.inicio_cor;
+    if (/^[a-z0-9]{3,16}$/.test(tema.musica_faixa || '')) out.musica_faixa = tema.musica_faixa;
+    if (/^\d{1,3}$/.test(String(tema.musica_volume ?? '')) && +tema.musica_volume <= 100) out.musica_volume = String(tema.musica_volume);
     return out;
   }
   // ---------- estilo por ficha (cards do catálogo e ficha aberta) ----------
@@ -95,8 +105,8 @@
     for (const [, , v] of CAMPOS) raiz.style.removeProperty(v);
     raiz.style.removeProperty('--red2'); raiz.style.removeProperty('--mx-fonte'); raiz.style.removeProperty('--mx-raio');
     document.body.classList.remove('mx-mod-fonte', 'mx-mod-raio');
-    raiz.style.removeProperty('--mx-ft'); document.body.style.removeProperty('zoom');
-    for (const a of ['data-mx-ft', 'data-mx-fundo', 'data-mx-cards', 'data-mx-animacoes', 'data-mx-brilho', 'data-mx-capa']) raiz.removeAttribute(a);
+    raiz.style.removeProperty('--mx-ft'); raiz.style.removeProperty('--mx-escala'); document.body.style.removeProperty('zoom');
+    for (const a of [...Object.values(UI_ATTR), 'data-mx-ft', 'data-mx-fundo', 'data-mx-cards', 'data-mx-animacoes', 'data-mx-brilho', 'data-mx-capa']) raiz.removeAttribute(a);
   }
   function aplica(tema) {
     tira(); const t = limpa(tema), raiz = document.documentElement;
@@ -109,7 +119,8 @@
       if (t.fonte_titulo) { raiz.style.setProperty('--mx-ft', `'${t.fonte_titulo}'`); raiz.setAttribute('data-mx-ft', '1'); }
     }
     if (t.fichas) { const b = {}; for (const k of [...CAMPOS.map(c => c[0]), 'fonte', 'raio']) if (t[k]) b[k] = t[k]; ligaFichas(t.fichas, b); }
-    if (t.escala && t.escala !== '100') document.body.style.zoom = String(+t.escala / 100);
+    if (t.escala && t.escala !== '100') { document.body.style.zoom = String(+t.escala / 100); raiz.style.setProperty('--mx-escala', String(+t.escala / 100)); } // --mx-escala: os perfis desfazem o zoom
+    for (const [k, a] of Object.entries(UI_ATTR)) if (t[k]) raiz.setAttribute(a, t[k]);
     const attr = {fundo_estilo: 'data-mx-fundo', cards: 'data-mx-cards', animacoes: 'data-mx-animacoes', brilho: 'data-mx-brilho', capa: 'data-mx-capa'};
     for (const [k, a] of Object.entries(attr)) if (t[k]) raiz.setAttribute(a, t[k]);
   }
@@ -135,7 +146,7 @@
     for (const [k, nome] of CAMPOS) if (t[k]) { const s = el('i'); s.style.background = t[k]; s.title = nome; box.append(s); }
     if (t.fonte) { const f = el('b', 'Aa'); f.style.fontFamily = t.fonte; f.title = 'Fonte ' + t.fonte; box.append(f); }
     if (t.fonte_titulo) { const f = el('b', 'Tt'); f.style.fontFamily = t.fonte_titulo; f.title = 'Fonte dos títulos ' + t.fonte_titulo; box.append(f); }
-    const extras = ['escala', ...OPCOES.map(o => o[0])].filter(k => t[k] && !(k === 'escala' && t[k] === '100')).length;
+    const extras = ['escala', ...OPCOES.map(o => o[0]), ...Object.keys(UI_ATTR), 'inicio_titulo', 'inicio_botao', 'inicio_cor', 'inicio_ritmo', 'musica_ligada', 'musica_faixa', 'musica_modo', 'musica_volume'].filter(k => t[k] && !(k === 'escala' && t[k] === '100')).length;
     if (extras) { const e = el('small', `+${extras} ajustes`); e.className = 'mxmod-suave'; box.append(e); }
     return box;
   }
@@ -237,7 +248,7 @@
   function painelEnvio(edit) {
     envio.textContent = '';
     if (!profile) { envio.append(el('p', 'Entre na sua conta para criar e enviar seus mods.', 'mxmod-suave')); return; }
-    const ETAPAS = ['DADOS', 'CORES', 'ESTILO', 'FICHAS', 'ENVIAR'], FIM = ETAPAS.length - 1;
+    const ETAPAS = ['DADOS', 'CORES', 'ESTILO', 'FICHAS', 'INÍCIO', 'MÚSICA', 'INTERFACE', 'ENVIAR'], FIM = ETAPAS.length - 1;
     const hud = el('div', '', 'mxhud'), topo = el('div', '', 'mxhud-topo');
     topo.append(el('span', edit ? `EDITANDO: ${edit.name}` : 'CRIADOR DE MODS'), el('small', `MONSTRY X // ETAPA 1 DE ${ETAPAS.length}`));
     const corpo = el('div', '', 'mxhud-corpo'), abas = el('div', '', 'mxhud-abas'), cen = el('div', '', 'mxhud-centro');
@@ -270,6 +281,7 @@
     const escala = Object.assign(el('input'), {type: 'range', min: 85, max: 125, value: 100}); escala.dataset.mexeu = ''; escala.addEventListener('input', () => { escala.dataset.mexeu = '1'; prev(); });
     panes[2].append(el('p', 'Tudo aqui só vale no modo "Personalizar tudo". O que você não mexer fica como está no site.', 'mxmod-suave'));
     campo(panes[2], 'Fonte do site', fonte); campo(panes[2], 'Fonte dos títulos', fonteT); campo(panes[2], 'Arredondamento dos cantos', raio); campo(panes[2], 'Tamanho geral da tela (85% a 125%)', escala);
+    panes[2].append(el('p', (CSS.supports('zoom', '1.1') ? 'Atenção: o tamanho geral da tela só funciona em navegadores novos (Chrome, Edge, Opera e Firefox 126 ou mais novo).' : 'Este navegador não suporta o tamanho geral da tela (precisa de Chrome, Edge, Opera ou Firefox 126+). Nele o ajuste não aparece, mas vale para quem usa um navegador novo.'), 'mxmod-suave'));
     const sel = {}; for (const [k, rot, vals] of OPCOES) sel[k] = campo(panes[2], rot, lista(`${rot} (padrão)`, vals));
     if (edit?.theme) { const t = edit.theme; if (t.fonte) fonte.value = t.fonte; if (t.fonte_titulo) fonteT.value = t.fonte_titulo; if (t.raio) { raio.value = t.raio; raio.dataset.mexeu = '1'; } if (t.escala) { escala.value = t.escala; escala.dataset.mexeu = '1'; } for (const [k] of OPCOES) if (t[k]) sel[k].value = t[k]; }
     // etapa 4: fichas (estilo de cada ficha e onde o mod vale)
@@ -293,9 +305,15 @@
       const limpar = Object.assign(el('button', 'Limpar estilo', 'button button-ghost'), {type: 'button'}); limpar.addEventListener('click', () => { delete fs.por[id]; caixa.hidden = true; conta4(); });
       caixa.append(lf, lr, limpar, amostra); pinta();
     }
+    let tentativas = 0;
     function desenhaLista() {
       lista4.textContent = ''; const q = busca.value.trim().toLowerCase(), todas = fichasTodas();
-      if (!todas.length) { lista4.append(el('p', 'As fichas ainda estão carregando. Volte nesta etapa em instantes.', 'mxmod-suave')); return; }
+      if (!todas.length) { // as fichas ainda carregam: tenta de novo sozinho
+        lista4.append(el('p', 'As fichas ainda estão carregando... a lista aparece sozinha.', 'mxmod-suave'));
+        if (tentativas++ < 40) setTimeout(() => { if (!panes[3].hidden && lista4.isConnected) desenhaLista(); }, 1500);
+        return;
+      }
+      tentativas = 0;
       for (const f of todas.filter(x => !q || x.nome.toLowerCase().includes(q) || x.id.toLowerCase().includes(q))) {
         const linha = el('div', '', 'mxf-linha'), l = el('label', `${f.nome}  `), c = Object.assign(el('input'), {type: 'checkbox'}); c.checked = fs.ids.has(f.id);
         c.addEventListener('change', () => { c.checked ? fs.ids.add(f.id) : fs.ids.delete(f.id); conta4(); }); l.prepend(c); l.append(el('small', f.id, 'mxmod-suave'));
@@ -307,7 +325,30 @@
     busca.addEventListener('input', desenhaLista);
     panes[3].append(el('p', 'Escolha onde o mod vale e dê um visual próprio a cada ficha (cards do catálogo e ficha aberta). Só vale no modo "Personalizar tudo".', 'mxmod-suave'));
     campo(panes[3], 'Onde o mod vale', escopoSel); panes[3].append(el('h4', 'Abas inteiras'), abasBox, el('h4', 'Fichas'), busca, conta, lista4); conta4();
-    // etapa 5: enviar
+    // etapa 5: tela inicial
+    const txt = max => Object.assign(el('input'), {type: 'text', maxLength: max});
+    panes[4].append(el('p', 'Só vale no modo "Personalizar tudo" e aparece na próxima vez que o site abrir. Deixe vazio para ficar como está. Nos textos não use < > & aspas.', 'mxmod-suave'));
+    const iTitulo = campo(panes[4], 'Texto pequeno do centro (padrão: ARQUIVO MONARCH)', txt(24)), iBotao = campo(panes[4], 'Texto do botão (padrão: Iniciar arquivo)', txt(20));
+    const iCor = Object.assign(el('input'), {type: 'color', value: '#e33b42'}); iCor.dataset.mexeu = ''; iCor.addEventListener('input', () => { iCor.dataset.mexeu = '1'; }); campo(panes[4], 'Cor principal da abertura', iCor);
+    const iRitmo = campo(panes[4], 'Velocidade da abertura', lista('Velocidade da abertura (padrão)', [['normal', 'Normal'], ['rapido', 'Rápida']]));
+    // etapa 6: música
+    panes[5].append(el('p', 'Só vale no modo "Personalizar tudo" e aparece na próxima vez que o site abrir. Quem já tem uma posição guardada continua de onde parou.', 'mxmod-suave'));
+    const mLig = campo(panes[5], 'Música ao abrir o site', lista('Música ao abrir (padrão)', [['sim', 'Ligada'], ['nao', 'Desligada']]));
+    const mFaixa = campo(panes[5], 'Faixa que começa', lista('Faixa que começa (padrão)', window.mxFaixasBase?.() || []));
+    const mModo = campo(panes[5], 'Modo de tocar', lista('Modo de tocar (padrão)', [['lista', 'Lista'], ['uma', 'Repetir uma'], ['aleatorio', 'Aleatório']]));
+    const mVol = Object.assign(el('input'), {type: 'range', min: 0, max: 100, value: 70}); mVol.dataset.mexeu = ''; mVol.addEventListener('input', () => { mVol.dataset.mexeu = '1'; }); campo(panes[5], 'Volume inicial', mVol);
+    // etapa 7: interface
+    panes[6].append(el('p', 'Só vale no modo "Personalizar tudo". Muda botões, bordas, espaços e a barra do topo. Os perfis nunca são mudados por mods.', 'mxmod-suave'));
+    const uBotoes = campo(panes[6], 'Formato dos botões', lista('Formato dos botões (padrão)', [['normal', 'Normal'], ['redondos', 'Redondos'], ['quadrados', 'Quadrados']]));
+    const uBordas = campo(panes[6], 'Espessura das bordas', lista('Espessura das bordas (padrão)', [['finas', 'Finas'], ['normal', 'Normais'], ['grossas', 'Grossas']]));
+    const uEspaco = campo(panes[6], 'Espaço entre as coisas', lista('Espaço entre as coisas (padrão)', [['compacto', 'Compacto'], ['normal', 'Normal'], ['amplo', 'Amplo']]));
+    const uBarra = campo(panes[6], 'Barra do topo', lista('Barra do topo (padrão)', [['normal', 'Normal'], ['compacta', 'Compacta']]));
+    const UI_CAMPOS = [['ui_botoes', uBotoes], ['ui_bordas', uBordas], ['ui_espaco', uEspaco], ['ui_barra', uBarra]];
+    if (edit?.theme) { const t = edit.theme;
+      if (t.inicio_titulo) iTitulo.value = t.inicio_titulo; if (t.inicio_botao) iBotao.value = t.inicio_botao; if (t.inicio_cor) { iCor.value = t.inicio_cor; iCor.dataset.mexeu = '1'; } if (t.inicio_ritmo) iRitmo.value = t.inicio_ritmo;
+      if (t.musica_ligada) mLig.value = t.musica_ligada; if (t.musica_faixa) mFaixa.value = t.musica_faixa; if (t.musica_modo) mModo.value = t.musica_modo; if (t.musica_volume) { mVol.value = t.musica_volume; mVol.dataset.mexeu = '1'; }
+      for (const [k, x] of UI_CAMPOS) if (t[k]) x.value = t[k]; }
+    // etapa 8: enviar
     const botoes = el('div', '', 'mxmod-botoes'), test = Object.assign(el('button', 'Testar no site', 'button button-ghost'), {type: 'button'}), enviar = Object.assign(el('button', edit ? 'Salvar alterações' : (equipe() ? 'Publicar' : 'Enviar para análise'), 'button button-primary'), {type: 'submit'}); botoes.append(test, enviar);
     const aviso = el('p', '', 'auth-message'); aviso.setAttribute('role', 'status');
     panes[FIM].append(el('p', 'Confira a prévia ao lado. Se estiver bom, envie. Mod de membro passa pela análise da equipe; ADM e Desenvolvedor publicam direto.', 'mxmod-suave'), botoes, aviso);
@@ -339,6 +380,10 @@
         if (fonte.value) t.fonte = fonte.value; if (fonteT.value) t.fonte_titulo = fonteT.value;
         if (raio.dataset.mexeu) t.raio = String(raio.value); if (escala.dataset.mexeu) t.escala = String(escala.value);
         for (const [k] of OPCOES) if (sel[k].value) t[k] = sel[k].value;
+        if (iTitulo.value.trim()) t.inicio_titulo = iTitulo.value.trim(); if (iBotao.value.trim()) t.inicio_botao = iBotao.value.trim();
+        if (iCor.dataset.mexeu) t.inicio_cor = iCor.value; if (iRitmo.value) t.inicio_ritmo = iRitmo.value;
+        if (mLig.value) t.musica_ligada = mLig.value; if (mFaixa.value) t.musica_faixa = mFaixa.value; if (mModo.value) t.musica_modo = mModo.value; if (mVol.dataset.mexeu) t.musica_volume = String(mVol.value);
+        for (const [k, x] of UI_CAMPOS) if (x.value) t[k] = x.value;
       }
       return t;
     };

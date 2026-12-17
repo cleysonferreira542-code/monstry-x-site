@@ -62,14 +62,17 @@
   const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
   let ligada = (get('mx-musica') || (get('mx-som') === 'off' ? 'off' : 'on')) === 'on'; // música no catálogo
+  // Mod ativo (só dados): pode mudar a música ao abrir. A posição que a pessoa já guardou continua valendo.
+  const modM = (() => { try { const t = JSON.parse(get('mx-mod-ativo') || 'null')?.theme; return t && typeof t === 'object' ? t : {}; } catch { return {}; } })();
+  if (modM.musica_ligada === 'sim') ligada = true; else if (modM.musica_ligada === 'nao') ligada = false;
   let manual = false; // a pessoa deu play na página de música
   let pausa = false; // a pessoa pausou na página de música (a música do site volta a tocar se ela ligar de novo)
   // Onde a pessoa parou: guardado no aparelho, para continuar daí quando voltar ao site.
   let retoma = null;
   try { const s = JSON.parse(get('mx-pos') || 'null'); if (s && typeof s.t === 'number' && /^[a-z0-9]{3,16}$/.test(s.id || '')) retoma = {id: s.id, t: Math.max(0, s.t)}; } catch { /* sem posição guardada */ }
-  let faixa = Math.max(0, FAIXAS.findIndex(f => f.id === (retoma?.id || get('mx-faixa'))));
+  let faixa = Math.max(0, FAIXAS.findIndex(f => f.id === (retoma?.id || (/^[a-z0-9]{3,16}$/.test(modM.musica_faixa || '') ? modM.musica_faixa : get('mx-faixa')))));
   let ctx = null, master = null, ruido = null, timer = null, noCatalogo = false, passo = 0, proxima = 0, microfones = 0, caladoAte = 0;
-  let modo = MODOS.some(m => m[0] === get('mx-modo')) ? get('mx-modo') : 'lista', escolhido = false, trocasProntas = false, arrasta = 0, guardadoEm = 0;
+  let modo = MODOS.some(m => m[0] === (modM.musica_modo || get('mx-modo'))) ? (modM.musica_modo || get('mx-modo')) : 'lista', escolhido = false, trocasProntas = false, arrasta = 0, guardadoEm = 0;
   if (retoma && FAIXAS[faixa].id === retoma.id && FAIXAS[faixa].bpm) passo = Math.floor(retoma.t * FAIXAS[faixa].bpm / 15 / 16) * 16;
 
   // ---------- Instrumentos ----------
@@ -142,7 +145,7 @@
   // ---------- Botão no catálogo ----------
   const botao = el('button', '', 'chip music-button'); botao.type = 'button'; botao.id = 'musicButton';
   botao.innerHTML = '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i><span></span>';
-  const controle = id => { const input = el('input'); input.type = 'range'; input.min = 0; input.max = 100; input.id = id; input.setAttribute('aria-label', 'Volume da música'); input.value = get('mx-volume') ?? 70; return input; };
+  const controle = id => { const input = el('input'); input.type = 'range'; input.min = 0; input.max = 100; input.id = id; input.setAttribute('aria-label', 'Volume da música'); input.value = get('mx-volume') ?? (/^\d{1,3}$/.test(String(modM.musica_volume ?? '')) && +modM.musica_volume <= 100 ? modM.musica_volume : 70); return input; };
   const volume = controle('musicVolume');
   // Botão fixo para ligar ou desligar a música em qualquer parte do site.
   const flutua = el('button', '', 'chip music-float'); flutua.type = 'button'; flutua.id = 'musicFloat';
@@ -400,6 +403,7 @@
   });
   // Nos aplicativos o som pode começar sem toque: tenta acordar ao abrir e quando a conta carrega (se o aparelho barrar, o primeiro toque liga).
   if (/MONSTRYXApp/.test(navigator.userAgent)) { setTimeout(acorda, 300); setTimeout(acorda, 2500); document.addEventListener('mx:profile', () => setTimeout(acorda, 600)); }
+  window.mxFaixasBase = () => FAIXAS.slice(0, BASE).map(f => [f.id, f.nome]); // lista para o criador de mods
   window.mxSilenciar = segundos => { caladoAte = Date.now() + segundos * 1000; atualiza(); };
   window.mxMusica = () => ({ligada, manual, faixa: FAIXAS[faixa].id, tocando: deveTocar() && (urlDe(FAIXAS[faixa]) ? !arq.paused : !!ctx && ctx.state === 'running')});
   atualiza();

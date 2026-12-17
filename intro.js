@@ -7,6 +7,10 @@
   const many = (count, fn) => Array.from({length: count}, (_, i) => fn(i)).join('');
   const deco = (className, html) => { const node = el('div', '', className); node.setAttribute('aria-hidden', 'true'); if (html) node.innerHTML = html; return node; }; // só desenho fixo, sem dados de usuários
 
+  // Mod ativo (só dados): pode mudar textos, cor e velocidade da abertura.
+  const modI = (() => { try { const t = JSON.parse(localStorage.getItem('mx-mod-ativo') || 'null')?.theme; return t && typeof t === 'object' ? t : {}; } catch { return {}; } })();
+  const textoMod = (v, max) => typeof v === 'string' && v.trim() && v.trim().length <= max && !/[<>&"`\\{}$\u0000-\u001f]/.test(v) ? v.trim() : '';
+  const corMod = /^#[0-9a-fA-F]{6}$/.test(modI.inicio_cor || '') ? modI.inicio_cor : '';
   const screen = el('div', '', 'mx-intro mx-hud'); screen.setAttribute('role', 'dialog'); screen.setAttribute('aria-modal', 'true'); screen.setAttribute('aria-label', 'Abrindo o arquivo MONSTRY X');
 
   // Anéis centrais (desenho próprio em SVG).
@@ -31,7 +35,7 @@
     if (fast || !para) { regsNum.textContent = para; return; }
     let t = 0; contagem = setInterval(() => { t += 1; regsNum.textContent = Math.round(ini + (para - ini) * Math.min(1, t / 20)); if (t >= 20) clearInterval(contagem); }, 40);
   }
-  center.append(el('p', 'MONSTRY X', 'mx-intro-brand'), el('p', 'ARQUIVO MONARCH', 'eyebrow'), percent, regs);
+  center.append(el('p', 'MONSTRY X', 'mx-intro-brand'), el('p', textoMod(modI.inicio_titulo, 24) || 'ARQUIVO MONARCH', textoMod(modI.inicio_titulo, 24) ? 'eyebrow no-i18n' : 'eyebrow'), percent, regs);
   core.append(center);
 
   // Painel esquerdo: ícones e barras.
@@ -56,18 +60,24 @@
 
   const track = el('div', '', 'level-track'); const bar = el('div'); track.append(bar);
   const status = el('p', 'ACESSO RESTRITO', 'mx-intro-status');
-  const enter = el('button', 'Iniciar arquivo ▶', 'button button-primary'); enter.type = 'button';
+  const enter = el('button', textoMod(modI.inicio_botao, 20) || 'Iniciar arquivo ▶', textoMod(modI.inicio_botao, 20) ? 'button button-primary no-i18n' : 'button button-primary'); enter.type = 'button';
   const skip = el('button', 'Pular', 'mx-intro-skip'); skip.type = 'button';
   const foot = el('div', '', 'hud-foot'); const sound = el('button', '', 'mx-intro-skip mx-intro-sound'); sound.type = 'button';
   const falaBtn = el('button', '', 'mx-intro-skip mx-intro-sound'); falaBtn.type = 'button';
   foot.append(track, status, enter, skip, sound, falaBtn);
   const stage = el('div', '', 'hud-stage'); stage.append(left, core, right);
   screen.append(top, counter, stage, foot, bottom);
+  if (corMod) { // pinta a abertura com a cor do mod
+    const escuro = '#' + [1, 3, 5].map(i => Math.round(parseInt(corMod.slice(i, i + 2), 16) * 0.68).toString(16).padStart(2, '0')).join('');
+    screen.style.setProperty('--red', corMod); screen.style.setProperty('--red2', escuro);
+    screen.querySelectorAll('[stroke="#e33b42"],[fill="#e33b42"]').forEach(n => { if (n.getAttribute('stroke') === '#e33b42') n.setAttribute('stroke', corMod); if (n.getAttribute('fill') === '#e33b42') n.setAttribute('fill', corMod); });
+    screen.querySelectorAll('[stroke="#a91f2b"]').forEach(n => n.setAttribute('stroke', escuro));
+  }
   document.body.append(screen); document.body.classList.add('modal-open');
 
   const lines = ['Iniciando o sistema...', 'Conectando ao arquivo...', 'Verificando credenciais...', 'Carregando os registros...', 'Calibrando sensores sísmicos...', 'Arquivo pronto.'];
   const fast = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pace = 1300; // tempo de cada etapa do carregamento, em milésimos de segundo
+  const pace = modI.inicio_ritmo === 'rapido' ? 650 : 1300; // tempo de cada etapa do carregamento, em milésimos de segundo
 
   // ---------- Som criado pelo próprio navegador (não usa música de filme) ----------
   let soundOn = true;

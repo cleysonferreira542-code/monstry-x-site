@@ -39,5 +39,7 @@
   window.addEventListener('popstate', sync);
   window.addEventListener('hashchange', sync);
   document.body.classList.add('mx-paginas');
+  // Nos aplicativos, abrir sempre começa no Início (o retorno do e-mail de confirmação continua funcionando).
+  if (/MONSTRYXApp/.test(navigator.userAgent) && location.hash && !/access_token|error_code|type=recovery/.test(location.hash) && !location.search.includes('code=')) { try { history.replaceState(null, '', location.pathname + location.search); } catch { /* ignora */ } }
   show(resolve(location.hash) || 'inicio');
 })();
