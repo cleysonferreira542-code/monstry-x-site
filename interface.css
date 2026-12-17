@@ -557,3 +557,6 @@ html[data-mx-ui-barra=compacta] .topbar{height:52px!important}html[data-mx-ui-ba
 .ficha-nav-prox{background:#e33b42}
 .ficha-nav-b:disabled{opacity:.35;cursor:default}
 .ficha-nav-n{font:800 15px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.14em;color:#d9aeb1}
+
+/* ficha: padrão é descer lendo (sem botões de página) */
+.detail-panel[data-modo="pagina"] .ficha-aba,.ficha-proxima{display:none!important}

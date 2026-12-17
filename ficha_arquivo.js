@@ -52,7 +52,7 @@
   function modoPadrao(id) {
     const item = typeof creatures === 'object' ? Object.values(creatures).flat().find(c => c.id === id) : null;
     if (item?.layout === 'pagina' || item?.layout === 'abas') return item.layout;
-    return get('mx-ficha-modo') === 'pagina' ? 'pagina' : 'abas';
+    return get('mx-ficha-modo') === 'abas' ? 'abas' : 'pagina';
   }
 
   function relacionadas(secao) {
