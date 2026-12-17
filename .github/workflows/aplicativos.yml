@@ -31,10 +31,22 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run build
+      - name: Garantir o arquivo de atualização (latest.yml)
+        working-directory: aplicativo/windows/dist
+        shell: bash
+        run: |
+          if [ ! -f latest.yml ]; then
+            echo "latest.yml não saiu sozinho: criando."
+            node -e "const fs=require('fs'),c=require('crypto');const f='MONSTRY-X-Setup.exe';const b=fs.readFileSync(f);const h=c.createHash('sha512').update(b).digest('base64');const v=require('../package.json').version;fs.writeFileSync('latest.yml','version: '+v+'\nfiles:\n  - url: '+f+'\n    sha512: '+h+'\n    size: '+b.length+'\npath: '+f+'\nsha512: '+h+'\nreleaseDate: \''+new Date().toISOString()+'\'\n');"
+          fi
+          cat latest.yml
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: aplicativo/windows/dist/MONSTRY-X-Setup.exe
+          path: |
+            aplicativo/windows/dist/MONSTRY-X-Setup.exe
+            aplicativo/windows/dist/MONSTRY-X-Setup.exe.blockmap
+            aplicativo/windows/dist/latest.yml
           if-no-files-found: error
 
   android:
@@ -60,12 +72,27 @@ jobs:
           # Aviso com o aplicativo fechado: só liga se a chave do Firebase foi guardada em Secrets
           if [ -n "$GOOGLE_SERVICES_B64" ]; then npm install @capacitor/push-notifications@^6.0.0; else echo "Sem chave do Firebase: o aplicativo sai sem aviso com o app fechado."; fi
           npx cap add android
+          # Atualizar por dentro do aplicativo: o Android precisa liberar a instalação de arquivos .apk
+          if ! grep -q REQUEST_INSTALL_PACKAGES android/app/src/main/AndroidManifest.xml; then
+            sed -i 's#</manifest>#    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          fi
           if [ -n "$GOOGLE_SERVICES_B64" ]; then
             echo "$GOOGLE_SERVICES_B64" | base64 -d > android/app/google-services.json
             if ! grep -q POST_NOTIFICATIONS android/app/src/main/AndroidManifest.xml; then
               sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
             fi
           fi
+          # Gravar mensagem de voz no chat: o Android precisa liberar o microfone para o aplicativo
+          for PERM in RECORD_AUDIO MODIFY_AUDIO_SETTINGS; do
+            if ! grep -q "android.permission.$PERM" android/app/src/main/AndroidManifest.xml; then
+              sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$PERM\" />\n</manifest>#" android/app/src/main/AndroidManifest.xml
+            fi
+          done
+          # Links monstryx:// (voltar do e-mail e entrar já conectado) abrem o aplicativo
+          if ! grep -q 'android:scheme="monstryx"' android/app/src/main/AndroidManifest.xml; then
+            sed -i '0,/<\/activity>/s#</activity>#    <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="monstryx" />\n            </intent-filter>\n        </activity>#' android/app/src/main/AndroidManifest.xml
+          fi
+          grep -q 'android:scheme="monstryx"' android/app/src/main/AndroidManifest.xml
           npx cap sync android
       - name: Ícone, versão e ajustes
         working-directory: aplicativo/android
@@ -124,6 +151,7 @@ jobs:
         run: |
           ls -la arquivos
           gh release view aplicativos >/dev/null 2>&1 || gh release create aplicativos --title "Aplicativos MONSTRY X" --notes "Instalador do Windows e aplicativo do Android do MONSTRY X. Baixe pela aba Aplicativos do site."
-          gh release upload aplicativos arquivos/MONSTRY-X-Setup.exe arquivos/MONSTRY-X.apk --clobber
+          gh release upload aplicativos arquivos/MONSTRY-X-Setup.exe arquivos/latest.yml arquivos/MONSTRY-X.apk --clobber
+          if [ -f arquivos/MONSTRY-X-Setup.exe.blockmap ]; then gh release upload aplicativos arquivos/MONSTRY-X-Setup.exe.blockmap --clobber; fi
           # o site lê este número para avisar os aplicativos antigos de que saiu versão nova
           gh release edit aplicativos --notes "Instalador do Windows e aplicativo do Android do MONSTRY X. Baixe pela aba Aplicativos do site. build=${{ github.run_number }}"
