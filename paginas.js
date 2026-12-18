@@ -2,7 +2,7 @@
 (() => {
   const sections = [...document.querySelectorAll('main > section')];
   if (!sections.length) return;
-  const PAGINAS = ['inicio', 'catalogo', 'mods-site', 'aplicativos', 'musica', 'usuarios', 'social', 'regras', 'denuncia'];
+  const PAGINAS = ['inicio', 'catalogo', 'mods-site', 'aplicativos', 'divulgacao', 'musica', 'usuarios', 'social', 'regras', 'denuncia'];
   const pageOf = node => node?.closest('main > section')?.dataset.pagina;
   for (const section of sections) section.dataset.pagina = section.dataset.pagina || section.id;
   let atual = '';
