@@ -414,7 +414,7 @@ function renderCatalog() {
   const grupos = document.getElementById('mxGrupos');
   if (grupos) grupos.hidden = currentCatalog !== 'official';
   const filtered = creatures[currentCatalog].filter(item => !item.sai?.includes(currentCatalog) && !(window.mxOcultos?.has(item.id) && !window.mxEhEquipe?.())).filter(item =>
-    (item.name.toLocaleLowerCase('pt-BR').includes(term) || item.franchise.toLocaleLowerCase('pt-BR').includes(term) || item.description.toLocaleLowerCase('pt-BR').includes(term)) &&
+    (item.name.toLocaleLowerCase('pt-BR').includes(term) || (window.mxNomeBusca?.(item) || '').includes(term) || item.franchise.toLocaleLowerCase('pt-BR').includes(term) || item.description.toLocaleLowerCase('pt-BR').includes(term)) &&
     (type === 'all' || item.type === type) &&
     (!powerFilter || powerFilter.value === 'all' || mxTemPoder(item, powerFilter.value)) &&
     (currentCatalog !== 'official' || !window.mxGrupo || item.grupos?.includes(window.mxGrupo))
@@ -422,12 +422,12 @@ function renderCatalog() {
   catalogGrid.innerHTML = filtered.map((item, index) => `
     <article class="creature-card">
       <div class="creature-art creature-${item.id} art-${['one','two','three'][index % 3]}" style="${cardBackground(item.id)}">
-        <span>${escapeHTML(item.id)}</span><b>${dossier[item.id]?.photo ? '' : escapeHTML(item.name.slice(0,1))}</b>
+        <span>${escapeHTML(item.id)}</span><b>${dossier[item.id]?.photo ? '' : escapeHTML((window.mxNomeLocal?.(item) || item.name).slice(0,1))}</b>
         <small class="art-type">${escapeHTML(item.type.toUpperCase())}</small>
       </div>
       <div class="card-body">
         <div class="card-meta"><span>${currentCatalog === 'official' && item.rowId ? 'CRIAÇÃO DA COMUNIDADE' : {official: !item.grupos || item.grupos.includes('monsterverse') ? 'MONSTERVERSE' : item.grupos.includes('godzilla') ? 'VERSÃO DO GODZILLA' : 'TOHO', unofficial:'NÃO OFICIAL', community:'REGISTRO COMUNITÁRIO', absolutos:'ABSOLUTO', armas:'ARMA DOS HUMANOS', circulo:'CÍRCULO DE FOGO', gamera:'UNIVERSO GAMERA', monarch:'EQUIPAMENTO DA MONARCH', hq:'QUADRINHOS DE GODZILLA', monsterverse:'MONSTERVERSE'}[currentCatalog]}</span><span>${escapeHTML(item.id)}</span></div>
-        <h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description.slice(0,132))}${item.description.length > 132 ? '…' : ''}</p>
+        <h3>${window.mxNomeCartao ? window.mxNomeCartao(item) : escapeHTML(item.name)}</h3><p>${escapeHTML(item.description.slice(0,132))}${item.description.length > 132 ? '…' : ''}</p>
         <div class="creature-tags"><span>${escapeHTML(item.type)}</span><span>${escapeHTML(item.year)}</span></div>
         <button class="text-link detail-open" type="button" data-creature="${escapeHTML(item.id)}">Consultar ficha completa <span>↗</span></button>
       </div>
@@ -454,6 +454,7 @@ function openCreature(id) {
   if (!item) return;
   document.getElementById('detailRecord').textContent = `REGISTRO ${item.id} • ${item.franchise.toUpperCase()}`;
   document.getElementById('detailName').textContent = item.name;
+  if (window.mxNomeFicha) window.mxNomeFicha(item);
   const extra = dossier[item.id] || {};
   document.getElementById('detailOrigin').textContent = `${item.type} • Estreia: ${extra.debut || item.year}`;
   document.getElementById('detailDescription').textContent = extra.profile || item.overview || item.description;

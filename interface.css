@@ -572,3 +572,7 @@ html[data-mx-ui-barra=compacta] .topbar{height:52px!important}html[data-mx-ui-ba
 .ficha-classe strong{font-size:32px}
 .ficha-classe-sub{font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.06em;color:#e7c5c8;overflow-wrap:anywhere}
 @media(max-width:600px){.ficha-classe strong{font-size:26px}}
+.card-body h3 .nome-local{display:block}
+.card-body h3 .nome-original{display:block;margin-top:4px;font:500 11px/1.3 Inter,Arial,sans-serif;letter-spacing:.08em;color:#8995a2;text-transform:none}
+.nome-original-ficha{margin:2px 0 10px;font-size:13px;letter-spacing:.1em;color:#8995a2}
+.nome-original-ficha[hidden]{display:none}
