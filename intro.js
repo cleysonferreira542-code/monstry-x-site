@@ -146,8 +146,15 @@
   function welcome() {
     if (!soundOn || !vozOn) return;
     try {
-      voz = new Audio('boas-vindas.mp3?v=1'); voz.preload = 'auto';
-      let caiu = false; const volta = () => { if (!caiu) { caiu = true; voz = null; falaDoNavegador(); } };
+      // Voz do Nul no idioma do site (boas-vindas/<idioma>.mp3). Se faltar, o português cai na gravação antiga e os outros ficam em silêncio.
+      const idioma = ['pt', 'en', 'es', 'ja', 'fr', 'de', 'it', 'ko', 'zh'].includes(window.MX_LANG) ? window.MX_LANG : 'pt';
+      voz = new Audio(`boas-vindas/${idioma}.mp3?v=1`); voz.preload = 'auto';
+      let caiu = false;
+      const volta = () => {
+        if (caiu) return; caiu = true; voz = null;
+        if (idioma !== 'pt') return;
+        try { voz = new Audio('boas-vindas.mp3?v=1'); voz.addEventListener('error', () => { voz = null; falaDoNavegador(); }, {once: true}); const q = voz.play(); if (q && q.catch) q.catch(() => { voz = null; falaDoNavegador(); }); } catch { falaDoNavegador(); }
+      };
       voz.addEventListener('error', volta, {once: true});
       const p = voz.play(); if (p && p.catch) p.catch(volta);
     } catch { falaDoNavegador(); }
