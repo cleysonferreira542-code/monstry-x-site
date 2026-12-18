@@ -4,6 +4,19 @@
   // No aplicativo do Android a voz do navegador costuma ficar muda: lá usamos a voz do próprio Android (plugin nativo).
   const nativa = () => (window.Capacitor?.isNativePlatform?.() ? window.Capacitor?.Plugins?.TextToSpeech : null) || null;
   let atual = 0, botao = null, player = null;
+  // Aviso de "sem voz" nos 9 idiomas (aparece bem visível, para a pessoa saber por que não saiu som).
+  const SEM_VOZ = {
+    "pt": "Seu aparelho não tem voz instalada para este idioma, por isso a ficha não pode ser lida em voz alta. Instale uma voz nas configurações de fala do sistema ou troque o idioma do site.",
+    "en": "Your device has no voice installed for this language, so the profile can't be read aloud. Install a voice in your system's speech settings or switch the site language.",
+    "es": "Tu dispositivo no tiene una voz instalada para este idioma, así que la ficha no se puede leer en voz alta. Instala una voz en los ajustes de voz del sistema o cambia el idioma del sitio.",
+    "ja": "お使いの端末にこの言語の音声がインストールされていないため、資料を読み上げられません。システムの音声設定で音声をインストールするか、サイトの言語を変更してください。",
+    "fr": "Votre appareil n'a pas de voix installée pour cette langue, la fiche ne peut donc pas être lue à voix haute. Installez une voix dans les paramètres vocaux du système ou changez la langue du site.",
+    "de": "Auf deinem Gerät ist keine Stimme für diese Sprache installiert, deshalb kann der Steckbrief nicht vorgelesen werden. Installiere eine Stimme in den Spracheinstellungen des Systems oder wechsle die Sprache der Website.",
+    "it": "Il tuo dispositivo non ha una voce installata per questa lingua, quindi la scheda non può essere letta ad alta voce. Installa una voce nelle impostazioni vocali del sistema o cambia la lingua del sito.",
+    "ko": "기기에 이 언어의 음성이 설치되어 있지 않아 정보를 소리 내어 읽을 수 없습니다. 시스템 음성 설정에서 음성을 설치하거나 사이트 언어를 바꿔 주세요.",
+    "zh": "你的设备没有安装该语言的语音，因此无法朗读资料。请在系统的语音设置中安装语音，或切换网站语言。"
+  };
+  const mostraSemVoz = () => { const a = document.getElementById('voiceMessage'); if (!a) return; a.textContent = SEM_VOZ[window.MX_LANG] || SEM_VOZ.pt; a.classList.add('aviso-voz', 'no-i18n'); };
   const portuguesa = () => { const list = voz.getVoices().filter(v => /^pt([-_]|$)/i.test(v.lang)); return list.find(v => /br/i.test(v.lang)) || list[0] || null; };
   function calar() {
     atual += 1; voz?.cancel();
@@ -31,8 +44,7 @@
       } catch {
         if (vez !== atual) return;
         window.mxSilenciar?.(0); fim?.();
-        const aviso = document.getElementById('voiceMessage');
-        if (aviso) aviso.textContent = 'O Android não tem voz instalada para esse idioma. Em Configurações > Idioma > Saída de texto para voz dá para instalar.';
+        mostraSemVoz();
       }
     })();
     return true;
@@ -49,10 +61,10 @@
     const norm = v => v.lang.toLowerCase().replace('_', '-');
     const vozIdioma = idioma ? (voz.getVoices().filter(v => norm(v).startsWith(idioma)).sort((a, b) => (norm(b) === codigos[idioma].toLowerCase()) - (norm(a) === codigos[idioma].toLowerCase()))[0] || null) : null;
     const avisoVoz = document.getElementById('voiceMessage');
-    if (avisoVoz) avisoVoz.textContent = '';
+    if (avisoVoz) { avisoVoz.textContent = ''; avisoVoz.classList.remove('aviso-voz'); }
     if (idioma && !vozIdioma && voz.getVoices().length) {
       // Sem voz desse idioma o aparelho lê com a voz errada e sai embolado: avisa em vez de falar.
-      if (avisoVoz) avisoVoz.textContent = 'Seu aparelho não tem voz instalada para esse idioma. Instale uma voz nas configurações do sistema ou troque o idioma do site.';
+      mostraSemVoz();
       fim?.(); return true;
     }
     frases.forEach((frase, i) => {
@@ -101,7 +113,7 @@
   flag.id = 'dubFlag'; flag.hidden = true;
   box.append(label, botao, dubButton, quem, flag);
   origin.after(box, aviso, panel, manage);
-  const say = text => { aviso.textContent = text; };
+  const say = text => { aviso.textContent = text; aviso.classList.remove('aviso-voz'); };
 
   async function call(name, args) {
     if (!client) return {ok: false};
@@ -132,6 +144,7 @@
     if (dub) { tocar(dub.path); return; }
     if (!voz && !nativa()) { say('Esse navegador não tem voz de IA para narrar.'); return; }
     falar(textoDaFicha(), calar);
+    if (aviso.classList.contains('aviso-voz')) return; // sem voz nesse idioma: o botão volta a "Ouvir ficha" e fica o aviso
     botao.textContent = '■ Parar'; botao.classList.add('falando');
   });
   select.addEventListener('change', () => { calar(); say(''); quem.hidden = flag.hidden = select.value === 'ia'; });

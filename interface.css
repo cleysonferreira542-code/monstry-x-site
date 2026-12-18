@@ -67,6 +67,7 @@ body{background-image:linear-gradient(#e33b420b 1px,transparent 1px),linear-grad
 .ui-voice.tem-dublagem select{border-color:#3fbf6f;box-shadow:0 0 10px #3fbf6f55}
 .ui-narrate.falando{background:#e33b42;color:#fff}
 .ui-narrate-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.ui-narrate-note.aviso-voz{font-size:13px;line-height:1.7;color:#fff;background:#39191f;border:1px solid #8e3039;padding:10px 12px}
 .dub-panel{margin-top:8px;border:1px dashed #e33b4266;padding:12px}.dub-panel[hidden]{display:none}
 .dub-panel summary{cursor:pointer;font-size:12px;margin:8px 0}
 .dub-script{max-height:160px;overflow:auto;font-size:13px;line-height:1.7;white-space:normal}
