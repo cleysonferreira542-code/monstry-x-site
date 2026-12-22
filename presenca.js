@@ -27,21 +27,19 @@
   botao.append(rotulo, document.createTextNode(' '), numero); document.body.append(botao);
   const mostra = n => { rotulo.textContent = tx(0); numero.textContent = Number(n).toLocaleString(loc()); botao.hidden = false; };
   let total = null;
-  async function visita() {
+  // Cada acesso novo ao site conta (aba nova ou voltar depois). Recarregar a página na mesma visita não soma de novo.
+  async function visita(conta) {
     if (!url || !key) return;
-    let id = get('mx-visitante');
-    if (!/^[A-Za-z0-9_-]{16,64}$/.test(id || '')) {
-      const b = new Uint8Array(18); (window.crypto || {getRandomValues: a => a.map(() => Math.random() * 256)}).getRandomValues(b);
-      id = Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); set('mx-visitante', id);
-    }
     try {
-      const r = await fetch(`${url}/rest/v1/rpc/mx_visit`, {method: 'POST', headers: {apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'}, body: JSON.stringify({p_visitor: id})});
+      const r = await fetch(`${url}/rest/v1/rpc/mx_visit`, {method: 'POST', headers: {apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'}, body: JSON.stringify({p_visitor: conta ? 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12) : null})});
       if (!r.ok) return; // banco ainda sem o contador: o botão fica escondido
       total = await r.json(); if (typeof total === 'number') mostra(total);
     } catch { /* sem internet: sem botão */ }
   }
-  botao.addEventListener('click', visita);
-  visita();
+  let nova = true;
+  try { nova = sessionStorage.getItem('mx-visita') !== '1'; sessionStorage.setItem('mx-visita', '1'); } catch { /* conta */ }
+  botao.addEventListener('click', () => visita(false));
+  visita(nova);
 
   // ---------- Online / offline ----------
   const bate = () => { if (client && user && !document.hidden) client.rpc('mx_heartbeat').then(() => {}, () => {}); };
