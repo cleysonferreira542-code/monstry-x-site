@@ -58,6 +58,10 @@
     }
     const file = el('dl', '', 'dossie-file');
     for (const [k, v] of [['ENTRADA', desde(p.desde)], ['STATUS', 'ATIVO']]) { const row = el('div'); row.append(el('dt', k), el('dd', v)); file.append(row); }
+    if (window.mxPresenca) {
+      const row = el('div'), dd = el('dd', '…', 'no-i18n'); row.append(el('dt', window.mxPresencaRotulo(), 'no-i18n'), dd); file.append(row);
+      window.mxPresenca(p.id, dd, Boolean(p.sou_eu));
+    }
     const parts = [closer, banner, head, el('p', p.bio || 'Sem bio por enquanto.', 'profile-bio'), stats, file];
     if (p.proximo) {
       const box = el('div', '', 'dossie-prog'); box.append(el('span', `PRÓXIMO CARGO: ${p.proximo} — faltam ${p.faltam}`));

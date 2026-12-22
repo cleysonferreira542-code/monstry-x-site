@@ -576,3 +576,7 @@ html[data-mx-ui-barra=compacta] .topbar{height:52px!important}html[data-mx-ui-ba
 .card-body h3 .nome-original{display:block;margin-top:4px;font:500 11px/1.3 Inter,Arial,sans-serif;letter-spacing:.08em;color:#8995a2;text-transform:none}
 .nome-original-ficha{margin:2px 0 10px;font-size:13px;letter-spacing:.1em;color:#8995a2}
 .nome-original-ficha[hidden]{display:none}
+.visits-float{position:fixed;left:12px;bottom:58px;z-index:60;background:rgba(13,17,24,.92);backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer}
+.visits-float b{color:#e6edf5}
+@media(max-width:600px){.visits-float{left:8px;bottom:52px;padding:8px 10px;font-size:.78rem}}
+.dossie-file dd.mx-online{color:#4ade80}
