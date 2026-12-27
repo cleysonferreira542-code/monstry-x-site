@@ -1,345 +1,47 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="MONSTRY X — arquivo de kaijus e criaturas gigantes: catálogo com fichas, habitats, quadrinhos, Gamera Universo, MonsterVerse e mods feitos pela comunidade.">
-  <title>MONSTRY X — Arquivo de kaijus e criaturas gigantes</title>
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#090b0f">
-  <link rel="canonical" href="https://cleysonferreira542-code.github.io/monstry-x-site/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="MONSTRY X">
-  <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="MONSTRY X — Arquivo de kaijus e criaturas gigantes">
-  <meta property="og:description" content="Catálogo de kaijus com fichas detalhadas, habitats, quadrinhos, MonsterVerse, Gamera Universo e mods da comunidade.">
-  <meta property="og:url" content="https://cleysonferreira542-code.github.io/monstry-x-site/">
-  <meta property="og:image" content="https://cleysonferreira542-code.github.io/monstry-x-site/og-image.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="MONSTRY X — Arquivo de kaijus e criaturas gigantes">
-  <meta name="twitter:description" content="Catálogo de kaijus com fichas detalhadas, habitats, quadrinhos e mods da comunidade.">
-  <meta name="twitter:image" content="https://cleysonferreira542-code.github.io/monstry-x-site/og-image.jpg">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MONSTRY X","alternateName":["Monstry X","MonstryX"],"url":"https://cleysonferreira542-code.github.io/monstry-x-site/","inLanguage":"pt-BR","description":"Arquivo de kaijus e criaturas gigantes feito pela comunidade."}</script>
-  <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
-  <link rel="icon" href="favicon.png?v=1" sizes="180x180" type="image/png">
-  <link rel="apple-touch-icon" href="icones/icone-180.png">
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MONSTRY X"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="styles.css?v=22">
-  <link rel="stylesheet" href="interface.css?v=45">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: https://rcatompnkqiezpldqkcj.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://pt.wikipedia.org https://pt.wikibooks.org; img-src 'self' data: blob:; media-src data: blob:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="description" content="Cortex: crie, treine e teste a sua IA com a sua equipe.">
+<meta name="theme-color" content="#282d37">
+<title>Cortex</title>
+<link rel="icon" type="image/svg+xml" href="icone.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="icone.png">
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <script src="i18n.js?v=34"></script>
-  <script src="voz.js?v=1"></script>
-  <script src="intro.js?v=11"></script>
-  <header class="topbar">
-    <a class="brand" href="#inicio" aria-label="MONSTRY X início">
-      <span class="brand-mark">X</span><span>MONSTRY <span class="red">X</span></span>
-    </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
-    <nav id="mainNav">
-      <a href="#inicio" class="nav-link active">Início</a>
-      <a href="#catalogo" class="nav-link">Catálogo</a>
-      <a href="#mods-site" class="nav-link">Mods</a>
-      <a href="#aplicativos" class="nav-link">Aplicativos</a>
-      <a href="#divulgacao" class="nav-link no-i18n">Divulgação</a>
-      <a href="#musica" class="nav-link">Música</a>
-      <a href="#usuarios" class="nav-link">Usuários</a>
-      <a href="#social" class="nav-link">Chat</a>
-      <a href="#regras" class="nav-link">Regras</a>
-      <a href="#denuncia" class="nav-link">Denúncia<b class="nav-badge" id="flagBadge" hidden></b></a>
-    </nav>
-    <a class="login-link" href="#usuarios">Entrar <span>↗</span></a>
-  </header>
-
-  <main>
-    <section class="hero" id="inicio">
-      <div class="hero-grid"></div>
-      <div class="hero-content">
-        <p class="eyebrow"><span class="pulse"></span> ARQUIVO DIGITAL • ACESSO PÚBLICO</p>
-        <h1>O DESCONHECIDO<br><span>ESTÁ DOCUMENTADO.</span></h1>
-        <p class="hero-copy">Explore o catálogo de Kaijus, crie seu perfil e acompanhe a comunidade MONSTRY X.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#catalogo">Explorar catálogo <span>→</span></a>
-        </div>
-      </div>
-      <div class="hero-stamp"><span>MX</span><small>MONSTER<br>DATABASE</small></div>
-      <div class="hero-bottom"><span>MONSTRY X DATABASE SYSTEM</span><span>VERSÃO WEB • MONSTRY X</span></div>
-    </section>
-
-    <section class="section guia" id="guia" data-pagina="inicio">
-      <div class="section-heading">
-        <div><p class="eyebrow">COMECE POR AQUI</p><h2>Como funciona o <span>MONSTRY X</span></h2></div>
-        <p>MONSTRY X é um arquivo de fãs sobre criaturas gigantes. Escolha uma área no menu ou nos cartões abaixo.</p>
-      </div>
-      <div class="guia-grid">
-        <a class="guia-card" href="#catalogo"><h3>Catálogo</h3><p>Fichas dos kaijus oficiais, não oficiais e da comunidade, com busca, filtros, galeria e dublagens.</p><span>Abrir →</span></a>
-        <a class="guia-card" href="#mods-site"><h3>Mods</h3><p>Onde os mods aprovados pela equipe vão ficar para baixar.</p><span>Abrir →</span></a>
-        <a class="guia-card" href="#musica"><h3>Música</h3><p>Faixas originais para ouvir enquanto explora o arquivo.</p><span>Abrir →</span></a>
-        <a class="guia-card" href="#usuarios"><h3>Usuários</h3><p>Crie sua conta, personalize o perfil, suba de cargo e envie suas criações.</p><span>Abrir →</span></a>
-        <a class="guia-card" href="#social"><h3>Chat</h3><p>Siga pessoas, faça amigos, crie grupos e converse com texto, figurinhas, áudio e vídeo.</p><span>Abrir →</span></a>
-        <a class="guia-card" href="#regras"><h3>Regras</h3><p>O que pode e o que não pode, as punições e como pedir ajuda aos ADMs.</p><span>Abrir →</span></a>
-        <a class="guia-card" href="#denuncia"><h3>Denúncia</h3><p>Avise a equipe sobre kaijus, perfis, fotos ou dublagens impróprios.</p><span>Abrir →</span></a>
-      </div>
-    </section>
-
-    <section class="section" id="catalogo">
-      <div class="section-heading">
-        <div><p class="eyebrow">01 / ARQUIVO</p><h2>Catálogo de <span>Kaijus</span></h2></div>
-        <p>Pesquise criaturas, explore seus registros e consulte informações organizadas em fichas individuais.</p>
-      </div>
-      <div class="catalog-tabs" role="tablist" aria-label="Origem dos Kaijus">
-        <button class="chip selected" data-catalog="official" role="tab" aria-selected="true">Kaijus oficiais</button>
-        <button class="chip" data-catalog="unofficial" role="tab" aria-selected="false">Não oficiais</button>
-        <button class="chip" data-catalog="community" role="tab" aria-selected="false">Comunidade</button>
-        <button class="chip" data-catalog="absolutos" role="tab" aria-selected="false">Absolutos</button>
-        <button class="chip" data-catalog="armas" role="tab" aria-selected="false">Arma dos Humanos</button>
-        <button class="chip" data-catalog="circulo" role="tab" aria-selected="false">Kaijus de Círculo de Fogo</button>
-        <button class="chip" data-catalog="gamera" role="tab" aria-selected="false">Gamera Universo</button>
-        <button class="chip" data-catalog="monarch" role="tab" aria-selected="false">Equipamentos da Monarch</button>
-        <button class="chip" data-catalog="monsterverse" role="tab" aria-selected="false">MonsterVerse</button>
-      </div>
-      <div class="catalog-tools">
-        <label class="search-box"><span aria-hidden="true">⌕</span><input id="catalogSearch" type="search" placeholder="Pesquisar Kaiju pelo nome..." autocomplete="off" aria-label="Pesquisar Kaiju"></label>
-        <label class="filter-box"><span>Filtrar por tipo</span><select id="typeFilter" aria-label="Filtrar por tipo"><option value="all">Todos os tipos</option><option value="Terrestre">Terrestre</option><option value="Voador">Voador</option><option value="Marinho">Marinho</option><option value="Misto">Misto</option><option value="Cósmico">Cósmico</option><option value="Nanotecnológico">Nanotecnológico</option><option value="Mecha">Mecha</option></select></label>
-        <label class="filter-box"><span>Filtrar por poder</span><select id="powerFilter" aria-label="Filtrar por poder"><option value="all">Todos os poderes</option><option value="Radiação atômica">Radiação atômica</option><option value="Fogo e calor">Fogo e calor</option><option value="Gelo e frio">Gelo e frio</option><option value="Eletricidade">Eletricidade</option><option value="Poder mental">Poder mental</option><option value="Gravidade">Gravidade</option><option value="Veneno e ácido">Veneno e ácido</option><option value="Som e vibração">Som e vibração</option><option value="Sombra e escuridão">Sombra e escuridão</option><option value="Energia cósmica">Energia cósmica</option><option value="Natureza e plantas">Natureza e plantas</option><option value="Água">Água</option><option value="Terra e rocha">Terra e rocha</option><option value="Vento e tempestade">Vento e tempestade</option><option value="Tecnologia e máquinas">Tecnologia e máquinas</option><option value="Regeneração">Regeneração</option><option value="Força bruta">Força bruta</option><option value="Outro">Outro</option></select></label>
-      </div>
-      <div class="catalog-summary"><span id="catalogCount">14 registros encontrados</span><span id="catalogContext">ARQUIVO OFICIAL</span></div>
-      <div class="catalog-grid" id="catalogGrid" aria-live="polite"></div>
-      <p class="empty-state" id="catalogEmpty" hidden>Nenhum Kaiju encontrado. Tente outro nome ou altere o filtro.</p>
-      <p class="notice" id="catalogNotice">Kaijus de filmes e séries oficiais.</p>
-    </section>
-
-    <div class="detail-modal" id="detailModal" hidden>
-      <div class="detail-backdrop" data-close-modal></div>
-      <section class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailName">
-        <button class="detail-close" type="button" data-close-modal aria-label="Fechar ficha">×</button>
-        <p class="eyebrow" id="detailRecord">REGISTRO MX</p>
-        <h2 id="detailName">Nome do Kaiju</h2>
-        <p class="detail-origin" id="detailOrigin"></p>
-        <div class="detail-divider"></div>
-        <p class="detail-description" id="detailDescription"></p>
-        <div class="detail-facts" id="detailFacts"></div><div id="detailExtra"></div>
-        <p class="detail-disclaimer">Registro informativo de fã. MONSTRY X é um projeto independente e não é afiliado aos detentores das respectivas franquias.</p>
-      </section>
-    </div>
-    <section class="section" id="mods-site">
-      <div class="section-heading"><div><p class="eyebrow">02 / DOWNLOADS OFICIAIS</p><h2>Biblioteca de <span>Mods</span></h2></div><p>Os downloads dos mods ficam exclusivamente no site MONSTRY X. O aplicativo serve para criar projetos e enviar conteúdo para análise.</p></div>
-      <div class="download-notice"><strong>Central de downloads do site</strong><span>Os arquivos aparecerão aqui quando forem publicados e aprovados pela equipe.</span></div>
-      <div class="mod-list">
-        <article class="mod-card"><div class="mod-icon">MX</div><div class="mod-info"><div class="card-meta"><span>BIBLIOTECA MONSTRY X</span><span>AGUARDANDO PUBLICAÇÃO</span></div><h3>Nenhum mod publicado ainda</h3><p>Quando houver mods aprovados, você poderá consultar os detalhes e baixar os arquivos diretamente por esta página.</p></div><span class="status">EM BREVE</span></article>
-      </div>
-    </section>
-
-    <section class="section" id="aplicativos">
-      <div class="section-heading"><div><p class="eyebrow">03 / APLICATIVOS</p><h2>Baixe o aplicativo</h2></div><p>Use o MONSTRY X como um programa de verdade, com ícone próprio e janela própria. Os aplicativos abrem o site oficial, então fichas, mods e novidades aparecem sozinhos.</p></div>
-      <div class="download-grid mxapps">
-        <article class="download-card" id="appWindows"><div class="platform-icon">🖥️</div><h3>Windows</h3><p>Instalador para computador com Windows 10 ou 11.</p><a class="button button-primary mxapp-baixar" href="https://github.com/cleysonferreira542-code/monstry-x-site/releases/download/aplicativos/MONSTRY-X-Setup.exe" rel="noopener">Baixar para Windows</a><p class="mxapp-info" data-info></p><p class="mxapp-dica">O Windows pode mostrar um aviso azul ("O Windows protegeu o computador"). Clique em Mais informações e depois em Executar assim mesmo. O aviso aparece porque o programa ainda não tem assinatura paga.</p></article>
-        <article class="download-card" id="appAndroid"><div class="platform-icon">📱</div><h3>Android</h3><p>Aplicativo para celular e tablet Android.</p><a class="button button-primary mxapp-baixar" href="https://github.com/cleysonferreira542-code/monstry-x-site/releases/download/aplicativos/MONSTRY-X.apk" rel="noopener">Baixar para Android</a><p class="mxapp-info" data-info></p><p class="mxapp-dica">Depois de baixar, abra o arquivo. O Android vai pedir para permitir a instalação de aplicativos de fora da loja: toque em Configurações e permita só para o navegador que você usou.</p></article>
-        <article class="download-card" id="appIphone"><div class="platform-icon">🍎</div><h3>iPhone e iPad</h3><p>No iPhone o aplicativo é uma janela do site, sem arquivo para baixar.</p><p class="mxapp-dica">No iPhone ou iPad: toque em Compartilhar e depois em Adicionar à Tela de Início.</p></article>
-        <article class="download-card" id="mxApp"><div class="platform-icon">🪟</div><h3>Instalar como janela</h3><p>Prefere não baixar um programa? Instale o site como uma janela própria, direto pelo navegador (Chrome ou Edge).</p><div class="mxapp-linha" id="mxAppLinha"></div></article>
-      </div>
-    </section>
-
-    <section class="section no-i18n" id="divulgacao">
-      <div class="section-heading"><div><p class="eyebrow">DIVULGAÇÃO</p><h2>Divulgação</h2></div></div>
-    </section>
-
-    <section class="section" id="musica">
-      <div class="section-heading">
-        <div><p class="eyebrow">TRILHA DO ARQUIVO</p><h2>Sala de <span>música</span></h2></div>
-        <p>Faixas originais do MONSTRY X. Escolha uma: ela continua tocando enquanto você navega pelo site.</p>
-      </div>
-      <article class="team-card" id="playerBox"></article>
-    </section>
-
-    <section class="section user-section" id="usuarios">
-      <div class="section-heading">
-        <div><p class="eyebrow">03 / IDENTIFICAÇÃO</p><h2>Central de <span>usuários</span></h2></div>
-        <p>Crie sua conta, acesse seu perfil e acompanhe sua participação na comunidade MONSTRY X.</p>
-      </div>
-      <div class="promo-notice" id="promoNotice" role="alert" hidden><strong id="promoText"></strong><button class="chip" type="button" id="promoClose">Ok</button></div>
-      <div class="account-layout">
-        <section class="account-card" id="accountCard" aria-labelledby="accountTitle">
-          <div class="account-tabs" role="tablist" aria-label="Acesso à conta">
-            <button class="chip selected" id="showLogin" type="button" role="tab" aria-selected="true">Entrar</button>
-            <button class="chip" id="showRegister" type="button" role="tab" aria-selected="false">Criar conta</button>
-          </div>
-          <p class="terminal-bar"><i></i>TERMINAL DE ACESSO<span>MX // MONARCH</span></p>
-          <h3 id="accountTitle">Acessar sua conta</h3>
-          <form id="loginForm" class="account-form">
-            <label>E-mail<input type="email" id="loginEmail" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com"></label>
-            <label>Senha<input type="password" id="loginPassword" autocomplete="current-password" required minlength="8" placeholder="Sua senha"></label>
-            <button class="button button-primary" type="submit">Entrar <span>→</span></button>
-            <button class="forgot-link" id="forgotPassword" type="button">Esqueci minha senha</button>
-          </form>
-          <form id="registerForm" class="account-form" hidden>
-            <label>Nome de usuário<input type="text" id="registerUsername" autocomplete="nickname" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_ ]+" placeholder="ex: Marcos Pereira dos"><small>3–24 caracteres: letras, números, espaços e _.</small></label>
-            <label>E-mail<input type="email" id="registerEmail" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com"></label>
-            <label>Senha<input type="password" id="registerPassword" autocomplete="new-password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label>
-            <button class="button button-primary" type="submit">Criar minha conta <span>→</span></button>
-          </form>
-          <p id="authMessage" class="auth-message" role="status" aria-live="polite">Conecte o serviço de autenticação para ativar o cadastro e o login.</p>
-        </section>
-        <section class="profile-card" id="profileCard" aria-live="polite">
-          <div class="profile-banner" id="profileBanner" hidden></div>
-          <div class="profile-top"><div class="profile-avatar" id="profileAvatar">MX</div><div><span class="profile-label">ARQUIVO DE AGENTE <b id="profileCode"></b></span><h3 id="profileName">Visitante</h3><p id="profileHandle">Entre ou crie uma conta</p></div></div>
-          <p class="profile-bio" id="profileBio"></p>
-          <div class="profile-stats"><div><strong id="profileRole">Visitante</strong><span>CARGO</span></div><div><strong id="profileContributions">0</strong><span>CONTRIBUIÇÕES</span></div></div>
-          <dl class="dossie-file" id="profileFile" hidden><div><dt>ENTRADA</dt><dd id="profileSince">—</dd></div><div><dt>STATUS</dt><dd>ATIVO</dd></div></dl>
-          <p class="profile-note" id="profileNote">Seu perfil e seu histórico aparecerão aqui depois do acesso.</p>
-          <button class="button button-primary" id="editProfileButton" type="button" hidden>Editar perfil</button>
-          <button class="button button-ghost" id="logoutButton" type="button" hidden>Sair da conta</button>
-          <form id="profileForm" class="account-form" hidden>
-            <label>Nome de usuário<input type="text" id="editUsername" required maxlength="24"></label>
-            <label>Biografia<textarea id="editBio" maxlength="160" rows="3" placeholder="Fale um pouco sobre você"></textarea><small>Até 160 caracteres.</small></label>
-            <label>Foto de perfil<input type="file" id="editAvatar" accept="image/jpeg,image/png,image/webp"></label>
-            <label>Banner<input type="file" id="editBanner" accept="image/jpeg,image/png,image/webp"></label>
-            <button class="button button-primary" id="saveProfileButton" type="submit">Salvar perfil</button>
-            <button class="button button-ghost" id="cancelProfileButton" type="button">Cancelar</button>
-          </form>
-          <p id="profileMessage" class="auth-message" role="status" aria-live="polite"></p>
-        </section>
-        <section class="team-card" id="levelCard" hidden>
-          <span class="profile-label">SUA EVOLUÇÃO</span><h3 id="levelName"></h3>
-          <p id="levelNext"></p>
-          <div class="level-track" id="levelTrack" role="progressbar" aria-label="Progresso para o próximo cargo" aria-valuemin="0" aria-valuemax="100"><div id="levelBar"></div></div>
-          <p id="levelText"></p>
-          <ul class="level-scale" id="levelScale"></ul>
-          <h4 id="permTitle" hidden>Funções do seu cargo</h4><ul class="perm-list" id="permList" hidden></ul>
-          <h4>Histórico de cargos</h4><ul class="level-history" id="levelHistory"></ul>
-        </section>
-        <section class="team-card" id="contribCard" hidden>
-          <span class="profile-label">CONTRIBUIR</span><h3>Enviar para o arquivo</h3>
-          <form id="contribForm" class="account-form">
-            <label>Tipo<select id="contribKind"><option>Novo kaiju</option><option>Ficha</option><option>Informação</option><option>Correção</option><option>Imagem ou referência</option><option>Pesquisa</option></select></label>
-            <label>Título<input type="text" id="contribTitle" required minlength="3" maxlength="80"></label>
-            <label>Conteúdo<textarea id="contribContent" required minlength="20" maxlength="50000" rows="6"></textarea></label>
-            <label>Foto (opcional)<input type="file" id="contribImage" accept="image/jpeg,image/png,image/webp"></label>
-            <label>Link de referência (opcional)<input type="url" id="contribLink" maxlength="500" placeholder="https://"></label>
-            <button class="button button-primary" id="contribSubmit" type="submit">Enviar para análise</button>
-          </form>
-          <p class="auth-message" id="contribMessage" role="status"></p>
-          <h4>Seus envios</h4><ul class="contrib-list" id="contribList"></ul>
-        </section>
-        <section class="team-card" id="reviewCard" hidden>
-          <span class="profile-label">EQUIPE</span><h3>Envios para analisar</h3>
-          <button class="chip" type="button" id="reviewRefresh">Atualizar lista</button>
-          <p class="auth-message" id="reviewMessage" role="status"></p>
-          <ul class="contrib-list" id="reviewList"></ul>
-        </section>
-        <section class="team-card" id="developerPanel" hidden>
-          <div class="team-heading"><span class="profile-label">ÁREA EXCLUSIVA</span><h3>Gerenciamento de equipe</h3></div>
-          <p>Somente o Desenvolvedor pode escolher quem recebe o cargo ADM. Digite o nome de usuário exato da conta já cadastrada.</p>
-          <form id="grantAdmForm" class="account-form">
-            <label>Conta que receberá ADM<input id="admUsername" type="text" minlength="3" maxlength="24" required placeholder="Ex.: Marcos Pereira dos"></label>
-            <button class="button button-primary" type="submit">Conceder cargo ADM <span>→</span></button>
-          </form>
-          <p id="teamMessage" class="auth-message" role="status" aria-live="polite"></p>
-          <h4>Definir patente</h4>
-          <form id="rankForm" class="account-form">
-            <label>Nome do membro<input id="rankUser" type="text" required maxlength="24"></label>
-            <label>Patente<select id="rankLevel"></select></label>
-            <button class="button button-primary" id="rankSubmit" type="submit">Aplicar patente</button>
-          </form>
-          <p id="rankMessage" class="auth-message" role="status"></p>
-          <p class="team-footnote">O ADM terá permissões limitadas. Somente o Desenvolvedor pode conceder ou retirar esse cargo.</p>
-        </section>
-      </div>
-      <p class="account-footnote">Os cargos são atribuídos pela administração. A criação de conta não concede permissões administrativas. Nunca compartilhe sua senha.</p>
-    </section>
-
-    <section class="section" id="social">
-      <div class="section-heading">
-        <div><p class="eyebrow">04 / COMUNIDADE</p><h2>Social e <span>chat</span></h2></div>
-        <p>Siga pessoas, faça amigos, crie grupos e troque ideias. Respeite os outros: dá para bloquear e denunciar.</p>
-      </div>
-      <div id="socialRoot"></div>
-    </section>
-    <section class="section" id="regras">
-      <div class="section-heading">
-        <div><p class="eyebrow">05 / CONDUTA</p><h2>Regras da <span>comunidade</span></h2></div>
-        <p>O que pode, o que não pode, o que acontece com quem quebra as regras e como pedir ajuda à equipe.</p>
-      </div>
-      <div class="rules-grid">
-        <article class="team-card"><h3>Regras</h3><div id="rulesText"></div><div id="rulesEdit"></div></article>
-        <article class="team-card"><h3>Punições</h3><ul class="rules-list">
-          <li><b>Aviso:</b> você recebe o motivo e precisa confirmar que leu.</li>
-          <li><b>Silêncio (1, 7 ou 30 dias):</b> não manda mensagem, áudio, vídeo, figurinha nem dublagem.</li>
-          <li><b>Prisão (1, 7 ou 30 dias):</b> só pode olhar o site. Não publica nem muda nada.</li>
-          <li><b>Banimento:</b> a conta fica travada até a equipe liberar.</li>
-          <li><b>Conteúdo impróprio:</b> a equipe apaga a publicação, a foto ou a bio.</li>
-        </ul></article>
-        <article class="team-card" id="helpCard"><h3>Pedir ajuda aos ADMs</h3><div id="helpBox"></div></article>
-      </div>
-      <div id="modPanel"></div>
-    </section>
-      <section class="section" id="denuncia">
-      <div class="section-heading">
-        <div><p class="eyebrow">06 / SEGURANÇA</p><h2>Área de <span>denúncias</span></h2></div>
-        <p>Viu algo que quebra as regras? Avise a equipe por aqui. Quem você denuncia não vê que foi você.</p>
-      </div>
-      <article class="team-card"><h3>🚩 Denúncia</h3><div id="flagBox"></div></article>
-    </section>
-  </main>
-
-  <footer>
-    <a class="brand" href="#inicio"><span class="brand-mark">X</span><span>MONSTRY <span class="red">X</span></span></a>
-    <p>Projeto independente em desenvolvimento.</p>
-    <span class="footer-code">MX / SITE</span>
-  </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-  <script src="supabase-config.js"></script>
-  <script src="habitats.js?v=4"></script>
-  <script src="habitats2.js?v=1"></script>
-  <script src="habitats_exclusivos.js?v=1"></script>
-    <script src="nomes_locais.js?v=1"></script>
-    <script src="script.js?v=23"></script>
-    <script src="peso.js?v=3"></script>
-  <script src="extras.js?v=8"></script>
-  <script src="arquivo.js?v=3"></script>
-  <script src="fichas_detalhadas.js?v=1"></script>
-  <script src="ghidorah_versoes.js?v=1"></script>
-  <script src="combates.js?v=1"></script>
-  <script src="mais_kaijus.js?v=3"></script>
-  <script src="armas.js?v=3"></script>
-  <script src="mais_armas.js?v=2"></script>
-  <script src="mais_nao_oficiais.js?v=2"></script>
-  <script src="mais_criaturas.js?v=2"></script>
-  <script src="abas_catalogo.js?v=3"></script>
-  <script src="comunidade.js?v=24"></script>
-  <script src="perfil.js?v=5"></script>
-  <script src="galeria.js?v=13"></script>
-  <script src="ocultar.js?v=2"></script>
-  <script src="mover.js?v=4"></script>
-  <script src="mods.js?v=14"></script>
-  <script src="medidas_oficiais.js?v=2"></script>
-  <script src="paineis.js?v=15"></script>
-  <script src="niveis.js?v=12"></script>
-  <script src="figurinhas.js?v=1"></script>
-  <script src="social.js?v=5"></script>
-  <script src="avisos.js?v=5"></script>
-  <script src="narracao.js?v=8"></script>
-  <script src="perfilpublico.js?v=101"></script>
-  <script src="moderacao.js?v=3"></script>
-  <script src="denuncia.js?v=2"></script>
-  <script src="rugidos.js?v=3"></script>
-  <script src="fichas.js?v=5"></script>
-  <script src="app_link.js?v=2"></script>
-  <script src="auth.js?v=4"></script>
-  <script src="interface.js?v=4"></script>
-  <script src="pwa.js?v=4"></script>
-  <script src="abas_perfil.js?v=3"></script>
-  <script src="musica.js?v=13"></script>
-  <script src="presenca.js?v=2"></script>
-  <script src="marcacoes.js?v=1"></script>
-  <script src="divulgacao.js?v=1"></script>
-  <script src="paginas.js?v=6"></script>
-  <script src="fichas_mais.js?v=4"></script>
-  <script src="ficha_arquivo.js?v=5"></script>
-  <script src="absolutos.js?v=2"></script>
-  <script src="atualiza.js?v=1"></script>
+<div id="tela"><p class="m">Abrindo o Cortex...</p></div>
+<header>
+ <button class="marca" id="inicio" title="Meus projetos" style="border:0;background:none;padding:0"><svg viewBox="0 0 32 32" fill="none" stroke="#4a9eff" stroke-width="2.600" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l11 6.500v13L16 29 5 22.500v-13z"/><path d="M16 11v10M11.500 13.500l9 5M20.500 13.500l-9 5" stroke="#e8ecf3" stroke-linecap="round"/></svg><h1 style="font-size:17px">Cortex</h1></button>
+ <button class="b" id="voltar" data-m="areas"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Áreas</button><b id="aqui"></b>
+ <div class="meio"><button class="b" id="salvar" title="Ctrl + S"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Só salvar</button><button class="b" id="terminei"><svg viewBox="0 0 24 24" style="color:var(--ok)"><path d="M4 12.500l5 5L20 6.500"/></svg>Salvar e terminei minha parte</button><button class="b p" id="testar"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Testar</button></div>
+ <button class="b" id="baixar" aria-label="Baixar tudo"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Baixar tudo</span></button>
+ <button class="b" id="anexar" aria-label="Anexar ao servidor"><svg viewBox="0 0 24 24"><path d="M4 5h16v6H4zM4 14h16v5H4zM8 8h.01M8 16.500h.01"/></svg><span>Anexar</span></button>
+ <button class="b s" id="equipe" aria-label="Equipe do projeto"><span class="gente" id="gente"></span></button>
+</header>
+<main data-v="ed">
+<section id="arq"><div class="h"><h2 id="prjn">Arquivos</h2><span class="lin" style="gap:0;flex-wrap:nowrap"><button class="b s" id="subir" aria-label="Subir pasta" title="Subir pasta"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg></button><button class="b s" id="novo" aria-label="Novo arquivo" title="Novo arquivo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span></div><div id="arv"></div></section>
+<section id="edi"><div id="abas"></div><div id="fer" class="lin"></div><div id="mid" hidden></div><div id="vazio" hidden></div><div id="corpo"><div id="ed"></div><div id="ver" hidden></div></div></section>
+<section id="prop"><div class="h"><h2>Projeto</h2></div><div class="d" id="props"></div></section>
+<section id="con"><div class="h" role="group" aria-label="Painel de baixo"><button data-c="saida">Console</button><button data-c="testes">Testes</button><button data-c="reg">Registro</button><button class="b" id="rodar" style="margin-left:auto;min-height:30px;border:1px solid var(--l);color:var(--t)">Rodar testes</button></div><div id="saida" role="log"></div></section>
+</main>
+<div id="tr"><section><div class="d" id="tresq"></div></section><section><div class="d" id="trdir"></div></section></div>
+<div id="areas"></div>
+<div id="vz"><section><div class="d" id="vzc"></div></section></div>
+<div id="ts"><section id="tsc"><div class="h"><h2 id="jt"></h2><span class="lin"><label class="sw"><input type="checkbox" id="alto">Falar em voz alta</label><select class="c" id="jq" aria-label="O que testar"></select></span></div><div id="motor"></div><div id="papo" role="log"></div><form id="fala" class="lin"><textarea class="c" id="perg" rows="1" placeholder="Fale com a IA ou ensine uma coisa" aria-label="Mensagem" autocomplete="off" maxlength="2000"></textarea><button class="b p">Enviar</button></form></section><section id="tsa"></section></div>
+<footer><nav id="mob" aria-label="Painéis"><button class="b" data-v="arq">Arquivos</button><button class="b" data-v="ed">Editor</button><button class="b" data-v="prop">Projeto</button><button class="b" data-v="con">Console</button></nav><span id="est"></span><span id="uso"></span><span class="fim" id="aviso"></span></footer>
+<dialog id="dlg"></dialog><input type="file" id="fdir" multiple webkitdirectory hidden><input type="file" id="farq" multiple hidden><input type="file" id="fvozes" accept=".mp3,audio/mpeg" multiple hidden>
+<div id="avisos" role="status"></div>
+<noscript>O Cortex precisa do JavaScript ligado.</noscript>
+<script src="supabase.js"></script>
+<script src="fflate.js"></script>
+<script src="acorn.js"></script>
+<script src="editor.js"></script>
+<script src="app.js"></script>
+<script src="voz.js"></script>
+<script src="telas.js"></script>
+<script type="module" src="motor.js"></script>
 </body>
 </html>
